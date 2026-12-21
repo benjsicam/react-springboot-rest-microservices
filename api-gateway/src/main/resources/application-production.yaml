@@ -1,0 +1,11 @@
+# Production (SPRING_PROFILES_ACTIVE=production): cookies over HTTPS only, a Content-Security-Policy, and no API docs,
+# where the API is not browsable.
+blog:
+  gateway:
+    secure-cookies: true
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
