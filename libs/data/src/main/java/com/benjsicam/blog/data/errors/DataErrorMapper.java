@@ -58,17 +58,23 @@ public class DataErrorMapper implements GrpcErrorMapper {
     static Optional<Status> bySqlState(String sqlState) {
         switch (sqlState) {
             case "23505":
-                return Optional.of(Status.ALREADY_EXISTS.withDescription(ErrorMessages.RECORD_EXISTS));
+                return Optional.of(
+                        Status.ALREADY_EXISTS.withDescription(ErrorMessages.RECORD_EXISTS));
             case "23503":
-                return Optional.of(Status.FAILED_PRECONDITION.withDescription(ErrorMessages.RELATED_RECORD_MISSING));
+                return Optional.of(
+                        Status.FAILED_PRECONDITION.withDescription(
+                                ErrorMessages.RELATED_RECORD_MISSING));
             case "23001":
-                return Optional.of(Status.FAILED_PRECONDITION.withDescription(ErrorMessages.RELATION_VIOLATION));
+                return Optional.of(
+                        Status.FAILED_PRECONDITION.withDescription(
+                                ErrorMessages.RELATION_VIOLATION));
             case "23502":
             case "23514":
                 return invalidData();
             case "40001":
             case "40P01":
-                return Optional.of(Status.ABORTED.withDescription(ErrorMessages.CONFLICTING_CHANGE));
+                return Optional.of(
+                        Status.ABORTED.withDescription(ErrorMessages.CONFLICTING_CHANGE));
             case "53300":
             case "57014":
             case "57P01":
@@ -78,7 +84,8 @@ public class DataErrorMapper implements GrpcErrorMapper {
             default:
                 break;
         }
-        // Data exceptions (a value too long, out of range, or not of the column's type) and connection exceptions
+        // Data exceptions (a value too long, out of range, or not of the column's type) and
+        // connection exceptions
         if (sqlState.startsWith("22")) {
             return invalidData();
         }

@@ -7,7 +7,8 @@ import com.google.protobuf.util.JsonFormat;
 /** The records the events carry, as the JSON of their protobuf messages. */
 public final class EventPayloads {
 
-    private static final JsonFormat.Printer PRINTER = JsonFormat.printer().omittingInsignificantWhitespace();
+    private static final JsonFormat.Printer PRINTER =
+            JsonFormat.printer().omittingInsignificantWhitespace();
     private static final JsonFormat.Parser PARSER = JsonFormat.parser().ignoringUnknownFields();
 
     private EventPayloads() {}

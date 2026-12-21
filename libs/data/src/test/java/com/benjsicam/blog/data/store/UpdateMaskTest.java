@@ -24,7 +24,9 @@ class UpdateMaskTest {
     void changesTheFieldsTheMaskNames() {
         FieldMask mask = FieldMask.newBuilder().addPaths("body").addPaths("published").build();
 
-        assertThat(UpdateMask.fieldsToChange(mask, Post.newBuilder().setTitle("ignored").build(), WRITABLE))
+        assertThat(
+                        UpdateMask.fieldsToChange(
+                                mask, Post.newBuilder().setTitle("ignored").build(), WRITABLE))
                 .containsExactly("body", "published");
     }
 
@@ -34,7 +36,11 @@ class UpdateMaskTest {
 
         assertThat(UpdateMask.fieldsToChange(FieldMask.getDefaultInstance(), data, WRITABLE))
                 .containsExactlyInAnyOrder("title", "published");
-        assertThat(UpdateMask.fieldsToChange(FieldMask.getDefaultInstance(), Post.getDefaultInstance(), WRITABLE))
+        assertThat(
+                        UpdateMask.fieldsToChange(
+                                FieldMask.getDefaultInstance(),
+                                Post.getDefaultInstance(),
+                                WRITABLE))
                 .isEmpty();
     }
 
@@ -42,35 +48,40 @@ class UpdateMaskTest {
     void refusesFieldsAnUpdateCannotChange() {
         FieldMask mask = FieldMask.newBuilder().addPaths("author").build();
 
-        assertThatThrownBy(() -> UpdateMask.fieldsToChange(mask, Post.getDefaultInstance(), WRITABLE))
+        assertThatThrownBy(
+                        () -> UpdateMask.fieldsToChange(mask, Post.getDefaultInstance(), WRITABLE))
                 .isInstanceOf(InvalidDataException.class);
     }
 
     @Test
     void answersCalls() {
         List<Object> answers = new ArrayList<>();
-        StreamObserver<Object> observer = new StreamObserver<>() {
-            @Override
-            public void onNext(Object value) {
-                answers.add(value);
-            }
+        StreamObserver<Object> observer =
+                new StreamObserver<>() {
+                    @Override
+                    public void onNext(Object value) {
+                        answers.add(value);
+                    }
 
-            @Override
-            public void onError(Throwable error) {}
+                    @Override
+                    public void onError(Throwable error) {}
 
-            @Override
-            public void onCompleted() {
-                answers.add("done");
-            }
-        };
+                    @Override
+                    public void onCompleted() {
+                        answers.add("done");
+                    }
+                };
 
         GrpcReplies.reply(observer, GrpcReplies.countOf(3));
         GrpcReplies.replyFound(observer, Optional.of("found"));
 
-        assertThat(answers).containsExactly(Count.newBuilder().setCount(3).build(), "done", "found", "done");
+        assertThat(answers)
+                .containsExactly(Count.newBuilder().setCount(3).build(), "done", "found", "done");
         assertThatThrownBy(() -> GrpcReplies.replyFound(observer, Optional.empty()))
                 .isInstanceOf(RecordNotFoundException.class);
-        assertThat(GrpcReplies.pageInfo(Connection.of(List.of("a"), id -> id, true, false)).getHasNextPage())
+        assertThat(
+                        GrpcReplies.pageInfo(Connection.of(List.of("a"), id -> id, true, false))
+                                .getHasNextPage())
                 .isTrue();
     }
 }

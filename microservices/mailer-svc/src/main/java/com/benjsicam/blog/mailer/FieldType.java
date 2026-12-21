@@ -27,8 +27,10 @@ public enum FieldType {
             }
             try {
                 URI url = new URI(value.stringValue().strip());
-                String scheme = url.getScheme() == null ? "" : url.getScheme().toLowerCase(Locale.ROOT);
-                boolean web = (scheme.equals("https") || scheme.equals("http")) && url.getHost() != null;
+                String scheme =
+                        url.getScheme() == null ? "" : url.getScheme().toLowerCase(Locale.ROOT);
+                boolean web =
+                        (scheme.equals("https") || scheme.equals("http")) && url.getHost() != null;
                 return web ? value.stringValue() : null;
             } catch (URISyntaxException notUrl) {
                 return null;
@@ -41,7 +43,9 @@ public enum FieldType {
         @Override
         Object read(JsonNode value) {
             boolean whole = value != null && value.isNumber() && value.canConvertToExactIntegral();
-            return whole && value.canConvertToLong() && value.longValue() > 0 ? value.longValue() : null;
+            return whole && value.canConvertToLong() && value.longValue() > 0
+                    ? value.longValue()
+                    : null;
         }
     },
 

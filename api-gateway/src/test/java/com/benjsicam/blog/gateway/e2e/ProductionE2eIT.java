@@ -17,14 +17,21 @@ import org.springframework.test.context.TestPropertySource;
 class ProductionE2eIT extends E2eTestBase {
 
     @ParameterizedTest
-    @ValueSource(strings = {"/docs", "/docs/openapi.json", "/docs/openapi.yaml", "/docs/openapi.json.yaml"})
+    @ValueSource(
+            strings = {
+                "/docs",
+                "/docs/openapi.json",
+                "/docs/openapi.yaml",
+                "/docs/openapi.json.yaml"
+            })
     void doesNotServeTheApiDocs(String path) {
         expectError(api.get(path), 404, "NOT_FOUND");
     }
 
     @Test
     void sendsAContentSecurityPolicy() {
-        assertThat(api.get("/healthz").header("content-security-policy")).contains("default-src 'self'");
+        assertThat(api.get("/healthz").header("content-security-policy"))
+                .contains("default-src 'self'");
     }
 
     @Test
@@ -35,12 +42,16 @@ class ProductionE2eIT extends E2eTestBase {
 
         assertThat(login.setCookies())
                 .satisfiesExactly(
-                        cookie -> assertThat(cookie)
-                                .matches("^access-token=[\\w.-]+; Path=/; Max-Age=1800; Expires=[^;]+ GMT;"
-                                        + " Secure; HttpOnly; SameSite=Strict$"),
-                        cookie -> assertThat(cookie)
-                                .matches("^refresh-token=[\\w.-]+; Path=/; Max-Age=172800; Expires=[^;]+ GMT;"
-                                        + " Secure; HttpOnly; SameSite=Strict$"));
+                        cookie ->
+                                assertThat(cookie)
+                                        .matches(
+                                                "^access-token=[\\w.-]+; Path=/; Max-Age=1800; Expires=[^;]+ GMT;"
+                                                        + " Secure; HttpOnly; SameSite=Strict$"),
+                        cookie ->
+                                assertThat(cookie)
+                                        .matches(
+                                                "^refresh-token=[\\w.-]+; Path=/; Max-Age=172800; Expires=[^;]+ GMT;"
+                                                        + " Secure; HttpOnly; SameSite=Strict$"));
     }
 
     @Test
@@ -50,7 +61,8 @@ class ProductionE2eIT extends E2eTestBase {
                 .json(Map.of("email", "x@example.com", "password", "whatever password"))
                 .send();
 
-        assertThat(redis.opsForValue().get("gateway:ratelimit:loginPerIp:127.0.0.1")).isEqualTo("1");
+        assertThat(redis.opsForValue().get("gateway:ratelimit:loginPerIp:127.0.0.1"))
+                .isEqualTo("1");
         assertThat(redis.opsForValue().get("gateway:ratelimit:loginPerIp:10.0.0.1")).isNull();
     }
 }

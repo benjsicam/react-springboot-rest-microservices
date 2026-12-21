@@ -61,24 +61,58 @@ class SearchGrpcServiceIT {
     private static final String DRAFT_COMMENT = UUID.randomUUID().toString();
 
     static {
-        USERS.put(SearchDocument.newBuilder().setId(ALICE).setName("Alice Liddell").setCreatedAt("2026-11-01T00:00:00.000Z"));
-        USERS.put(SearchDocument.newBuilder().setId(BOB).setName("Bob Builder").setCreatedAt("2026-11-02T00:00:00.000Z"));
-        POSTS.put(post(HELLO, ALICE, "Hello world", "The quick brown fox jumps over the lazy dog", false, "2026-12-01"));
-        POSTS.put(post(POSTING, ALICE, "Writing posts about search", "Posting every day", false, "2026-12-02"));
+        USERS.put(
+                SearchDocument.newBuilder()
+                        .setId(ALICE)
+                        .setName("Alice Liddell")
+                        .setCreatedAt("2026-11-01T00:00:00.000Z"));
+        USERS.put(
+                SearchDocument.newBuilder()
+                        .setId(BOB)
+                        .setName("Bob Builder")
+                        .setCreatedAt("2026-11-02T00:00:00.000Z"));
+        POSTS.put(
+                post(
+                        HELLO,
+                        ALICE,
+                        "Hello world",
+                        "The quick brown fox jumps over the lazy dog",
+                        false,
+                        "2026-12-01"));
+        POSTS.put(
+                post(
+                        POSTING,
+                        ALICE,
+                        "Writing posts about search",
+                        "Posting every day",
+                        false,
+                        "2026-12-02"));
         POSTS.put(post(DRAFT, ALICE, "Secret plans", "Not yet published", true, "2026-12-03"));
-        POSTS.put(post(BUILDING, BOB, "Building sheds", "Hello from the workshop", false, "2026-12-04"));
+        POSTS.put(
+                post(
+                        BUILDING,
+                        BOB,
+                        "Building sheds",
+                        "Hello from the workshop",
+                        false,
+                        "2026-12-04"));
         COMMENTS.put(comment(GREETING, BOB, HELLO, ALICE, "Hello to you too", false, "2026-12-05"));
-        COMMENTS.put(comment(DRAFT_COMMENT, BOB, DRAFT, ALICE, "Looking forward to the secret", true, "2026-12-06"));
+        COMMENTS.put(
+                comment(
+                        DRAFT_COMMENT,
+                        BOB,
+                        DRAFT,
+                        ALICE,
+                        "Looking forward to the secret",
+                        true,
+                        "2026-12-06"));
     }
 
-    @TestBean
-    private Feed usersFeed;
+    @TestBean private Feed usersFeed;
 
-    @TestBean
-    private Feed postsFeed;
+    @TestBean private Feed postsFeed;
 
-    @TestBean
-    private Feed commentsFeed;
+    @TestBean private Feed commentsFeed;
 
     static Feed usersFeed() {
         return USERS.feed();
@@ -97,21 +131,21 @@ class SearchGrpcServiceIT {
         registry.add("blog.search.opensearch.url", OpenSearchContainers::url);
     }
 
-    @Autowired
-    private GrpcChannelFactory channels;
+    @Autowired private GrpcChannelFactory channels;
 
-    @Autowired
-    private SearchIndex index;
+    @Autowired private SearchIndex index;
 
     private SearchServiceGrpc.SearchServiceBlockingStub search;
 
     @BeforeEach
     void setUp() {
         search = SearchServiceGrpc.newBlockingStub(channels.createChannel("search"));
-        await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> {
-            assertThat(USERS.isDrained() && POSTS.isDrained() && COMMENTS.isDrained()).isTrue();
-            assertThat(index.cluster().filled(index.name())).isTrue();
-        });
+        await().atMost(Duration.ofSeconds(30))
+                .untilAsserted(() -> {
+                    assertThat(USERS.isDrained() && POSTS.isDrained() && COMMENTS.isDrained())
+                            .isTrue();
+                    assertThat(index.cluster().filled(index.name())).isTrue();
+                });
         index.cluster().refresh(index.alias());
     }
 
@@ -131,7 +165,8 @@ class SearchGrpcServiceIT {
         assertThat(hello.getHighlights(0).getPartsList())
                 .containsExactly(part("Hello", true), part(" world", false));
         // A body without a match is given from its start
-        assertThat(hello.getHighlights(1).getPartsList()).containsExactly(part("The quick brown fox jumps over the lazy dog", false));
+        assertThat(hello.getHighlights(1).getPartsList())
+                .containsExactly(part("The quick brown fox jumps over the lazy dog", false));
         assertThat(hit(payload, GREETING).getType()).isEqualTo(RecordType.RECORD_TYPE_COMMENT);
     }
 
@@ -139,12 +174,14 @@ class SearchGrpcServiceIT {
     void highlightsMatchesAtEitherEndOfAField() {
         SearchHit hello = search.search(query("world").build()).getHits(0);
 
-        assertThat(hello.getHighlights(0).getPartsList()).containsExactly(part("Hello ", false), part("world", true));
+        assertThat(hello.getHighlights(0).getPartsList())
+                .containsExactly(part("Hello ", false), part("world", true));
     }
 
     @Test
     void findsUsersByNameOnly() {
-        SearchPayload payload = search.search(query("alice").addTypes(RecordType.RECORD_TYPE_USER).build());
+        SearchPayload payload =
+                search.search(query("alice").addTypes(RecordType.RECORD_TYPE_USER).build());
 
         assertThat(ids(payload)).containsExactly(ALICE);
         assertThat(payload.getHits(0).getType()).isEqualTo(RecordType.RECORD_TYPE_USER);
@@ -166,7 +203,8 @@ class SearchGrpcServiceIT {
     void takesQueriesWithOperatorsAsWritten() {
         assertThat(ids(search.search(query("\"quick brown\"").build()))).containsExactly(HELLO);
         assertThat(ids(search.search(query("\"brown quick\"").build()))).isEmpty();
-        assertThat(ids(search.search(query("hello -world").build()))).containsExactlyInAnyOrder(BUILDING, GREETING);
+        assertThat(ids(search.search(query("hello -world").build())))
+                .containsExactlyInAnyOrder(BUILDING, GREETING);
         // Without typos forgiven
         assertThat(ids(search.search(query("\"helo\"").build()))).isEmpty();
     }
@@ -181,7 +219,12 @@ class SearchGrpcServiceIT {
 
     @Test
     void filtersByTypeAuthorAndTime() {
-        assertThat(ids(search.search(query("hello").addTypes(RecordType.RECORD_TYPE_COMMENT).build())))
+        assertThat(
+                        ids(
+                                search.search(
+                                        query("hello")
+                                                .addTypes(RecordType.RECORD_TYPE_COMMENT)
+                                                .build())))
                 .containsExactly(GREETING);
         assertThat(ids(search.search(query("hello").setAuthor(BOB).build())))
                 .containsExactlyInAnyOrder(BUILDING, GREETING);
@@ -194,7 +237,8 @@ class SearchGrpcServiceIT {
     @Test
     void pagesTheNewestFirst() {
         List<String> ids = new ArrayList<>();
-        SearchInput.Builder input = query("hello").setSort(SearchSort.SEARCH_SORT_NEWEST).setFirst(1);
+        SearchInput.Builder input =
+                query("hello").setSort(SearchSort.SEARCH_SORT_NEWEST).setFirst(1);
         SearchPayload page;
         do {
             page = search.search(input.build());
@@ -210,8 +254,9 @@ class SearchGrpcServiceIT {
     @Test
     void pagesTheBestMatchesFirst() {
         SearchPayload first = search.search(query("hello").setFirst(2).build());
-        SearchPayload second = search.search(
-                query("hello").setFirst(2).setAfter(first.getHits(1).getCursor()).build());
+        SearchPayload second =
+                search.search(
+                        query("hello").setFirst(2).setAfter(first.getHits(1).getCursor()).build());
 
         assertThat(first.getHasNextPage()).isTrue();
         assertThat(second.getHasNextPage()).isFalse();
@@ -223,42 +268,61 @@ class SearchGrpcServiceIT {
 
     @Test
     void rejectsSearchesThatAreNotValid() {
-        String relevanceCursor = search.search(query("hello").setFirst(1).build()).getHits(0).getCursor();
+        String relevanceCursor =
+                search.search(query("hello").setFirst(1).build()).getHits(0).getCursor();
 
         assertInvalid(query("   "), "The query must be 1 to 200 characters.");
         assertInvalid(query("a".repeat(201)), "The query must be 1 to 200 characters.");
-        assertInvalid(query("hello").addTypes(RecordType.RECORD_TYPE_UNSPECIFIED), "Unknown record type.");
+        assertInvalid(
+                query("hello").addTypes(RecordType.RECORD_TYPE_UNSPECIFIED),
+                "Unknown record type.");
         assertInvalid(query("hello").setAuthor("bob"), "The author must be a user id.");
         assertInvalid(query("hello").setFrom("yesterday"), "from and to must be ISO 8601 dates.");
-        assertInvalid(query("hello").setFrom("2026-02-30T00:00:00Z"), "from and to must be ISO 8601 dates.");
+        assertInvalid(
+                query("hello").setFrom("2026-02-30T00:00:00Z"),
+                "from and to must be ISO 8601 dates.");
         assertInvalid(
                 query("hello").setFrom("2026-12-02T00:00:00Z").setTo("2026-12-01T00:00:00Z"),
                 "from must be before to.");
         assertInvalid(query("hello").setFirst(51), "The page size must be between 1 and 50.");
         assertInvalid(query("hello").setAfter("not a cursor"), "Invalid cursor.");
         assertInvalid(
-                query("hello").setSort(SearchSort.SEARCH_SORT_NEWEST).setAfter(relevanceCursor), "Invalid cursor.");
+                query("hello").setSort(SearchSort.SEARCH_SORT_NEWEST).setAfter(relevanceCursor),
+                "Invalid cursor.");
     }
 
     @Test
     void isReadyWhileOpenSearchAnswers() {
-        HealthGrpc.HealthBlockingStub health = HealthGrpc.newBlockingStub(channels.createChannel("health"));
+        HealthGrpc.HealthBlockingStub health =
+                HealthGrpc.newBlockingStub(channels.createChannel("health"));
 
         for (String service : List.of("", "liveness", "search.SearchService")) {
-            assertThat(health.check(HealthCheckRequest.newBuilder().setService(service).build()).getStatus())
+            assertThat(
+                            health.check(
+                                            HealthCheckRequest.newBuilder()
+                                                    .setService(service)
+                                                    .build())
+                                    .getStatus())
                     .isEqualTo(ServingStatus.SERVING);
         }
-        assertThat(health.check(HealthCheckRequest.newBuilder().setService("search.SearchFeedService").build())
-                        .getStatus())
+        assertThat(
+                        health.check(
+                                        HealthCheckRequest.newBuilder()
+                                                .setService("search.SearchFeedService")
+                                                .build())
+                                .getStatus())
                 .isEqualTo(ServingStatus.SERVICE_UNKNOWN);
     }
 
     private void assertInvalid(SearchInput.Builder input, String message) {
         assertThatThrownBy(() -> search.search(input.build()))
-                .isInstanceOfSatisfying(StatusRuntimeException.class, error -> {
-                    assertThat(error.getStatus().getCode()).isEqualTo(Status.Code.INVALID_ARGUMENT);
-                    assertThat(error.getStatus().getDescription()).isEqualTo(message);
-                });
+                .isInstanceOfSatisfying(
+                        StatusRuntimeException.class,
+                        error -> {
+                            assertThat(error.getStatus().getCode())
+                                    .isEqualTo(Status.Code.INVALID_ARGUMENT);
+                            assertThat(error.getStatus().getDescription()).isEqualTo(message);
+                        });
     }
 
     private static SearchInput.Builder query(String text) {
@@ -293,7 +357,13 @@ class SearchGrpcServiceIT {
     }
 
     private static SearchDocument.Builder comment(
-            String id, String author, String post, String postAuthor, String text, boolean draft, String day) {
+            String id,
+            String author,
+            String post,
+            String postAuthor,
+            String text,
+            boolean draft,
+            String day) {
         return SearchDocument.newBuilder()
                 .setId(id)
                 .setAuthor(author)

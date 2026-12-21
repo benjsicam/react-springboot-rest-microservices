@@ -92,8 +92,9 @@ public class CommentsController {
     @GetMapping("/comments")
     @Operation(
             summary = "List comments",
-            description = "A page of comments, searched by text with q. The comments on a draft only for the draft's"
-                    + " author.")
+            description =
+                    "A page of comments, searched by text with q. The comments on a draft only for the draft's"
+                            + " author.")
     @SignedIn(optional = true)
     @ApiErrors(400)
     public CommentsPage getComments(
@@ -102,15 +103,21 @@ public class CommentsController {
     }
 
     @GetMapping("/comments/count")
-    @Operation(summary = "Count comments", description = "Counts the comments on a draft only for the draft's author.")
+    @Operation(
+            summary = "Count comments",
+            description = "Counts the comments on a draft only for the draft's author.")
     @SignedIn(optional = true)
     @ApiErrors(400)
     public CountDto getCommentCount(
-            @AuthenticationPrincipal UserDto viewer, @Valid @ParameterObject CommentCountQuery query) {
-        String where = ListQueries.where(
-                CommentAccess.visibleTo(viewer),
-                ListQueries.search("text", query.q()),
-                renamed(jsonParams.object("where", query.where(), CommentWhereInput.class)));
+            @AuthenticationPrincipal UserDto viewer,
+            @Valid @ParameterObject CommentCountQuery query) {
+        String where =
+                ListQueries.where(
+                        CommentAccess.visibleTo(viewer),
+                        ListQueries.search("text", query.q()),
+                        renamed(
+                                jsonParams.object(
+                                        "where", query.where(), CommentWhereInput.class)));
         return new CountDto(comments.count(ListQueries.count(where)).getCount());
     }
 
@@ -132,7 +139,9 @@ public class CommentsController {
     }
 
     @GetMapping("/posts/{id}/comments")
-    @Operation(summary = "List a post's comments", description = "The comments on a draft only for the draft's author.")
+    @Operation(
+            summary = "List a post's comments",
+            description = "The comments on a draft only for the draft's author.")
     @Tag(name = "posts")
     @SignedIn(optional = true)
     @ApiErrors(400)
@@ -146,23 +155,26 @@ public class CommentsController {
     @GetMapping("/posts/{id}/comments/events")
     @Operation(
             summary = "Stream a post's new comments",
-            description = "Server-Sent Events: a `comment-added` event, whose data is the Comment as JSON, each time"
-                    + " someone comments on the post. Read it with EventSource. The stream is public, so it leaves out"
-                    + " comments on a draft, which only the draft's author can read through the other endpoints.")
+            description =
+                    "Server-Sent Events: a `comment-added` event, whose data is the Comment as JSON, each time"
+                            + " someone comments on the post. Read it with EventSource. The stream is public, so it leaves out"
+                            + " comments on a draft, which only the draft's author can read through the other endpoints.")
     @Tag(name = "posts")
     @EventStream(event = EventBus.COMMENT_ADDED, type = "Comment")
     @ApiErrors(400)
     public ResponseEntity<SseEmitter> streamPostComments(
             @PathVariable @UUID(message = ErrorMessages.UUID_EXPECTED) String id,
             @Valid @ParameterObject CommentExpandQuery query) {
-        return eventStreams.open(EventBus.COMMENT_ADDED, payload -> {
-            Comment comment = EventPayloads.read(payload, Comment.newBuilder());
-            // The stream is open to everyone: a comment on a draft is its author's alone
-            if (!comment.getPost().equals(id) || comment.getPostDraft()) {
-                return Optional.empty();
-            }
-            return Optional.of(expander.comment(comment, query.expand()));
-        });
+        return eventStreams.open(
+                EventBus.COMMENT_ADDED,
+                payload -> {
+                    Comment comment = EventPayloads.read(payload, Comment.newBuilder());
+                    // The stream is open to everyone: a comment on a draft is its author's alone
+                    if (!comment.getPost().equals(id) || comment.getPostDraft()) {
+                        return Optional.empty();
+                    }
+                    return Optional.of(expander.comment(comment, query.expand()));
+                });
     }
 
     @GetMapping("/users/{id}/comments")
@@ -179,34 +191,44 @@ public class CommentsController {
 
     @PostMapping("/comments")
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Comment on a post", description = "Announced on the post's GET /posts/{id}/comments/events.")
+    @Operation(
+            summary = "Comment on a post",
+            description = "Announced on the post's GET /posts/{id}/comments/events.")
     @SignedIn
     @ApiErrors(400)
     public CommentDto createComment(
             @AuthenticationPrincipal UserDto user,
             @Valid @RequestBody CreateCommentRequest data,
             @Valid @ParameterObject CommentExpandQuery query) {
-        // Only on a post the user can see: a draft is its author's alone, and its comments would show it with
+        // Only on a post the user can see: a draft is its author's alone, and its comments would
+        // show it with
         // expand=post
         Optional<Post> post = GrpcErrors.ifFound(() -> posts.findUnique(idOf(data.postId())));
         if (post.isEmpty() || !PostAccess.isVisibleTo(post.get(), user)) {
             throw ApiError.userInput(ErrorMessages.POST_NOT_FOUND);
         }
-        Comment comment = comments.create(CreateCommentInput.newBuilder()
-                .setText(data.text())
-                .setPost(data.postId())
-                .setAuthor(user.id())
-                .setPostDraft(!post.get().getPublished())
-                .setPostAuthor(post.get().getAuthor())
-                .build());
-        // The post may have been unpublished, or published, meanwhile: its comments were hidden or shown before this
+        Comment comment =
+                comments.create(
+                        CreateCommentInput.newBuilder()
+                                .setText(data.text())
+                                .setPost(data.postId())
+                                .setAuthor(user.id())
+                                .setPostDraft(!post.get().getPublished())
+                                .setPostAuthor(post.get().getAuthor())
+                                .build());
+        // The post may have been unpublished, or published, meanwhile: its comments were hidden or
+        // shown before this
         // one existed
         comment = recheckVisibility(comment);
-        // The comment is saved by then: a failure to announce it is logged, so that a retry does not post it twice
+        // The comment is saved by then: a failure to announce it is logged, so that a retry does
+        // not post it twice
         try {
             eventBus.publish(EventBus.COMMENT_ADDED, EventPayloads.write(comment));
         } catch (RuntimeException e) {
-            log.atError().setCause(e).addKeyValue("commentId", comment.getId()).log("Failed to announce a new comment");
+            log.atError()
+                    .setCause(e)
+                    .addKeyValue("commentId", comment.getId())
+                    .log("Failed to announce a new comment");
         }
         return expander.comment(comment, query.expand());
     }
@@ -226,12 +248,14 @@ public class CommentsController {
             changed.setText(data.text());
             mask.addPaths("text");
         }
-        Comment comment = UserMetadata.onBehalfOf(comments, user.id())
-                .update(UpdateCommentInput.newBuilder()
-                        .setId(id)
-                        .setData(changed)
-                        .setUpdateMask(mask)
-                        .build());
+        Comment comment =
+                UserMetadata.onBehalfOf(comments, user.id())
+                        .update(
+                                UpdateCommentInput.newBuilder()
+                                        .setId(id)
+                                        .setData(changed)
+                                        .setUpdateMask(mask)
+                                        .build());
         return expander.comment(comment, query.expand());
     }
 
@@ -239,11 +263,13 @@ public class CommentsController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(
             summary = "Delete a comment",
-            description = "Only its author may: the comment of another user is answered as not found.")
+            description =
+                    "Only its author may: the comment of another user is answered as not found.")
     @SignedIn
     @ApiErrors({400, 404})
     public void deleteComment(
-            @AuthenticationPrincipal UserDto user, @PathVariable @UUID(message = ErrorMessages.UUID_EXPECTED) String id) {
+            @AuthenticationPrincipal UserDto user,
+            @PathVariable @UUID(message = ErrorMessages.UUID_EXPECTED) String id) {
         String where = Json.write(Map.of("id", id, "author", user.id()));
         if (comments.deleteMany(Query.newBuilder().setWhere(where).build()).getCount() == 0) {
             throw ApiError.notFound();
@@ -274,14 +300,16 @@ public class CommentsController {
             return comment;
         }
         try {
-            comments.setPostVisibility(PostVisibility.newBuilder()
-                    .setPost(post.get().getId())
-                    .setDraft(draft)
-                    .setAuthor(post.get().getAuthor())
-                    .build());
+            comments.setPostVisibility(
+                    PostVisibility.newBuilder()
+                            .setPost(post.get().getId())
+                            .setDraft(draft)
+                            .setAuthor(post.get().getAuthor())
+                            .build());
             return comment.toBuilder().setPostDraft(draft).build();
         } catch (RuntimeException e) {
-            // Left hidden on a post published meanwhile, the comment is its post author's alone until the post
+            // Left hidden on a post published meanwhile, the comment is its post author's alone
+            // until the post
             // changes again: logged. Left visible on a draft, it would show the draft to others.
             if (!draft) {
                 log.atError()
@@ -298,28 +326,37 @@ public class CommentsController {
     /** Deletes a new comment that must not stay (logged if that fails too). */
     private void takeBack(Comment comment) {
         try {
-            comments.deleteMany(Query.newBuilder()
-                    .setWhere(Json.whereEquals("id", comment.getId()))
-                    .build());
+            comments.deleteMany(
+                    Query.newBuilder().setWhere(Json.whereEquals("id", comment.getId())).build());
         } catch (RuntimeException e) {
-            log.atError().setCause(e).addKeyValue("commentId", comment.getId()).log("Failed to take back a new comment");
+            log.atError()
+                    .setCause(e)
+                    .addKeyValue("commentId", comment.getId())
+                    .log("Failed to take back a new comment");
         }
     }
 
     /** A page of the comments the viewer may read, within {@code scope} (such as a post), with the query's options. */
     private CommentsPage findComments(CommentsQuery query, UserDto viewer, JsonNode scope) {
-        String where = ListQueries.where(
-                scope,
-                CommentAccess.visibleTo(viewer),
-                ListQueries.search("text", query.q()),
-                renamed(jsonParams.object("where", query.where(), CommentWhereInput.class)));
-        String orderBy = ListQueries.orderBy(
-                jsonParams.list("orderBy", query.orderBy(), CommentOrderByInput.class), CommentInputs.FIELD_NAMES);
-        ListQueries.Page page = new ListQueries.Page(query.first(), query.last(), query.before(), query.after());
+        String where =
+                ListQueries.where(
+                        scope,
+                        CommentAccess.visibleTo(viewer),
+                        ListQueries.search("text", query.q()),
+                        renamed(
+                                jsonParams.object(
+                                        "where", query.where(), CommentWhereInput.class)));
+        String orderBy =
+                ListQueries.orderBy(
+                        jsonParams.list("orderBy", query.orderBy(), CommentOrderByInput.class),
+                        CommentInputs.FIELD_NAMES);
+        ListQueries.Page page =
+                new ListQueries.Page(query.first(), query.last(), query.before(), query.after());
         FindCommentsPayload payload = comments.findMany(ListQueries.findMany(where, orderBy, page));
         return new CommentsPage(
                 expander.comments(
-                        payload.getEdgesList().stream().map(CommentEdge::getNode).toList(), query.expand()),
+                        payload.getEdgesList().stream().map(CommentEdge::getNode).toList(),
+                        query.expand()),
                 PageInfoDto.from(payload.getPageInfo()));
     }
 

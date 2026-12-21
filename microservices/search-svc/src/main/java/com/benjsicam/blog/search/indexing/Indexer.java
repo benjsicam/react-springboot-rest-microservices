@@ -62,7 +62,11 @@ public class Indexer implements SmartLifecycle {
     private CountDownLatch stopping = new CountDownLatch(0);
     private Thread runner;
 
-    public Indexer(SearchIndex index, List<Feed> feeds, Duration interval, ObservationRegistry observations) {
+    public Indexer(
+            SearchIndex index,
+            List<Feed> feeds,
+            Duration interval,
+            ObservationRegistry observations) {
         this.index = index;
         this.feeds = List.copyOf(feeds);
         this.interval = interval;
@@ -118,8 +122,9 @@ public class Indexer implements SmartLifecycle {
             }
         }
 
-        try (ExecutorService followers = Executors.newThreadPerTaskExecutor(
-                Thread.ofVirtual().name("indexer-", 0).factory())) {
+        try (ExecutorService followers =
+                Executors.newThreadPerTaskExecutor(
+                        Thread.ofVirtual().name("indexer-", 0).factory())) {
             for (Feed feed : feeds) {
                 followers.execute(() -> follow(feed));
             }
@@ -170,7 +175,8 @@ public class Indexer implements SmartLifecycle {
                         .setCause(error)
                         .log("Failed to index changes; retrying");
 
-                // The index is gone (deleted by hand, a cluster restored empty): it is created and filled again
+                // The index is gone (deleted by hand, a cluster restored empty): it is created and
+                // filled again
                 if (SearchUnavailableException.isStatus(error, 404)) {
                     prepareAgain();
                 }
@@ -204,16 +210,19 @@ public class Indexer implements SmartLifecycle {
         }
 
         String name = IndexedDocument.typeName(feed.type());
-        Observation observation = Observation.createNotStarted("search.indexer.batches", observations)
-                .contextualName("index " + name)
-                .lowCardinalityKeyValue("app.search.type", name)
-                .highCardinalityKeyValue("app.search.changes", String.valueOf(changes.size()));
+        Observation observation =
+                Observation.createNotStarted("search.indexer.batches", observations)
+                        .contextualName("index " + name)
+                        .lowCardinalityKeyValue("app.search.type", name)
+                        .highCardinalityKeyValue(
+                                "app.search.changes", String.valueOf(changes.size()));
         observation.observe(() -> index(feed, changes, observation));
         return changes.size();
     }
 
     private void index(Feed feed, List<SearchChange> changes, Observation observation) {
-        // One action per record, at its latest change: the record is the same in each of its changes, as it is now
+        // One action per record, at its latest change: the record is the same in each of its
+        // changes, as it is now
         Map<String, SearchChange> latest = new LinkedHashMap<>();
         for (SearchChange change : changes) {
             SearchChange previous = latest.get(change.getId());
@@ -224,9 +233,13 @@ public class Indexer implements SmartLifecycle {
 
         List<BulkAction> actions = new ArrayList<>();
         for (SearchChange change : latest.values()) {
-            IndexedDocument document = change.hasDocument() ? IndexedDocument.from(change.getDocument()) : null;
-            actions.add(new BulkAction(
-                    IndexedDocument.documentId(feed.type(), change.getId()), change.getSequence(), document));
+            IndexedDocument document =
+                    change.hasDocument() ? IndexedDocument.from(change.getDocument()) : null;
+            actions.add(
+                    new BulkAction(
+                            IndexedDocument.documentId(feed.type(), change.getId()),
+                            change.getSequence(),
+                            document));
         }
 
         BulkResult result = index.cluster().bulk(index.writeAlias(), actions);
@@ -249,7 +262,8 @@ public class Indexer implements SmartLifecycle {
             }
         }
 
-        // Should the acknowledgment fail, the changes are indexed again with the next batch, which changes nothing
+        // Should the acknowledgment fail, the changes are indexed again with the next batch, which
+        // changes nothing
         feed.client().ackChanges(acked);
 
         if (acked.size() == changes.size()) {

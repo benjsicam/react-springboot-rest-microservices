@@ -9,5 +9,7 @@ import java.util.List;
 public record SearchPage(
         @Schema(requiredMode = RequiredMode.REQUIRED) List<SearchResultDto> data,
         @Schema(requiredMode = RequiredMode.REQUIRED) PageInfoDto pageInfo,
-        @Schema(requiredMode = RequiredMode.REQUIRED, description = "How many records the query finds in all")
+        @Schema(
+                        requiredMode = RequiredMode.REQUIRED,
+                        description = "How many records the query finds in all")
                 long totalCount) {}

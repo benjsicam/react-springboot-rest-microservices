@@ -18,16 +18,17 @@ import java.util.UUID;
 public class CommentEntity extends RecordEntity {
 
     /** The fields that queries may filter, sort and select on. */
-    public static final EntityFields FIELDS = EntityFields.builder()
-            .field("text", FieldType.STRING)
-            .field("author", FieldType.UUID)
-            .field("post", FieldType.UUID)
-            .field("postDraft", FieldType.BOOLEAN)
-            .field("postAuthor", FieldType.UUID)
-            .field("createdAt", FieldType.DATE_TIME)
-            .field("updatedAt", FieldType.DATE_TIME)
-            .field("version", FieldType.INT)
-            .build();
+    public static final EntityFields FIELDS =
+            EntityFields.builder()
+                    .field("text", FieldType.STRING)
+                    .field("author", FieldType.UUID)
+                    .field("post", FieldType.UUID)
+                    .field("postDraft", FieldType.BOOLEAN)
+                    .field("postAuthor", FieldType.UUID)
+                    .field("createdAt", FieldType.DATE_TIME)
+                    .field("updatedAt", FieldType.DATE_TIME)
+                    .field("version", FieldType.INT)
+                    .build();
 
     private String text;
 

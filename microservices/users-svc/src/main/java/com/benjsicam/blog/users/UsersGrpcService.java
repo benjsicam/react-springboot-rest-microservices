@@ -41,9 +41,14 @@ public class UsersGrpcService extends UsersServiceGrpc.UsersServiceImplBase {
     @Override
     public void findMany(Query request, StreamObserver<FindUsersPayload> responseObserver) {
         Connection<User> page = users.findMany(QueryArguments.from(request));
-        FindUsersPayload.Builder payload = FindUsersPayload.newBuilder().setPageInfo(pageInfo(page));
-        page.edges().forEach(edge -> payload.addEdges(
-                UserEdge.newBuilder().setNode(edge.node()).setCursor(edge.cursor())));
+        FindUsersPayload.Builder payload =
+                FindUsersPayload.newBuilder().setPageInfo(pageInfo(page));
+        page.edges()
+                .forEach(edge ->
+                        payload.addEdges(
+                                UserEdge.newBuilder()
+                                        .setNode(edge.node())
+                                        .setCursor(edge.cursor())));
         reply(responseObserver, payload.build());
     }
 
@@ -59,7 +64,9 @@ public class UsersGrpcService extends UsersServiceGrpc.UsersServiceImplBase {
 
     @Override
     public void count(Query request, StreamObserver<Count> responseObserver) {
-        reply(responseObserver, countOf(users.count(QueryArguments.parseWhere(request.getWhere()))));
+        reply(
+                responseObserver,
+                countOf(users.count(QueryArguments.parseWhere(request.getWhere()))));
     }
 
     @Override
@@ -75,26 +82,32 @@ public class UsersGrpcService extends UsersServiceGrpc.UsersServiceImplBase {
     @Override
     public void update(UpdateUserInput request, StreamObserver<User> responseObserver) {
         User data = request.getData();
-        Set<String> fields = UpdateMask.fieldsToChange(request.getUpdateMask(), data, WRITABLE_FIELDS);
-        User updated = users.update(request.getId(), user -> {
-            if (fields.contains("name")) {
-                user.setName(data.hasName() ? data.getName() : null);
-            }
-            if (fields.contains("email")) {
-                user.setEmail(data.hasEmail() ? data.getEmail() : null);
-            }
-            if (fields.contains("password")) {
-                user.setPassword(data.hasPassword() ? data.getPassword() : null);
-            }
-            if (fields.contains("age")) {
-                user.setAge(data.hasAge() ? data.getAge() : null);
-            }
-        });
+        Set<String> fields =
+                UpdateMask.fieldsToChange(request.getUpdateMask(), data, WRITABLE_FIELDS);
+        User updated =
+                users.update(
+                        request.getId(),
+                        user -> {
+                            if (fields.contains("name")) {
+                                user.setName(data.hasName() ? data.getName() : null);
+                            }
+                            if (fields.contains("email")) {
+                                user.setEmail(data.hasEmail() ? data.getEmail() : null);
+                            }
+                            if (fields.contains("password")) {
+                                user.setPassword(data.hasPassword() ? data.getPassword() : null);
+                            }
+                            if (fields.contains("age")) {
+                                user.setAge(data.hasAge() ? data.getAge() : null);
+                            }
+                        });
         reply(responseObserver, updated);
     }
 
     @Override
     public void deleteMany(Query request, StreamObserver<Count> responseObserver) {
-        reply(responseObserver, countOf(users.deleteMany(QueryArguments.parseWhere(request.getWhere()))));
+        reply(
+                responseObserver,
+                countOf(users.deleteMany(QueryArguments.parseWhere(request.getWhere()))));
     }
 }

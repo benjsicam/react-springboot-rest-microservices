@@ -25,7 +25,8 @@ public class SearchGrpcService extends SearchServiceGrpc.SearchServiceImplBase {
     public void search(SearchInput input, StreamObserver<SearchPayload> responses) {
         SearchQuery query = SearchQuery.parse(input);
         SearchPayload payload =
-                SearchResults.of(query, index.cluster().search(SearchRequests.of(query, index.alias())));
+                SearchResults.of(
+                        query, index.cluster().search(SearchRequests.of(query, index.alias())));
         responses.onNext(payload);
         responses.onCompleted();
     }

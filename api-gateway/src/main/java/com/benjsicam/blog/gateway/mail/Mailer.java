@@ -69,16 +69,18 @@ public class Mailer {
 
     private void deliver(Template template, String to, Map<String, ?> data) {
         try {
-            SendMailInput input = SendMailInput.newBuilder()
-                    .setTemplate(template.id())
-                    .setTo(to)
-                    .setData(ByteString.copyFrom(json.writeValueAsBytes(data)))
-                    .build();
+            SendMailInput input =
+                    SendMailInput.newBuilder()
+                            .setTemplate(template.id())
+                            .setTo(to)
+                            .setData(ByteString.copyFrom(json.writeValueAsBytes(data)))
+                            .build();
             mailer.send(input);
             log.atInfo().addKeyValue("template", template.id()).log("Mail sent");
         } catch (RuntimeException e) {
             Status.Code code = GrpcErrors.codeOf(e);
-            String message = code == null ? e.getMessage() : Status.fromThrowable(e).getDescription();
+            String message =
+                    code == null ? e.getMessage() : Status.fromThrowable(e).getDescription();
             log.atError()
                     .addKeyValue("template", template.id())
                     .addKeyValue("error.code", code == null ? null : code.name())

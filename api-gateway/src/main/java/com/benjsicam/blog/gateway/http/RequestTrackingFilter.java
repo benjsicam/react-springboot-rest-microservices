@@ -28,7 +28,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class RequestTrackingFilter extends OncePerRequestFilter {
 
     /** The request attribute that holds the request's id. */
-    public static final String REQUEST_ID_ATTRIBUTE = RequestTrackingFilter.class.getName() + ".requestId";
+    public static final String REQUEST_ID_ATTRIBUTE =
+            RequestTrackingFilter.class.getName() + ".requestId";
 
     /** Paths whose requests are not logged: the probes call them every few seconds. */
     private static final Set<String> UNLOGGED_PATHS = Set.of("/healthz", "/readyz");
@@ -42,7 +43,8 @@ public class RequestTrackingFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+    protected void doFilterInternal(
+            HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         String requestId = RequestIds.fromOrNew(request.getHeader(RequestIds.HEADER));
         String clientAddress = clientAddresses.resolve(request);
@@ -50,7 +52,8 @@ public class RequestTrackingFilter extends OncePerRequestFilter {
         request.setAttribute(ClientAddresses.ATTRIBUTE, clientAddress);
         // Every response tells its request id, for a client to quote when it reports a problem
         response.setHeader(RequestIds.HEADER, requestId);
-        // Whether a response may be shared depends on the Origin header (see SecurityConfiguration's CORS)
+        // Whether a response may be shared depends on the Origin header (see
+        // SecurityConfiguration's CORS)
         response.addHeader(HttpHeaders.VARY, HttpHeaders.ORIGIN);
 
         long start = System.nanoTime();
@@ -72,7 +75,10 @@ public class RequestTrackingFilter extends OncePerRequestFilter {
     }
 
     private static void logRequest(
-            HttpServletRequest request, HttpServletResponse response, String clientAddress, long start) {
+            HttpServletRequest request,
+            HttpServletResponse response,
+            String clientAddress,
+            long start) {
         int status = response.getStatus();
         Level level = status >= 500 ? Level.ERROR : status >= 400 ? Level.WARN : Level.INFO;
         log.atLevel(level)

@@ -9,14 +9,16 @@ public final class Addresses {
     private static final int MAX_LENGTH = 254;
 
     private static final Pattern SINGLE_ADDRESS =
-            Pattern.compile("^[^\\s@,;:<>()\\[\\]\\\\\"]+@[^\\s@,;:<>()\\[\\]\\\\\"]+\\.[^\\s@,;:<>()\\[\\]\\\\\"]+$");
+            Pattern.compile(
+                    "^[^\\s@,;:<>()\\[\\]\\\\\"]+@[^\\s@,;:<>()\\[\\]\\\\\"]+\\.[^\\s@,;:<>()\\[\\]\\\\\"]+$");
 
     /**
      * What looks like an email address in a message: a local part (quoted, or with any character an address may have
      * unquoted, apostrophes included), then a domain. The same pattern as the other implementations' mailers.
      */
     private static final Pattern EMAIL_ADDRESS =
-            Pattern.compile("(?:\"[^\"\\r\\n]*\"|[^\\s<>\"@,;:()\\[\\]]+)@[^\\s<>\"'@,;:()\\[\\]]+");
+            Pattern.compile(
+                    "(?:\"[^\"\\r\\n]*\"|[^\\s<>\"@,;:()\\[\\]]+)@[^\\s<>\"'@,;:()\\[\\]]+");
 
     private static final String REDACTED = "[address]";
 
@@ -36,6 +38,8 @@ public final class Addresses {
             return null;
         }
         String withoutRecipient = to.isEmpty() ? text : text.replace(to, REDACTED);
-        return EMAIL_ADDRESS.matcher(withoutRecipient).replaceAll(Matcher.quoteReplacement(REDACTED));
+        return EMAIL_ADDRESS
+                .matcher(withoutRecipient)
+                .replaceAll(Matcher.quoteReplacement(REDACTED));
     }
 }

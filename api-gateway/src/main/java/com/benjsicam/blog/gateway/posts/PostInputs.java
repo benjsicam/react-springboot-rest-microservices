@@ -29,29 +29,31 @@ public final class PostInputs {
     /** The API's names of post fields that posts-svc names otherwise. */
     public static final Map<String, String> FIELD_NAMES = Map.of("authorId", "author");
 
-    static final String WHERE = "A filter of the posts, as JSON, e.g. {\"published\":{\"equals\":true}}. Combined with q"
-            + " using AND.";
-    static final String ORDER_BY = "The order of the posts, as JSON, e.g. [{\"createdAt\":\"desc\"}]";
+    static final String WHERE =
+            "A filter of the posts, as JSON, e.g. {\"published\":{\"equals\":true}}. Combined with q"
+                    + " using AND.";
+    static final String ORDER_BY =
+            "The order of the posts, as JSON, e.g. [{\"createdAt\":\"desc\"}]";
     static final String EXPAND = "Related records to embed in each post";
 
     private PostInputs() {}
 
     @Schema(name = "CreatePostInput")
     public record CreatePostRequest(
-            @Schema(minLength = 1, maxLength = TITLE_MAX_LENGTH, requiredMode = RequiredMode.REQUIRED)
-                    @NotNull
-                    @Size(min = 1, max = TITLE_MAX_LENGTH)
-                    String title,
+            @Schema(
+                            minLength = 1,
+                            maxLength = TITLE_MAX_LENGTH,
+                            requiredMode = RequiredMode.REQUIRED)
+                    @NotNull @Size(min = 1, max = TITLE_MAX_LENGTH) String title,
             @Schema(maxLength = BODY_MAX_LENGTH, requiredMode = RequiredMode.REQUIRED)
-                    @NotNull
-                    @Size(max = BODY_MAX_LENGTH)
-                    String body,
+                    @NotNull @Size(max = BODY_MAX_LENGTH) String body,
             @Schema(requiredMode = RequiredMode.REQUIRED) @NotNull Boolean published) {}
 
     /** A change of a post: the fields it sets (a null field is left as it is). */
     @Schema(name = "UpdatePostInput")
     public record UpdatePostRequest(
-            @Schema(minLength = 1, maxLength = TITLE_MAX_LENGTH) @Size(min = 1, max = TITLE_MAX_LENGTH) String title,
+            @Schema(minLength = 1, maxLength = TITLE_MAX_LENGTH)
+                    @Size(min = 1, max = TITLE_MAX_LENGTH) String title,
             @Schema(maxLength = BODY_MAX_LENGTH) @Size(max = BODY_MAX_LENGTH) String body,
             Boolean published) {}
 
@@ -83,24 +85,37 @@ public final class PostInputs {
     /** The parameters of the post lists. */
     public record PostsQuery(
             @Parameter(description = QueryDocs.Q) String q,
-            @Parameter(description = QueryDocs.FIRST, schema = @Schema(type = "integer", minimum = "1", maximum = "100")) @Min(1)
-                    Integer first,
-            @Parameter(description = QueryDocs.LAST, schema = @Schema(type = "integer", minimum = "1", maximum = "100")) @Min(1)
-                    Integer last,
+            @Parameter(
+                            description = QueryDocs.FIRST,
+                            schema = @Schema(type = "integer", minimum = "1", maximum = "100"))
+                    @Min(1) Integer first,
+            @Parameter(
+                            description = QueryDocs.LAST,
+                            schema = @Schema(type = "integer", minimum = "1", maximum = "100"))
+                    @Min(1) Integer last,
             @Parameter(description = QueryDocs.BEFORE) String before,
             @Parameter(description = QueryDocs.AFTER) String after,
             @Parameter(description = EXPAND) List<PostExpand> expand,
             @Parameter(
                             description = WHERE,
-                            content = @Content(
-                                    mediaType = QueryDocs.JSON,
-                                    schema = @Schema(implementation = PostWhereInput.class)))
+                            content =
+                                    @Content(
+                                            mediaType = QueryDocs.JSON,
+                                            schema =
+                                                    @Schema(implementation = PostWhereInput.class)))
                     String where,
             @Parameter(
                             description = ORDER_BY,
-                            content = @Content(
-                                    mediaType = QueryDocs.JSON,
-                                    array = @ArraySchema(schema = @Schema(implementation = PostOrderByInput.class))))
+                            content =
+                                    @Content(
+                                            mediaType = QueryDocs.JSON,
+                                            array =
+                                                    @ArraySchema(
+                                                            schema =
+                                                                    @Schema(
+                                                                            implementation =
+                                                                                    PostOrderByInput
+                                                                                            .class))))
                     String orderBy) {}
 
     /** The parameters of GET /posts/count. */
@@ -108,9 +123,11 @@ public final class PostInputs {
             @Parameter(description = QueryDocs.Q) String q,
             @Parameter(
                             description = WHERE,
-                            content = @Content(
-                                    mediaType = QueryDocs.JSON,
-                                    schema = @Schema(implementation = PostWhereInput.class)))
+                            content =
+                                    @Content(
+                                            mediaType = QueryDocs.JSON,
+                                            schema =
+                                                    @Schema(implementation = PostWhereInput.class)))
                     String where) {}
 
     /** The {@code expand} parameter of the endpoints that answer one post. */

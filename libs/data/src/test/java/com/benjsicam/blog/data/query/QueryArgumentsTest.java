@@ -13,17 +13,20 @@ class QueryArgumentsTest {
 
     @Test
     void readsTheQueryMessageLeavingOutEmptyArguments() {
-        QueryArguments arguments = QueryArguments.from(Query.newBuilder()
-                .addSelect("title")
-                .setWhere("{\"title\":\"x\"}")
-                .setOrderBy("[{\"createdAt\":\"desc\"},{\"title\":\"asc\"}]")
-                .setTake(5)
-                .setAfter("cursor")
-                .build());
+        QueryArguments arguments =
+                QueryArguments.from(
+                        Query.newBuilder()
+                                .addSelect("title")
+                                .setWhere("{\"title\":\"x\"}")
+                                .setOrderBy("[{\"createdAt\":\"desc\"},{\"title\":\"asc\"}]")
+                                .setTake(5)
+                                .setAfter("cursor")
+                                .build());
 
         assertThat(arguments.select()).containsExactly("title");
         assertThat(arguments.where().get("title").stringValue()).isEqualTo("x");
-        assertThat(arguments.orderBy()).containsExactly(SortField.desc("createdAt"), SortField.asc("title"));
+        assertThat(arguments.orderBy())
+                .containsExactly(SortField.desc("createdAt"), SortField.asc("title"));
         assertThat(arguments.take()).isEqualTo(5);
         assertThat(arguments.after()).isEqualTo("cursor");
         assertThat(arguments.before()).isNull();
@@ -36,7 +39,8 @@ class QueryArgumentsTest {
 
     @Test
     void readsOneOrderByObject() {
-        assertThat(QueryArguments.parseOrderBy("{\"title\":\"asc\"}")).containsExactly(SortField.asc("title"));
+        assertThat(QueryArguments.parseOrderBy("{\"title\":\"asc\"}"))
+                .containsExactly(SortField.asc("title"));
     }
 
     @Test
@@ -74,28 +78,53 @@ class QueryArgumentsTest {
         assertThat(IdLookup.idsOf(arguments("{\"id\":{\"in\":[\"a\",\"b\",\"a\"]}}", 0)))
                 .contains(List.of("a", "b"));
         assertThat(IdLookup.idsOf(arguments("{\"id\":{\"in\":[\"a\",\"b\"]}}", 1))).isEmpty();
-        assertThat(IdLookup.idsOf(arguments("{\"id\":{\"in\":[\"a\"]},\"title\":\"x\"}", 0))).isEmpty();
-        assertThat(IdLookup.idsOf(arguments("{\"id\":{\"in\":[\"a\"],\"not\":\"b\"}}", 0))).isEmpty();
+        assertThat(IdLookup.idsOf(arguments("{\"id\":{\"in\":[\"a\"]},\"title\":\"x\"}", 0)))
+                .isEmpty();
+        assertThat(IdLookup.idsOf(arguments("{\"id\":{\"in\":[\"a\"],\"not\":\"b\"}}", 0)))
+                .isEmpty();
         assertThat(IdLookup.idsOf(arguments("{\"id\":{\"in\":[1]}}", 0))).isEmpty();
         assertThat(IdLookup.idsOf(arguments("{\"id\":{\"in\":\"a\"}}", 0))).isEmpty();
         assertThat(IdLookup.idsOf(arguments("{\"id\":\"a\"}", 0))).isEmpty();
         assertThat(IdLookup.idsOf(arguments(null, 0))).isEmpty();
-        assertThat(IdLookup.idsOf(new QueryArguments(
-                        Set.of("id"), QueryArguments.parseWhere("{\"id\":{\"in\":[\"a\"]}}"), List.of(), 0, null, null)))
+        assertThat(
+                        IdLookup.idsOf(
+                                new QueryArguments(
+                                        Set.of("id"),
+                                        QueryArguments.parseWhere("{\"id\":{\"in\":[\"a\"]}}"),
+                                        List.of(),
+                                        0,
+                                        null,
+                                        null)))
                 .isEqualTo(Optional.empty());
-        assertThat(IdLookup.idsOf(new QueryArguments(
-                        Set.of(),
-                        QueryArguments.parseWhere("{\"id\":{\"in\":[\"a\"]}}"),
-                        List.of(SortField.asc("id")),
-                        0,
-                        null,
-                        null)))
+        assertThat(
+                        IdLookup.idsOf(
+                                new QueryArguments(
+                                        Set.of(),
+                                        QueryArguments.parseWhere("{\"id\":{\"in\":[\"a\"]}}"),
+                                        List.of(SortField.asc("id")),
+                                        0,
+                                        null,
+                                        null)))
                 .isEmpty();
-        assertThat(IdLookup.idsOf(new QueryArguments(
-                        Set.of(), QueryArguments.parseWhere("{\"id\":{\"in\":[\"a\"]}}"), List.of(), 0, "c", null)))
+        assertThat(
+                        IdLookup.idsOf(
+                                new QueryArguments(
+                                        Set.of(),
+                                        QueryArguments.parseWhere("{\"id\":{\"in\":[\"a\"]}}"),
+                                        List.of(),
+                                        0,
+                                        "c",
+                                        null)))
                 .isEmpty();
-        assertThat(IdLookup.idsOf(new QueryArguments(
-                        Set.of(), QueryArguments.parseWhere("{\"id\":{\"in\":[\"a\"]}}"), List.of(), 0, null, "c")))
+        assertThat(
+                        IdLookup.idsOf(
+                                new QueryArguments(
+                                        Set.of(),
+                                        QueryArguments.parseWhere("{\"id\":{\"in\":[\"a\"]}}"),
+                                        List.of(),
+                                        0,
+                                        null,
+                                        "c")))
                 .isEmpty();
     }
 
@@ -105,8 +134,11 @@ class QueryArgumentsTest {
 
         assertThat(cursor).doesNotContain("=").doesNotContain("+").doesNotContain("/");
         assertThat(Cursors.decode(cursor)).isEqualTo("0190a000-0000-7000-8000-000000000001");
-        for (String invalid : List.of("", "!!!", Cursors.encode(""), "eyJpZCI6MX0", "eyJub3QiOiJpZCJ9")) {
-            assertThatThrownBy(() -> Cursors.decode(invalid)).as(invalid).hasMessage("Invalid cursor.");
+        for (String invalid :
+                List.of("", "!!!", Cursors.encode(""), "eyJpZCI6MX0", "eyJub3QiOiJpZCJ9")) {
+            assertThatThrownBy(() -> Cursors.decode(invalid))
+                    .as(invalid)
+                    .hasMessage("Invalid cursor.");
         }
     }
 
@@ -122,12 +154,15 @@ class QueryArgumentsTest {
 
         assertThat(page.pageInfo().startCursor()).isEqualTo(Cursors.encode("a"));
         assertThat(page.pageInfo().endCursor()).isEqualTo(Cursors.encode("b"));
-        assertThat(page.map(String::toUpperCase).edges()).extracting(Edge::node).containsExactly("A", "B");
+        assertThat(page.map(String::toUpperCase).edges())
+                .extracting(Edge::node)
+                .containsExactly("A", "B");
         assertThat(empty.pageInfo().startCursor()).isEmpty();
         assertThat(empty.pageInfo().endCursor()).isEmpty();
     }
 
     private static QueryArguments arguments(String where, int take) {
-        return new QueryArguments(Set.of(), QueryArguments.parseWhere(where), List.of(), take, null, null);
+        return new QueryArguments(
+                Set.of(), QueryArguments.parseWhere(where), List.of(), take, null, null);
     }
 }

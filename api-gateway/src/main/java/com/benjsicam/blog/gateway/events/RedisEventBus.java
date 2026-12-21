@@ -57,7 +57,10 @@ public class RedisEventBus implements EventBus, MessageListener {
         this.tracer = tracer;
         this.propagator = propagator;
         container.addMessageListener(
-                this, List.of(new ChannelTopic(channel(POST_ADDED)), new ChannelTopic(channel(COMMENT_ADDED))));
+                this,
+                List.of(
+                        new ChannelTopic(channel(POST_ADDED)),
+                        new ChannelTopic(channel(COMMENT_ADDED))));
     }
 
     /** Publishes an event in a producer span, with the trace context of that span. */
@@ -107,15 +110,24 @@ public class RedisEventBus implements EventBus, MessageListener {
             return;
         }
         Span.Builder parent = null;
-        if (event instanceof ObjectNode object && object.get(TRACE_CONTEXT_KEY) instanceof ObjectNode carried) {
+        if (event instanceof ObjectNode object
+                && object.get(TRACE_CONTEXT_KEY) instanceof ObjectNode carried) {
             Map<String, String> traceContext = new HashMap<>();
-            carried.properties().forEach(entry -> traceContext.put(entry.getKey(), entry.getValue().asString()));
+            carried.properties()
+                    .forEach(
+                            entry -> traceContext.put(entry.getKey(), entry.getValue().asString()));
             object.remove(TRACE_CONTEXT_KEY);
             parent = propagator.extract(traceContext, Map::get);
         }
-        Span span = parent == null
-                ? messagingSpan(tracer.spanBuilder().setNoParent(), topic, channel, "process", Span.Kind.CONSUMER)
-                : messagingSpan(parent, topic, channel, "process", Span.Kind.CONSUMER);
+        Span span =
+                parent == null
+                        ? messagingSpan(
+                                tracer.spanBuilder().setNoParent(),
+                                topic,
+                                channel,
+                                "process",
+                                Span.Kind.CONSUMER)
+                        : messagingSpan(parent, topic, channel, "process", Span.Kind.CONSUMER);
         try {
             Delivery delivery = new Delivery(json.writeValueAsString(event), span);
             for (Consumer<Delivery> listener : listeners.getOrDefault(topic, List.of())) {

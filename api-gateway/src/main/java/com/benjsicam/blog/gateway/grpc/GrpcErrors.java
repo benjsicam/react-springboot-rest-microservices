@@ -17,13 +17,14 @@ import org.springframework.util.StringUtils;
  */
 public final class GrpcErrors {
 
-    private static final Map<Status.Code, ErrorCode> CLIENT_ERRORS = Map.of(
-            Status.Code.INVALID_ARGUMENT, ErrorCode.BAD_USER_INPUT,
-            Status.Code.NOT_FOUND, ErrorCode.NOT_FOUND,
-            Status.Code.PERMISSION_DENIED, ErrorCode.FORBIDDEN,
-            Status.Code.ALREADY_EXISTS, ErrorCode.CONFLICT,
-            Status.Code.FAILED_PRECONDITION, ErrorCode.BAD_USER_INPUT,
-            Status.Code.ABORTED, ErrorCode.CONFLICT);
+    private static final Map<Status.Code, ErrorCode> CLIENT_ERRORS =
+            Map.of(
+                    Status.Code.INVALID_ARGUMENT, ErrorCode.BAD_USER_INPUT,
+                    Status.Code.NOT_FOUND, ErrorCode.NOT_FOUND,
+                    Status.Code.PERMISSION_DENIED, ErrorCode.FORBIDDEN,
+                    Status.Code.ALREADY_EXISTS, ErrorCode.CONFLICT,
+                    Status.Code.FAILED_PRECONDITION, ErrorCode.BAD_USER_INPUT,
+                    Status.Code.ABORTED, ErrorCode.CONFLICT);
 
     private GrpcErrors() {}
 

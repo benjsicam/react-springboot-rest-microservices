@@ -28,7 +28,8 @@ public class OpenSearchConfiguration {
      * Spring would introspect its class, whose optional Reactor methods are not on the classpath.
      */
     @Bean
-    SearchCluster searchCluster(SearchProperties properties, ObjectProvider<ObservationRegistry> observations) {
+    SearchCluster searchCluster(
+            SearchProperties properties, ObjectProvider<ObservationRegistry> observations) {
         return new SearchCluster(
                 new OpenSearchClient(transport(properties.opensearch())),
                 observations.getIfAvailable(() -> ObservationRegistry.NOOP));
@@ -39,23 +40,33 @@ public class OpenSearchConfiguration {
         HttpHost host = new HttpHost(url.getScheme(), url.getHost(), portOf(url));
         Timeout timeout = Timeout.of(SearchCluster.REQUEST_TIMEOUT);
 
-        String[] userInfo = url.getRawUserInfo() == null ? new String[0] : url.getRawUserInfo().split(":", 2);
-        String username = StringUtils.hasText(settings.username()) ? settings.username() : decoded(userInfo, 0);
-        String password = StringUtils.hasText(settings.password()) ? settings.password() : decoded(userInfo, 1);
+        String[] userInfo =
+                url.getRawUserInfo() == null ? new String[0] : url.getRawUserInfo().split(":", 2);
+        String username =
+                StringUtils.hasText(settings.username())
+                        ? settings.username()
+                        : decoded(userInfo, 0);
+        String password =
+                StringUtils.hasText(settings.password())
+                        ? settings.password()
+                        : decoded(userInfo, 1);
 
-        ApacheHttpClient5TransportBuilder builder = ApacheHttpClient5TransportBuilder.builder(host)
-                .setMapper(new JacksonJsonpMapper())
-                .setAutomaticRetriesDisabled(true)
-                .setConnectionConfigCallback(config -> config.setConnectTimeout(timeout))
-                .setRequestConfigCallback(config -> config.setResponseTimeout(timeout));
+        ApacheHttpClient5TransportBuilder builder =
+                ApacheHttpClient5TransportBuilder.builder(host)
+                        .setMapper(new JacksonJsonpMapper())
+                        .setAutomaticRetriesDisabled(true)
+                        .setConnectionConfigCallback(config -> config.setConnectTimeout(timeout))
+                        .setRequestConfigCallback(config -> config.setResponseTimeout(timeout));
         if (StringUtils.hasLength(url.getPath()) && !url.getPath().equals("/")) {
             builder.setPathPrefix(url.getPath());
         }
         if (StringUtils.hasText(username)) {
             BasicCredentialsProvider credentials = new BasicCredentialsProvider();
             credentials.setCredentials(
-                    new AuthScope(host), new UsernamePasswordCredentials(username, password.toCharArray()));
-            builder.setHttpClientConfigCallback(client -> client.setDefaultCredentialsProvider(credentials));
+                    new AuthScope(host),
+                    new UsernamePasswordCredentials(username, password.toCharArray()));
+            builder.setHttpClientConfigCallback(
+                    client -> client.setDefaultCredentialsProvider(credentials));
         }
         return builder.build();
     }

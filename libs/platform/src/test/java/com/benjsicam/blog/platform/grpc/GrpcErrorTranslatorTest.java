@@ -9,14 +9,20 @@ import org.junit.jupiter.api.Test;
 
 class GrpcErrorTranslatorTest {
 
-    private final GrpcErrorTranslator translator = new GrpcErrorTranslator(List.of(error ->
-            error instanceof IllegalArgumentException
-                    ? Optional.of(Status.INVALID_ARGUMENT.withDescription(error.getMessage()))
-                    : Optional.empty()));
+    private final GrpcErrorTranslator translator =
+            new GrpcErrorTranslator(
+                    List.of(error ->
+                            error instanceof IllegalArgumentException
+                                    ? Optional.of(
+                                            Status.INVALID_ARGUMENT.withDescription(
+                                                    error.getMessage()))
+                                    : Optional.empty()));
 
     @Test
     void keepsTheStatusTheCodeChose() {
-        Status status = translator.toStatus(Status.NOT_FOUND.withDescription("Record not found.").asRuntimeException());
+        Status status =
+                translator.toStatus(
+                        Status.NOT_FOUND.withDescription("Record not found.").asRuntimeException());
 
         assertThat(status.getCode()).isEqualTo(Status.Code.NOT_FOUND);
         assertThat(status.getDescription()).isEqualTo("Record not found.");
@@ -41,7 +47,8 @@ class GrpcErrorTranslatorTest {
 
     @Test
     void hidesUnexpectedErrors() {
-        IllegalStateException error = new IllegalStateException("connection to db-1.internal:5432 refused");
+        IllegalStateException error =
+                new IllegalStateException("connection to db-1.internal:5432 refused");
 
         Status status = translator.handleException(error).getStatus();
 

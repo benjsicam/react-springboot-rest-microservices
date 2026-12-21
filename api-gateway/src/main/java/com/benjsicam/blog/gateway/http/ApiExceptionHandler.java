@@ -53,7 +53,9 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(StatusRuntimeException.class)
     ResponseEntity<ErrorBody> grpcError(
-            StatusRuntimeException error, HttpServletRequest request, HttpServletResponse response) {
+            StatusRuntimeException error,
+            HttpServletRequest request,
+            HttpServletResponse response) {
         return GrpcErrors.toClientError(error)
                 .map(clientError -> apiError(clientError, response))
                 .orElseGet(() -> unexpected(error, request, response));
@@ -68,11 +70,14 @@ public class ApiExceptionHandler {
 
     /** An invalid path variable, such as an id that is not a UUID: its one message. */
     @ExceptionHandler(HandlerMethodValidationException.class)
-    ResponseEntity<ErrorBody> invalidArgument(HandlerMethodValidationException error, HttpServletResponse response) {
+    ResponseEntity<ErrorBody> invalidArgument(
+            HandlerMethodValidationException error, HttpServletResponse response) {
         List<String> messages = new ArrayList<>();
         error.getParameterValidationResults()
-                .forEach(result -> result.getResolvableErrors()
-                        .forEach(resolvable -> messages.add(resolvable.getDefaultMessage())));
+                .forEach(result ->
+                        result.getResolvableErrors()
+                                .forEach(resolvable ->
+                                        messages.add(resolvable.getDefaultMessage())));
         if (messages.size() == 1) {
             return apiError(new ApiError(ErrorCode.BAD_REQUEST, messages.get(0)), response);
         }
@@ -80,37 +85,45 @@ public class ApiExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    ResponseEntity<ErrorBody> typeMismatch(MethodArgumentTypeMismatchException error, HttpServletResponse response) {
-        String message = error.getName() + " " + ValidationMessages.expected(error.getRequiredType());
+    ResponseEntity<ErrorBody> typeMismatch(
+            MethodArgumentTypeMismatchException error, HttpServletResponse response) {
+        String message =
+                error.getName() + " " + ValidationMessages.expected(error.getRequiredType());
         return apiError(ApiError.badRequest(List.of(message)), response);
     }
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
     ResponseEntity<ErrorBody> missingParameter(
             MissingServletRequestParameterException error, HttpServletResponse response) {
-        return apiError(ApiError.badRequest(List.of(error.getParameterName() + " is required")), response);
+        return apiError(
+                ApiError.badRequest(List.of(error.getParameterName() + " is required")), response);
     }
 
     /** A body that is too large, not JSON, or JSON of the wrong shape. */
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    ResponseEntity<ErrorBody> unreadableBody(HttpMessageNotReadableException error, HttpServletResponse response) {
+    ResponseEntity<ErrorBody> unreadableBody(
+            HttpMessageNotReadableException error, HttpServletResponse response) {
         Throwable cause = error.getCause();
         while (cause != null) {
             if (cause instanceof BodySizeLimitFilter.PayloadTooLargeException) {
                 return apiError(BodySizeLimitFilter.tooLarge(), response);
             }
             if (cause instanceof JacksonException jackson) {
-                return apiError(ApiError.badRequest(List.of(ValidationMessages.of(jackson, ""))), response);
+                return apiError(
+                        ApiError.badRequest(List.of(ValidationMessages.of(jackson, ""))), response);
             }
             cause = cause.getCause();
         }
-        return apiError(ApiError.badRequest(List.of("The body is missing or not valid JSON.")), response);
+        return apiError(
+                ApiError.badRequest(List.of("The body is missing or not valid JSON.")), response);
     }
 
     /** An unknown path: NOT_FOUND, named as the router names it. */
     @ExceptionHandler(NoResourceFoundException.class)
-    ResponseEntity<ErrorBody> unknownPath(NoResourceFoundException error, HttpServletResponse response) {
-        String message = "Route " + error.getHttpMethod() + ":/" + error.getResourcePath() + " not found";
+    ResponseEntity<ErrorBody> unknownPath(
+            NoResourceFoundException error, HttpServletResponse response) {
+        String message =
+                "Route " + error.getHttpMethod() + ":/" + error.getResourcePath() + " not found";
         return apiError(new ApiError(ErrorCode.NOT_FOUND, message), response);
     }
 
@@ -120,11 +133,14 @@ public class ApiExceptionHandler {
         int status = errorResponse.getStatusCode().value();
         String detail = errorResponse.getBody().getDetail();
         String message = detail == null ? error.getMessage() : detail;
-        ResponseEntity<ErrorBody> entity = apiError(new ApiError(ErrorCode.of(status), message), response);
+        ResponseEntity<ErrorBody> entity =
+                apiError(new ApiError(ErrorCode.of(status), message), response);
         if (entity == null) {
             return null;
         }
-        return ResponseEntity.status(status).headers(errorResponse.getHeaders()).body(entity.getBody());
+        return ResponseEntity.status(status)
+                .headers(errorResponse.getHeaders())
+                .body(entity.getBody());
     }
 
     /** The client went away, as from an event stream: there is no one left to answer. */
@@ -135,8 +151,10 @@ public class ApiExceptionHandler {
 
     /** Any other error: the framework's client errors with their status, else a 500 that is logged. */
     @ExceptionHandler(Exception.class)
-    ResponseEntity<ErrorBody> unexpected(Exception error, HttpServletRequest request, HttpServletResponse response) {
-        if (error instanceof ErrorResponse errorResponse && errorResponse.getStatusCode().is4xxClientError()) {
+    ResponseEntity<ErrorBody> unexpected(
+            Exception error, HttpServletRequest request, HttpServletResponse response) {
+        if (error instanceof ErrorResponse errorResponse
+                && errorResponse.getStatusCode().is4xxClientError()) {
             return frameworkError(errorResponse, error, response);
         }
         log.atError()
@@ -151,11 +169,12 @@ public class ApiExceptionHandler {
             return null;
         }
         Object requestId = request.getAttribute(RequestTrackingFilter.REQUEST_ID_ATTRIBUTE);
-        ErrorBody body = new ErrorBody(
-                ErrorCode.INTERNAL_SERVER_ERROR.status().value(),
-                ErrorCode.INTERNAL_SERVER_ERROR,
-                ErrorMessages.UNEXPECTED,
-                requestId instanceof String id ? id : null);
+        ErrorBody body =
+                new ErrorBody(
+                        ErrorCode.INTERNAL_SERVER_ERROR.status().value(),
+                        ErrorCode.INTERNAL_SERVER_ERROR,
+                        ErrorMessages.UNEXPECTED,
+                        requestId instanceof String id ? id : null);
         return ResponseEntity.internalServerError().body(body);
     }
 }

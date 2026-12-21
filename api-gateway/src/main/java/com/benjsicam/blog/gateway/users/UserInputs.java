@@ -18,8 +18,10 @@ import java.util.List;
 /** The filters, orders and query parameters of the user lists. */
 public final class UserInputs {
 
-    static final String WHERE = "A filter of the users, as JSON, e.g. {\"age\":{\"gte\":30}}. Combined with q using AND.";
-    static final String ORDER_BY = "The order of the users, as JSON, e.g. [{\"createdAt\":\"desc\"}]";
+    static final String WHERE =
+            "A filter of the users, as JSON, e.g. {\"age\":{\"gte\":30}}. Combined with q using AND.";
+    static final String ORDER_BY =
+            "The order of the users, as JSON, e.g. [{\"createdAt\":\"desc\"}]";
 
     private UserInputs() {}
 
@@ -37,28 +39,46 @@ public final class UserInputs {
 
     @Schema(name = "UserOrderByInput")
     public record UserOrderByInput(
-            SortOrder id, SortOrder name, SortOrder age, SortOrder createdAt, SortOrder updatedAt, SortOrder version) {}
+            SortOrder id,
+            SortOrder name,
+            SortOrder age,
+            SortOrder createdAt,
+            SortOrder updatedAt,
+            SortOrder version) {}
 
     /** The parameters of GET /users. */
     public record UsersQuery(
             @Parameter(description = QueryDocs.Q) String q,
-            @Parameter(description = QueryDocs.FIRST, schema = @Schema(type = "integer", minimum = "1", maximum = "100")) @Min(1)
-                    Integer first,
-            @Parameter(description = QueryDocs.LAST, schema = @Schema(type = "integer", minimum = "1", maximum = "100")) @Min(1)
-                    Integer last,
+            @Parameter(
+                            description = QueryDocs.FIRST,
+                            schema = @Schema(type = "integer", minimum = "1", maximum = "100"))
+                    @Min(1) Integer first,
+            @Parameter(
+                            description = QueryDocs.LAST,
+                            schema = @Schema(type = "integer", minimum = "1", maximum = "100"))
+                    @Min(1) Integer last,
             @Parameter(description = QueryDocs.BEFORE) String before,
             @Parameter(description = QueryDocs.AFTER) String after,
             @Parameter(
                             description = ORDER_BY,
-                            content = @Content(
-                                    mediaType = QueryDocs.JSON,
-                                    array = @ArraySchema(schema = @Schema(implementation = UserOrderByInput.class))))
+                            content =
+                                    @Content(
+                                            mediaType = QueryDocs.JSON,
+                                            array =
+                                                    @ArraySchema(
+                                                            schema =
+                                                                    @Schema(
+                                                                            implementation =
+                                                                                    UserOrderByInput
+                                                                                            .class))))
                     String orderBy,
             @Parameter(
                             description = WHERE,
-                            content = @Content(
-                                    mediaType = QueryDocs.JSON,
-                                    schema = @Schema(implementation = UserWhereInput.class)))
+                            content =
+                                    @Content(
+                                            mediaType = QueryDocs.JSON,
+                                            schema =
+                                                    @Schema(implementation = UserWhereInput.class)))
                     String where) {}
 
     /** The parameters of GET /users/count. */
@@ -66,8 +86,10 @@ public final class UserInputs {
             @Parameter(description = QueryDocs.Q) String q,
             @Parameter(
                             description = WHERE,
-                            content = @Content(
-                                    mediaType = QueryDocs.JSON,
-                                    schema = @Schema(implementation = UserWhereInput.class)))
+                            content =
+                                    @Content(
+                                            mediaType = QueryDocs.JSON,
+                                            schema =
+                                                    @Schema(implementation = UserWhereInput.class)))
                     String where) {}
 }

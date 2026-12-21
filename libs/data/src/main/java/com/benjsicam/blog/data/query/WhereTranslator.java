@@ -74,8 +74,11 @@ public final class WhereTranslator {
                 JsonNode value = entry.getValue();
                 switch (key) {
                     case "AND" -> predicates.add(cb.and(list(value, depth)));
-                    case "OR" -> predicates.add(
-                            value.isArray() ? cb.or(list(value, depth)) : whereInput(value, depth + 1));
+                    case "OR" ->
+                            predicates.add(
+                                    value.isArray()
+                                            ? cb.or(list(value, depth))
+                                            : whereInput(value, depth + 1));
                     case "NOT" -> {
                         for (Predicate predicate : list(value, depth)) {
                             predicates.add(cb.not(predicate));
@@ -112,7 +115,12 @@ public final class WhereTranslator {
             return equal(path, type, value, false);
         }
 
-        private Predicate filter(Path<Object> path, FieldType type, JsonNode filter, boolean insensitive, int depth) {
+        private Predicate filter(
+                Path<Object> path,
+                FieldType type,
+                JsonNode filter,
+                boolean insensitive,
+                int depth) {
             if (depth > MAX_DEPTH) {
                 throw invalidQuery();
             }
@@ -121,12 +129,17 @@ public final class WhereTranslator {
                 String operator = entry.getKey();
                 JsonNode value = entry.getValue();
                 switch (operator) {
-                    case "equals" -> predicates.add(value.isNull() ? cb.isNull(path) : equal(path, type, value, insensitive));
+                    case "equals" ->
+                            predicates.add(
+                                    value.isNull()
+                                            ? cb.isNull(path)
+                                            : equal(path, type, value, insensitive));
                     case "in" -> predicates.add(in(path, type, value, insensitive));
                     case "notIn" -> predicates.add(cb.not(in(path, type, value, insensitive)));
-                    case "lt", "lte", "gt", "gte" -> predicates.add(compare(operator, path, type, value, insensitive));
-                    case "contains", "startsWith", "endsWith" -> predicates.add(
-                            like(operator, path, type, value, insensitive));
+                    case "lt", "lte", "gt", "gte" ->
+                            predicates.add(compare(operator, path, type, value, insensitive));
+                    case "contains", "startsWith", "endsWith" ->
+                            predicates.add(like(operator, path, type, value, insensitive));
                     case "not" -> predicates.add(not(path, type, value, insensitive, depth));
                     case "mode" -> {
                         // Read with the filter's other operators (see isInsensitive)
@@ -137,7 +150,8 @@ public final class WhereTranslator {
             return cb.and(predicates.toArray(new Predicate[0]));
         }
 
-        private Predicate not(Path<Object> path, FieldType type, JsonNode value, boolean insensitive, int depth) {
+        private Predicate not(
+                Path<Object> path, FieldType type, JsonNode value, boolean insensitive, int depth) {
             if (value.isNull()) {
                 return cb.isNotNull(path);
             }
@@ -147,11 +161,13 @@ public final class WhereTranslator {
             return cb.notEqual(expression(path, insensitive), value(type, value, insensitive));
         }
 
-        private Predicate equal(Path<Object> path, FieldType type, JsonNode value, boolean insensitive) {
+        private Predicate equal(
+                Path<Object> path, FieldType type, JsonNode value, boolean insensitive) {
             return cb.equal(expression(path, insensitive), value(type, value, insensitive));
         }
 
-        private Predicate in(Path<Object> path, FieldType type, JsonNode list, boolean insensitive) {
+        private Predicate in(
+                Path<Object> path, FieldType type, JsonNode list, boolean insensitive) {
             if (!list.isArray()) {
                 throw invalidQuery();
             }
@@ -169,7 +185,11 @@ public final class WhereTranslator {
         // The field's values are of the type its filter values are read as (see value)
         @SuppressWarnings({"unchecked", "rawtypes"})
         private Predicate compare(
-                String operator, Path<Object> path, FieldType type, JsonNode value, boolean insensitive) {
+                String operator,
+                Path<Object> path,
+                FieldType type,
+                JsonNode value,
+                boolean insensitive) {
             if (type == FieldType.BOOLEAN) {
                 throw invalidQuery();
             }
@@ -183,16 +203,26 @@ public final class WhereTranslator {
             };
         }
 
-        private Predicate like(String operator, Path<Object> path, FieldType type, JsonNode value, boolean insensitive) {
+        private Predicate like(
+                String operator,
+                Path<Object> path,
+                FieldType type,
+                JsonNode value,
+                boolean insensitive) {
             if (type != FieldType.STRING || !value.isString()) {
                 throw invalidQuery();
             }
-            String text = escapeLike(insensitive ? value.stringValue().toLowerCase(Locale.ROOT) : value.stringValue());
-            String pattern = switch (operator) {
-                case "contains" -> "%" + text + "%";
-                case "startsWith" -> text + "%";
-                default -> "%" + text;
-            };
+            String text =
+                    escapeLike(
+                            insensitive
+                                    ? value.stringValue().toLowerCase(Locale.ROOT)
+                                    : value.stringValue());
+            String pattern =
+                    switch (operator) {
+                        case "contains" -> "%" + text + "%";
+                        case "startsWith" -> text + "%";
+                        default -> "%" + text;
+                    };
             return cb.like(stringExpression(path, insensitive), pattern, ESCAPE);
         }
 
@@ -218,7 +248,9 @@ public final class WhereTranslator {
                 if (!value.isString()) {
                     throw invalidQuery();
                 }
-                return insensitive ? value.stringValue().toLowerCase(Locale.ROOT) : value.stringValue();
+                return insensitive
+                        ? value.stringValue().toLowerCase(Locale.ROOT)
+                        : value.stringValue();
             case INT:
                 if (!value.isIntegralNumber() || !value.canConvertToInt()) {
                     throw invalidQuery();

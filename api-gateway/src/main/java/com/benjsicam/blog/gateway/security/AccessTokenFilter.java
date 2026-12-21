@@ -38,7 +38,8 @@ public class AccessTokenFilter extends OncePerRequestFilter {
     private final UsersServiceBlockingStub users;
     private final RequestMatcher withoutUser;
     private final HandlerExceptionResolver errors;
-    private final SecurityContextHolderStrategy contexts = SecurityContextHolder.getContextHolderStrategy();
+    private final SecurityContextHolderStrategy contexts =
+            SecurityContextHolder.getContextHolderStrategy();
 
     public AccessTokenFilter(
             AuthService auth,
@@ -57,7 +58,8 @@ public class AccessTokenFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+    protected void doFilterInternal(
+            HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         String token = AuthCookies.read(request, AuthCookies.ACCESS_TOKEN);
         if (token == null || token.isEmpty()) {
@@ -72,7 +74,8 @@ public class AccessTokenFilter extends OncePerRequestFilter {
             return;
         }
         SecurityContext context = contexts.createEmptyContext();
-        context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(user, null, List.of()));
+        context.setAuthentication(
+                UsernamePasswordAuthenticationToken.authenticated(user, null, List.of()));
         contexts.setContext(context);
         chain.doFilter(request, response);
     }

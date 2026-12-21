@@ -11,7 +11,8 @@ import org.springframework.grpc.client.GlobalClientInterceptor;
 
 /** The gRPC client side of the services that call others: request ids and a default deadline on every call. */
 @AutoConfiguration
-@ConditionalOnClass(name = "org.springframework.boot.grpc.client.autoconfigure.GrpcClientAutoConfiguration")
+@ConditionalOnClass(
+        name = "org.springframework.boot.grpc.client.autoconfigure.GrpcClientAutoConfiguration")
 public class GrpcClientPlatformAutoConfiguration {
 
     /** How long a call to another service may take, unless the call sets its own deadline. */
@@ -24,9 +25,10 @@ public class GrpcClientPlatformAutoConfiguration {
     @GlobalClientInterceptor
     @ConditionalOnMissingBean
     GrpcClientCallInterceptor grpcClientCallInterceptor(Environment environment) {
-        Duration timeout = Binder.get(environment)
-                .bind(TIMEOUT_PROPERTY, Duration.class)
-                .orElse(DEFAULT_TIMEOUT);
+        Duration timeout =
+                Binder.get(environment)
+                        .bind(TIMEOUT_PROPERTY, Duration.class)
+                        .orElse(DEFAULT_TIMEOUT);
         return new GrpcClientCallInterceptor(timeout);
     }
 }

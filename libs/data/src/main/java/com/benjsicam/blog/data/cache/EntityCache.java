@@ -45,7 +45,8 @@ public class EntityCache {
     // Marks a record that is being written. Never a cached record, which is a JSON object
     private static final String GUARD_VALUE = "";
 
-    // Part of every key: a change to what is cached changes it, so that replicas of two versions never read each
+    // Part of every key: a change to what is cached changes it, so that replicas of two versions
+    // never read each
     // other's records during a rollout
     private static final String KEY_VERSION = "v1";
 
@@ -55,7 +56,8 @@ public class EntityCache {
     private final String keyPrefix;
     private final Duration ttl;
     private final AtomicBoolean available = new AtomicBoolean(true);
-    private final JsonFormat.Printer printer = JsonFormat.printer().omittingInsignificantWhitespace();
+    private final JsonFormat.Printer printer =
+            JsonFormat.printer().omittingInsignificantWhitespace();
     private final JsonFormat.Parser parser = JsonFormat.parser().ignoringUnknownFields();
 
     /**
@@ -73,8 +75,18 @@ public class EntityCache {
      * is missing or being written.
      */
     public <M extends Message> Optional<M> read(
-            String entity, String id, M prototype, Supplier<Optional<M>> load, Function<M, String> idOf) {
-        List<M> records = readMany(entity, List.of(id), prototype, missing -> load.get().stream().toList(), idOf);
+            String entity,
+            String id,
+            M prototype,
+            Supplier<Optional<M>> load,
+            Function<M, String> idOf) {
+        List<M> records =
+                readMany(
+                        entity,
+                        List.of(id),
+                        prototype,
+                        missing -> load.get().stream().toList(),
+                        idOf);
         return records.stream().findFirst();
     }
 
@@ -117,7 +129,12 @@ public class EntityCache {
         if (!missing.isEmpty()) {
             List<M> loaded = load.apply(missing);
             records.addAll(loaded);
-            fill(entity, loaded.stream().filter(record -> fillable.contains(idOf.apply(record))).toList(), idOf);
+            fill(
+                    entity,
+                    loaded.stream()
+                            .filter(record -> fillable.contains(idOf.apply(record)))
+                            .toList(),
+                    idOf);
         }
         return records;
     }
@@ -135,7 +152,8 @@ public class EntityCache {
         try {
             return write.get();
         } finally {
-            // Again, in case the write took long: a read that started during the write must not cache what it read
+            // Again, in case the write took long: a read that started during the write must not
+            // cache what it read
             try {
                 guard(entity, ids);
             } catch (CacheUnavailableException error) {
@@ -166,24 +184,28 @@ public class EntityCache {
         }
     }
 
-    private <M extends Message> void fill(String entity, List<M> records, Function<M, String> idOf) {
+    private <M extends Message> void fill(
+            String entity, List<M> records, Function<M, String> idOf) {
         if (records.isEmpty()) {
             return;
         }
         try {
-            redis.executePipelined((RedisCallback<Object>) connection -> {
-                // NX: a write that started since the miss has marked the key, and wins
-                for (M record : records) {
-                    connection
-                            .stringCommands()
-                            .set(
-                                    bytes(key(entity, idOf.apply(record))),
-                                    bytes(print(record)),
-                                    Expiration.from(ttl),
-                                    SetOption.ifAbsent());
-                }
-                return null;
-            });
+            redis.executePipelined(
+                    (RedisCallback<Object>)
+                            connection -> {
+                                // NX: a write that started since the miss has marked the key, and
+                                // wins
+                                for (M record : records) {
+                                    connection
+                                            .stringCommands()
+                                            .set(
+                                                    bytes(key(entity, idOf.apply(record))),
+                                                    bytes(print(record)),
+                                                    Expiration.from(ttl),
+                                                    SetOption.ifAbsent());
+                                }
+                                return null;
+                            });
         } catch (DataAccessException error) {
             log.atWarn().setCause(error).log("Cache fill failed");
         }
@@ -191,18 +213,20 @@ public class EntityCache {
 
     private void guard(String entity, Collection<String> ids) {
         try {
-            redis.executePipelined((RedisCallback<Object>) connection -> {
-                for (String id : new LinkedHashSet<>(ids)) {
-                    connection
-                            .stringCommands()
-                            .set(
-                                    bytes(key(entity, id)),
-                                    bytes(GUARD_VALUE),
-                                    Expiration.from(WRITE_GUARD),
-                                    SetOption.upsert());
-                }
-                return null;
-            });
+            redis.executePipelined(
+                    (RedisCallback<Object>)
+                            connection -> {
+                                for (String id : new LinkedHashSet<>(ids)) {
+                                    connection
+                                            .stringCommands()
+                                            .set(
+                                                    bytes(key(entity, id)),
+                                                    bytes(GUARD_VALUE),
+                                                    Expiration.from(WRITE_GUARD),
+                                                    SetOption.upsert());
+                                }
+                                return null;
+                            });
             markAvailable();
         } catch (DataAccessException error) {
             markUnavailable(error);
@@ -210,7 +234,8 @@ public class EntityCache {
         }
     }
 
-    // One line when the cache goes away and one when it is back, rather than one for each failed command
+    // One line when the cache goes away and one when it is back, rather than one for each failed
+    // command
     private void markUnavailable(Exception error) {
         if (available.compareAndSet(true, false)) {
             log.atWarn().setCause(error).log("Cache unavailable: reading from the database");

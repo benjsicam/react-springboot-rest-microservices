@@ -20,14 +20,17 @@ public final class Cursors {
     private Cursors() {}
 
     public static String encode(String id) {
-        String json = JSON.writeValueAsString(JsonNodeFactory.instance.objectNode().put(EntityFields.ID, id));
+        String json =
+                JSON.writeValueAsString(
+                        JsonNodeFactory.instance.objectNode().put(EntityFields.ID, id));
         return ENCODER.encodeToString(json.getBytes(StandardCharsets.UTF_8));
     }
 
     /** The id a cursor points at. */
     public static String decode(String cursor) {
         try {
-            JsonNode node = JSON.readTree(new String(DECODER.decode(cursor), StandardCharsets.UTF_8));
+            JsonNode node =
+                    JSON.readTree(new String(DECODER.decode(cursor), StandardCharsets.UTF_8));
             JsonNode id = node.get(EntityFields.ID);
             if (id == null || !id.isString() || id.stringValue().isEmpty()) {
                 throw invalid();

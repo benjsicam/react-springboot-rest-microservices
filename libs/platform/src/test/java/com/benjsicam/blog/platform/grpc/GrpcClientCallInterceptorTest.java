@@ -34,25 +34,31 @@ class GrpcClientCallInterceptorTest {
     @BeforeEach
     void start() throws Exception {
         String name = InProcessServerBuilder.generateName();
-        ServerInterceptor capture = new ServerInterceptor() {
-            @Override
-            public <ReqT, RespT> ServerCall.Listener<ReqT> interceptCall(
-                    ServerCall<ReqT, RespT> call, Metadata headers, ServerCallHandler<ReqT, RespT> next) {
-                requestId = headers.get(GrpcMetadataKeys.REQUEST_ID);
-                deadline = Context.current().getDeadline();
-                return next.startCall(call, headers);
-            }
-        };
-        server = InProcessServerBuilder.forName(name)
-                .directExecutor()
-                .addService(ServerInterceptors.intercept(
-                        new GrpcHealthService(List.of(), List::of), capture))
-                .build()
-                .start();
-        channel = InProcessChannelBuilder.forName(name)
-                .directExecutor()
-                .intercept(new GrpcClientCallInterceptor(Duration.ofSeconds(10)))
-                .build();
+        ServerInterceptor capture =
+                new ServerInterceptor() {
+                    @Override
+                    public <ReqT, RespT> ServerCall.Listener<ReqT> interceptCall(
+                            ServerCall<ReqT, RespT> call,
+                            Metadata headers,
+                            ServerCallHandler<ReqT, RespT> next) {
+                        requestId = headers.get(GrpcMetadataKeys.REQUEST_ID);
+                        deadline = Context.current().getDeadline();
+                        return next.startCall(call, headers);
+                    }
+                };
+        server =
+                InProcessServerBuilder.forName(name)
+                        .directExecutor()
+                        .addService(
+                                ServerInterceptors.intercept(
+                                        new GrpcHealthService(List.of(), List::of), capture))
+                        .build()
+                        .start();
+        channel =
+                InProcessChannelBuilder.forName(name)
+                        .directExecutor()
+                        .intercept(new GrpcClientCallInterceptor(Duration.ofSeconds(10)))
+                        .build();
     }
 
     @AfterEach
@@ -75,7 +81,9 @@ class GrpcClientCallInterceptorTest {
     void sendsTheRequestIdOfTheCallBeingServed() throws Exception {
         Context.current()
                 .withValue(GrpcMetadataKeys.REQUEST_ID_CONTEXT, "req-8")
-                .call(() -> HealthGrpc.newBlockingStub(channel).check(HealthCheckRequest.getDefaultInstance()));
+                .call(() ->
+                        HealthGrpc.newBlockingStub(channel)
+                                .check(HealthCheckRequest.getDefaultInstance()));
 
         assertThat(requestId).isEqualTo("req-8");
     }

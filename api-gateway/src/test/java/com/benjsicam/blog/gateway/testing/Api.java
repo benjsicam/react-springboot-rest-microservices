@@ -30,9 +30,8 @@ public final class Api {
 
     static final JsonMapper JSON = JsonMapper.builder().build();
 
-    private static final HttpClient CLIENT = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(5))
-            .build();
+    private static final HttpClient CLIENT =
+            HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
     private final String baseUrl;
     private final Map<String, String> cookies = new LinkedHashMap<>();
@@ -106,9 +105,10 @@ public final class Api {
          * A query parameter, which may repeat: a map or list (a {@code where} or {@code orderBy}) is sent as JSON.
          */
         public Request query(String name, Object value) {
-            String text = value instanceof Map<?, ?> || value instanceof List<?>
-                    ? JSON.writeValueAsString(value)
-                    : String.valueOf(value);
+            String text =
+                    value instanceof Map<?, ?> || value instanceof List<?>
+                            ? JSON.writeValueAsString(value)
+                            : String.valueOf(value);
             query.add(new String[] {name, text});
             return this;
         }
@@ -138,20 +138,32 @@ public final class Api {
         }
 
         public Response send() {
-            HttpRequest.Builder builder = HttpRequest.newBuilder(uri()).timeout(Duration.ofSeconds(30));
-            boolean hasContentType = headers.stream().anyMatch(header -> header[0].equalsIgnoreCase("content-type"));
-            boolean hasCsrf = headers.stream().anyMatch(header -> header[0].equalsIgnoreCase(CSRF_HEADER));
-            if (body == null && !method.equals("GET") && !method.equals("OPTIONS") && !hasContentType && !hasCsrf) {
+            HttpRequest.Builder builder =
+                    HttpRequest.newBuilder(uri()).timeout(Duration.ofSeconds(30));
+            boolean hasContentType =
+                    headers.stream().anyMatch(header -> header[0].equalsIgnoreCase("content-type"));
+            boolean hasCsrf =
+                    headers.stream().anyMatch(header -> header[0].equalsIgnoreCase(CSRF_HEADER));
+            if (body == null
+                    && !method.equals("GET")
+                    && !method.equals("OPTIONS")
+                    && !hasContentType
+                    && !hasCsrf) {
                 builder.header(CSRF_HEADER, "1");
             }
             headers.forEach(header -> builder.header(header[0], header[1]));
-            if (withCookies && !cookies.isEmpty() && headers.stream().noneMatch(h -> h[0].equalsIgnoreCase("cookie"))) {
+            if (withCookies
+                    && !cookies.isEmpty()
+                    && headers.stream().noneMatch(h -> h[0].equalsIgnoreCase("cookie"))) {
                 builder.header("cookie", cookieHeader());
             }
-            builder.method(method, body == null ? BodyPublishers.noBody() : BodyPublishers.ofString(body));
+            builder.method(
+                    method, body == null ? BodyPublishers.noBody() : BodyPublishers.ofString(body));
             try {
-                HttpResponse<String> response = CLIENT.send(builder.build(), BodyHandlers.ofString());
-                Response result = new Response(response.statusCode(), response.headers(), response.body());
+                HttpResponse<String> response =
+                        CLIENT.send(builder.build(), BodyHandlers.ofString());
+                Response result =
+                        new Response(response.statusCode(), response.headers(), response.body());
                 if (withCookies) {
                     keepCookies(result.setCookies());
                 }
@@ -168,9 +180,10 @@ public final class Api {
             if (query.isEmpty()) {
                 return URI.create(baseUrl + path);
             }
-            String encoded = query.stream()
-                    .map(parameter -> encode(parameter[0]) + "=" + encode(parameter[1]))
-                    .collect(Collectors.joining("&"));
+            String encoded =
+                    query.stream()
+                            .map(parameter -> encode(parameter[0]) + "=" + encode(parameter[1]))
+                            .collect(Collectors.joining("&"));
             return URI.create(baseUrl + path + (path.contains("?") ? "&" : "?") + encoded);
         }
     }

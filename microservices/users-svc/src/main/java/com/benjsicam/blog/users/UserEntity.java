@@ -12,15 +12,16 @@ import jakarta.persistence.Table;
 public class UserEntity extends RecordEntity {
 
     /** The fields that queries may filter, sort and select on. */
-    public static final EntityFields FIELDS = EntityFields.builder()
-            .field("name", FieldType.STRING)
-            .field("email", FieldType.STRING)
-            .field("password", FieldType.STRING)
-            .field("age", FieldType.INT)
-            .field("createdAt", FieldType.DATE_TIME)
-            .field("updatedAt", FieldType.DATE_TIME)
-            .field("version", FieldType.INT)
-            .build();
+    public static final EntityFields FIELDS =
+            EntityFields.builder()
+                    .field("name", FieldType.STRING)
+                    .field("email", FieldType.STRING)
+                    .field("password", FieldType.STRING)
+                    .field("age", FieldType.INT)
+                    .field("createdAt", FieldType.DATE_TIME)
+                    .field("updatedAt", FieldType.DATE_TIME)
+                    .field("version", FieldType.INT)
+                    .build();
 
     private String name;
 

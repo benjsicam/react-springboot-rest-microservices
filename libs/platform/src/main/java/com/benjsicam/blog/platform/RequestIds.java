@@ -20,7 +20,8 @@ public final class RequestIds {
     /** The span attribute that carries the request id, to go from a trace to its logs and back. */
     public static final String SPAN_ATTRIBUTE = "app.request.id";
 
-    // Printable, without spaces, and short: the id comes from another process (in the end, from a client), and goes
+    // Printable, without spaces, and short: the id comes from another process (in the end, from a
+    // client), and goes
     // into every log line of the request
     private static final Pattern VALID = Pattern.compile("^[\\w.:-]{1,128}$");
 

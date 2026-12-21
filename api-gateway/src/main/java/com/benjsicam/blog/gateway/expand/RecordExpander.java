@@ -31,12 +31,14 @@ public class RecordExpander {
     /** Posts as the API answers them, with the related records of {@code expand}. */
     public List<PostDto> posts(List<Post> records, Collection<PostExpand> expand) {
         boolean withAuthor = expand != null && expand.contains(PostExpand.AUTHOR);
-        Map<String, User> authors = withAuthor
-                ? lookups.users(records.stream().map(Post::getAuthor).toList())
-                : Map.of();
+        Map<String, User> authors =
+                withAuthor
+                        ? lookups.users(records.stream().map(Post::getAuthor).toList())
+                        : Map.of();
         List<PostDto> posts = new ArrayList<>();
         for (Post record : records) {
-            PublicUserDto author = withAuthor ? PublicUserDto.from(authors.get(record.getAuthor())) : null;
+            PublicUserDto author =
+                    withAuthor ? PublicUserDto.from(authors.get(record.getAuthor())) : null;
             posts.add(PostDto.from(record, author));
         }
         return posts;
@@ -50,15 +52,18 @@ public class RecordExpander {
     public List<CommentDto> comments(List<Comment> records, Collection<CommentExpand> expand) {
         boolean withAuthor = expand != null && expand.contains(CommentExpand.AUTHOR);
         boolean withPost = expand != null && expand.contains(CommentExpand.POST);
-        Map<String, User> authors = withAuthor
-                ? lookups.users(records.stream().map(Comment::getAuthor).toList())
-                : Map.of();
-        Map<String, Post> posts = withPost
-                ? lookups.posts(records.stream().map(Comment::getPost).toList())
-                : Map.of();
+        Map<String, User> authors =
+                withAuthor
+                        ? lookups.users(records.stream().map(Comment::getAuthor).toList())
+                        : Map.of();
+        Map<String, Post> posts =
+                withPost
+                        ? lookups.posts(records.stream().map(Comment::getPost).toList())
+                        : Map.of();
         List<CommentDto> comments = new ArrayList<>();
         for (Comment record : records) {
-            PublicUserDto author = withAuthor ? PublicUserDto.from(authors.get(record.getAuthor())) : null;
+            PublicUserDto author =
+                    withAuthor ? PublicUserDto.from(authors.get(record.getAuthor())) : null;
             PostDto post = withPost ? PostDto.from(posts.get(record.getPost())) : null;
             comments.add(CommentDto.from(record, author, post));
         }

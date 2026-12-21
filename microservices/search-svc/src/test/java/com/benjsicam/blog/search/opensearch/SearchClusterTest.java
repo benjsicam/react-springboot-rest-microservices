@@ -51,8 +51,12 @@ class SearchClusterTest {
 
     private void answer(HttpExchange exchange) throws IOException {
         synchronized (requests) {
-            requests.add(exchange.getRequestMethod() + " " + exchange.getRequestURI().getPath() + " "
-                    + exchange.getRequestHeaders().getFirst("Authorization"));
+            requests.add(
+                    exchange.getRequestMethod()
+                            + " "
+                            + exchange.getRequestURI().getPath()
+                            + " "
+                            + exchange.getRequestHeaders().getFirst("Authorization"));
         }
         Answer answer = answers.isEmpty() ? Answer.of(200, "{}") : answers.poll();
         try {
@@ -73,15 +77,20 @@ class SearchClusterTest {
     private static SearchCluster clusterAt(String url) {
         return new SearchCluster(
                 new OpenSearchClient(
-                        OpenSearchConfiguration.transport(new SearchProperties.OpenSearch(url, null, null))),
+                        OpenSearchConfiguration.transport(
+                                new SearchProperties.OpenSearch(url, null, null))),
                 ObservationRegistry.NOOP);
     }
 
-    private static final String SHARDS = "{\"_shards\":{\"total\":1,\"successful\":1,\"failed\":0}}";
+    private static final String SHARDS =
+            "{\"_shards\":{\"total\":1,\"successful\":1,\"failed\":0}}";
 
     private static String error(String type, int status) {
-        return "{\"error\":{\"type\":\"" + type + "\",\"reason\":\"a reason that may quote a query\"},\"status\":"
-                + status + "}";
+        return "{\"error\":{\"type\":\""
+                + type
+                + "\",\"reason\":\"a reason that may quote a query\"},\"status\":"
+                + status
+                + "}";
     }
 
     @Test
@@ -110,11 +119,13 @@ class SearchClusterTest {
         }
 
         assertThatThrownBy(() -> cluster.refresh("blog-search"))
-                .isInstanceOfSatisfying(OpenSearchStatusException.class, error -> {
-                    assertThat(error.status()).isEqualTo(503);
-                    assertThat(error.type()).isEqualTo("Service Unavailable");
-                    assertThat(error.getMessage()).doesNotContain("quote");
-                });
+                .isInstanceOfSatisfying(
+                        OpenSearchStatusException.class,
+                        error -> {
+                            assertThat(error.status()).isEqualTo(503);
+                            assertThat(error.type()).isEqualTo("Service Unavailable");
+                            assertThat(error.getMessage()).doesNotContain("quote");
+                        });
         assertThat(requests).hasSize(3);
     }
 
@@ -122,7 +133,8 @@ class SearchClusterTest {
     void doesNotRetryARequestThatIsWrong() {
         answers.add(Answer.of(400, error("search_phase_execution_exception", 400)));
 
-        assertThatThrownBy(() -> cluster.refresh("blog-search")).isInstanceOf(OpenSearchStatusException.class);
+        assertThatThrownBy(() -> cluster.refresh("blog-search"))
+                .isInstanceOf(OpenSearchStatusException.class);
         assertThat(requests).hasSize(1);
     }
 
@@ -132,10 +144,13 @@ class SearchClusterTest {
         answers.add(new Answer(502, "Bad Gateway", Duration.ZERO));
         answers.add(new Answer(502, "Bad Gateway", Duration.ZERO));
 
-        assertThatThrownBy(() -> cluster.ping()).isInstanceOfSatisfying(SearchUnavailableException.class, error -> {
-            assertThat(SearchUnavailableException.isStatus(error, 502)).isTrue();
-            assertThat(error.getCause()).hasMessageEndingWith("Bad Gateway");
-        });
+        assertThatThrownBy(() -> cluster.ping())
+                .isInstanceOfSatisfying(
+                        SearchUnavailableException.class,
+                        error -> {
+                            assertThat(SearchUnavailableException.isStatus(error, 502)).isTrue();
+                            assertThat(error.getCause()).hasMessageEndingWith("Bad Gateway");
+                        });
         assertThat(requests).hasSize(3);
     }
 
@@ -143,7 +158,8 @@ class SearchClusterTest {
     void doesNotRetryARequestThatTimedOut() {
         answers.add(new Answer(200, SHARDS, SearchCluster.REQUEST_TIMEOUT.plusSeconds(1)));
 
-        assertThatThrownBy(() -> cluster.refresh("blog-search")).isInstanceOf(SearchUnavailableException.class);
+        assertThatThrownBy(() -> cluster.refresh("blog-search"))
+                .isInstanceOf(SearchUnavailableException.class);
         assertThat(requests).hasSize(1);
     }
 
@@ -169,9 +185,13 @@ class SearchClusterTest {
     void reportsAMissingIndexAsUnavailableForSearches() {
         answers.add(Answer.of(404, error("index_not_found_exception", 404)));
 
-        assertThatThrownBy(() -> cluster.bulk("blog-search-write", List.of(new BulkAction("post:1", 1, null))))
-                .isInstanceOfSatisfying(SearchUnavailableException.class, error -> assertThat(
-                                SearchUnavailableException.isStatus(error, 404))
-                        .isTrue());
+        assertThatThrownBy(() ->
+                        cluster.bulk(
+                                "blog-search-write", List.of(new BulkAction("post:1", 1, null))))
+                .isInstanceOfSatisfying(
+                        SearchUnavailableException.class,
+                        error ->
+                                assertThat(SearchUnavailableException.isStatus(error, 404))
+                                        .isTrue());
     }
 }

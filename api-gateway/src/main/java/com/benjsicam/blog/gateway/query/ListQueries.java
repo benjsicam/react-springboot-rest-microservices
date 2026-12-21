@@ -113,7 +113,8 @@ public final class ListQueries {
         boolean backward = page.last() != null || StringUtils.hasLength(page.before());
         checkSize(page.first());
         checkSize(page.last());
-        if ((forward && backward) || (page.last() != null && !StringUtils.hasLength(page.before()))) {
+        if ((forward && backward)
+                || (page.last() != null && !StringUtils.hasLength(page.before()))) {
             throw ApiError.userInput(ErrorMessages.PAGE_ARGS_MIXED);
         }
         if (backward) {

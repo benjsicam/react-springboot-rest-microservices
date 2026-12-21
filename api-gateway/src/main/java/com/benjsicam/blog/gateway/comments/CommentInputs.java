@@ -26,29 +26,36 @@ public final class CommentInputs {
     public static final int TEXT_MAX_LENGTH = 2000;
 
     /** The API's names of comment fields that comments-svc names otherwise. */
-    public static final Map<String, String> FIELD_NAMES = Map.of("authorId", "author", "postId", "post");
+    public static final Map<String, String> FIELD_NAMES =
+            Map.of("authorId", "author", "postId", "post");
 
-    static final String WHERE = "A filter of the comments, as JSON, e.g. {\"text\":{\"contains\":\"thanks\"}}. Combined"
-            + " with q using AND.";
-    static final String ORDER_BY = "The order of the comments, as JSON, e.g. [{\"createdAt\":\"asc\"}]";
+    static final String WHERE =
+            "A filter of the comments, as JSON, e.g. {\"text\":{\"contains\":\"thanks\"}}. Combined"
+                    + " with q using AND.";
+    static final String ORDER_BY =
+            "The order of the comments, as JSON, e.g. [{\"createdAt\":\"asc\"}]";
     static final String EXPAND = "Related records to embed in each comment";
 
     private CommentInputs() {}
 
     @Schema(name = "CreateCommentInput")
     public record CreateCommentRequest(
-            @Schema(minLength = 1, maxLength = TEXT_MAX_LENGTH, requiredMode = RequiredMode.REQUIRED)
-                    @NotNull
-                    @Size(min = 1, max = TEXT_MAX_LENGTH)
-                    String text,
-            @Schema(format = "uuid", description = "The post to comment on", requiredMode = RequiredMode.REQUIRED)
-                    @NotNull
-                    @UUID
+            @Schema(
+                            minLength = 1,
+                            maxLength = TEXT_MAX_LENGTH,
+                            requiredMode = RequiredMode.REQUIRED)
+                    @NotNull @Size(min = 1, max = TEXT_MAX_LENGTH) String text,
+            @Schema(
+                            format = "uuid",
+                            description = "The post to comment on",
+                            requiredMode = RequiredMode.REQUIRED)
+                    @NotNull @UUID
                     String postId) {}
 
     @Schema(name = "UpdateCommentInput")
     public record UpdateCommentRequest(
-            @Schema(minLength = 1, maxLength = TEXT_MAX_LENGTH) @Size(min = 1, max = TEXT_MAX_LENGTH) String text) {}
+            @Schema(minLength = 1, maxLength = TEXT_MAX_LENGTH)
+                    @Size(min = 1, max = TEXT_MAX_LENGTH) String text) {}
 
     @Schema(name = "CommentWhereInput")
     public record CommentWhereInput(
@@ -76,25 +83,39 @@ public final class CommentInputs {
     /** The parameters of the comment lists. */
     public record CommentsQuery(
             @Parameter(description = QueryDocs.Q) String q,
-            @Parameter(description = QueryDocs.FIRST, schema = @Schema(type = "integer", minimum = "1", maximum = "100")) @Min(1)
-                    Integer first,
-            @Parameter(description = QueryDocs.LAST, schema = @Schema(type = "integer", minimum = "1", maximum = "100")) @Min(1)
-                    Integer last,
+            @Parameter(
+                            description = QueryDocs.FIRST,
+                            schema = @Schema(type = "integer", minimum = "1", maximum = "100"))
+                    @Min(1) Integer first,
+            @Parameter(
+                            description = QueryDocs.LAST,
+                            schema = @Schema(type = "integer", minimum = "1", maximum = "100"))
+                    @Min(1) Integer last,
             @Parameter(description = QueryDocs.BEFORE) String before,
             @Parameter(description = QueryDocs.AFTER) String after,
             @Parameter(description = EXPAND) List<CommentExpand> expand,
             @Parameter(
                             description = WHERE,
-                            content = @Content(
-                                    mediaType = QueryDocs.JSON,
-                                    schema = @Schema(implementation = CommentWhereInput.class)))
+                            content =
+                                    @Content(
+                                            mediaType = QueryDocs.JSON,
+                                            schema =
+                                                    @Schema(
+                                                            implementation =
+                                                                    CommentWhereInput.class)))
                     String where,
             @Parameter(
                             description = ORDER_BY,
-                            content = @Content(
-                                    mediaType = QueryDocs.JSON,
-                                    array = @ArraySchema(
-                                            schema = @Schema(implementation = CommentOrderByInput.class))))
+                            content =
+                                    @Content(
+                                            mediaType = QueryDocs.JSON,
+                                            array =
+                                                    @ArraySchema(
+                                                            schema =
+                                                                    @Schema(
+                                                                            implementation =
+                                                                                    CommentOrderByInput
+                                                                                            .class))))
                     String orderBy) {}
 
     /** The parameters of GET /comments/count. */
@@ -102,9 +123,13 @@ public final class CommentInputs {
             @Parameter(description = QueryDocs.Q) String q,
             @Parameter(
                             description = WHERE,
-                            content = @Content(
-                                    mediaType = QueryDocs.JSON,
-                                    schema = @Schema(implementation = CommentWhereInput.class)))
+                            content =
+                                    @Content(
+                                            mediaType = QueryDocs.JSON,
+                                            schema =
+                                                    @Schema(
+                                                            implementation =
+                                                                    CommentWhereInput.class)))
                     String where) {}
 
     /** The {@code expand} parameter of the endpoints that answer one comment. */

@@ -42,18 +42,21 @@ class SearchE2eIT extends E2eTestBase {
                 .setId(id)
                 .setScore(1.5f)
                 .setCursor(id)
-                .addHighlights(Highlight.newBuilder()
-                        .setField("title")
-                        .addParts(HighlightPart.newBuilder().setText("zebra").setMatch(true)))
+                .addHighlights(
+                        Highlight.newBuilder()
+                                .setField("title")
+                                .addParts(
+                                        HighlightPart.newBuilder().setText("zebra").setMatch(true)))
                 .build();
     }
 
     /** Has the search service find these records, and nothing more. */
     private void answer(SearchHit... hits) {
-        search.payload = SearchPayload.newBuilder()
-                .addAllHits(List.of(hits))
-                .setTotalCount(hits.length)
-                .build();
+        search.payload =
+                SearchPayload.newBuilder()
+                        .addAllHits(List.of(hits))
+                        .setTotalCount(hits.length)
+                        .build();
     }
 
     private Api.Response search(String q) {
@@ -62,65 +65,125 @@ class SearchE2eIT extends E2eTestBase {
 
     /** The id of each record found. */
     private static List<String> idsOf(JsonNode page) {
-        return page.path("data").valueStream()
+        return page.path("data")
+                .valueStream()
                 .map(result -> result.path(result.path("type").asString()).path("id").asString())
                 .toList();
     }
 
     @BeforeEach
     void seedRecords() {
-        seed(users.table, Map.of("id", AUTHOR, "name", "Zebra Author", "email", "author@example.com"));
+        seed(
+                users.table,
+                Map.of("id", AUTHOR, "name", "Zebra Author", "email", "author@example.com"));
         seed(users.table, Map.of("id", READER, "name", "Reader", "email", "reader@example.com"));
-        seed(posts.table, Map.of("id", PUBLISHED, "title", "Zebra crossing", "body", "Body", "published", true, "author", AUTHOR));
-        seed(posts.table, Map.of("id", DRAFT, "title", "Zebra draft", "body", "Body", "published", false, "author", AUTHOR));
-        seed(comments.table, Map.of("id", ON_PUBLISHED, "text", "Zebra comment", "post", PUBLISHED, "author", READER,
-                "postDraft", false, "postAuthor", AUTHOR));
-        seed(comments.table, Map.of("id", ON_DRAFT, "text", "Zebra note", "post", DRAFT, "author", AUTHOR,
-                "postDraft", true, "postAuthor", AUTHOR));
+        seed(
+                posts.table,
+                Map.of(
+                        "id",
+                        PUBLISHED,
+                        "title",
+                        "Zebra crossing",
+                        "body",
+                        "Body",
+                        "published",
+                        true,
+                        "author",
+                        AUTHOR));
+        seed(
+                posts.table,
+                Map.of(
+                        "id",
+                        DRAFT,
+                        "title",
+                        "Zebra draft",
+                        "body",
+                        "Body",
+                        "published",
+                        false,
+                        "author",
+                        AUTHOR));
+        seed(
+                comments.table,
+                Map.of(
+                        "id",
+                        ON_PUBLISHED,
+                        "text",
+                        "Zebra comment",
+                        "post",
+                        PUBLISHED,
+                        "author",
+                        READER,
+                        "postDraft",
+                        false,
+                        "postAuthor",
+                        AUTHOR));
+        seed(
+                comments.table,
+                Map.of(
+                        "id",
+                        ON_DRAFT,
+                        "text",
+                        "Zebra note",
+                        "post",
+                        DRAFT,
+                        "author",
+                        AUTHOR,
+                        "postDraft",
+                        true,
+                        "postAuthor",
+                        AUTHOR));
     }
 
     @Test
     void answersTheRecordsFoundInTheOrderOfTheSearchWithTheirAuthorsAndWithoutEmails() {
-        search.payload = SearchPayload.newBuilder()
-                .addHits(hit(RecordType.RECORD_TYPE_COMMENT, ON_PUBLISHED))
-                .addHits(hit(RecordType.RECORD_TYPE_POST, PUBLISHED))
-                .addHits(hit(RecordType.RECORD_TYPE_USER, AUTHOR))
-                .setTotalCount(7)
-                .setHasNextPage(true)
-                .build();
+        search.payload =
+                SearchPayload.newBuilder()
+                        .addHits(hit(RecordType.RECORD_TYPE_COMMENT, ON_PUBLISHED))
+                        .addHits(hit(RecordType.RECORD_TYPE_POST, PUBLISHED))
+                        .addHits(hit(RecordType.RECORD_TYPE_USER, AUTHOR))
+                        .setTotalCount(7)
+                        .setHasNextPage(true)
+                        .build();
 
-        Api.Response response = api.request("GET", "/search")
-                .query("q", "zebra")
-                .query("type", "post,comment,user")
-                .query("author", AUTHOR)
-                .query("sort", "newest")
-                .query("first", "3")
-                .query("after", "previous")
-                .query("from", "2026-01-01T00:00:00Z")
-                .send();
+        Api.Response response =
+                api.request("GET", "/search")
+                        .query("q", "zebra")
+                        .query("type", "post,comment,user")
+                        .query("author", AUTHOR)
+                        .query("sort", "newest")
+                        .query("first", "3")
+                        .query("after", "previous")
+                        .query("from", "2026-01-01T00:00:00Z")
+                        .send();
         JsonNode body = response.json();
 
         assertThat(response.status()).isEqualTo(200);
-        assertThat(search.inputs).containsExactly(SearchInput.newBuilder()
-                .setQuery("zebra")
-                .addTypes(RecordType.RECORD_TYPE_POST)
-                .addTypes(RecordType.RECORD_TYPE_COMMENT)
-                .addTypes(RecordType.RECORD_TYPE_USER)
-                .setAuthor(AUTHOR)
-                .setFrom("2026-01-01T00:00:00Z")
-                .setSort(SearchSort.SEARCH_SORT_NEWEST)
-                .setFirst(3)
-                .setAfter("previous")
-                .build());
+        assertThat(search.inputs)
+                .containsExactly(
+                        SearchInput.newBuilder()
+                                .setQuery("zebra")
+                                .addTypes(RecordType.RECORD_TYPE_POST)
+                                .addTypes(RecordType.RECORD_TYPE_COMMENT)
+                                .addTypes(RecordType.RECORD_TYPE_USER)
+                                .setAuthor(AUTHOR)
+                                .setFrom("2026-01-01T00:00:00Z")
+                                .setSort(SearchSort.SEARCH_SORT_NEWEST)
+                                .setFirst(3)
+                                .setAfter("previous")
+                                .build());
         assertThat(body.path("data").valueStream().map(result -> result.path("type").asString()))
                 .containsExactly("comment", "post", "user");
 
         JsonNode comment = body.path("data").get(0);
-        assertThat(comment.propertyNames()).containsExactly("type", "score", "cursor", "highlights", "comment");
+        assertThat(comment.propertyNames())
+                .containsExactly("type", "score", "cursor", "highlights", "comment");
         assertThat(comment.path("score").asDouble()).isEqualTo(1.5);
         assertThat(comment.path("cursor").asString()).isEqualTo(ON_PUBLISHED);
         assertThat(comment.path("highlights"))
-                .isEqualTo(json("[{\"field\":\"title\",\"parts\":[{\"text\":\"zebra\",\"match\":true}]}]"));
+                .isEqualTo(
+                        json(
+                                "[{\"field\":\"title\",\"parts\":[{\"text\":\"zebra\",\"match\":true}]}]"));
         assertThat(comment.at("/comment/id").asString()).isEqualTo(ON_PUBLISHED);
         assertThat(comment.at("/comment/text").asString()).isEqualTo("Zebra comment");
         assertThat(comment.at("/comment/author/name").asString()).isEqualTo("Reader");
@@ -133,23 +196,32 @@ class SearchE2eIT extends E2eTestBase {
         assertThat(body.at("/data/2/user/name").asString()).isEqualTo("Zebra Author");
         assertThat(response.text()).doesNotContain("@example.com");
         assertThat(body.path("pageInfo"))
-                .isEqualTo(json("{\"startCursor\":\"" + ON_PUBLISHED + "\",\"endCursor\":\"" + AUTHOR
-                        + "\",\"hasNextPage\":true,\"hasPreviousPage\":true}"));
+                .isEqualTo(
+                        json(
+                                "{\"startCursor\":\""
+                                        + ON_PUBLISHED
+                                        + "\",\"endCursor\":\""
+                                        + AUTHOR
+                                        + "\",\"hasNextPage\":true,\"hasPreviousPage\":true}"));
         assertThat(body.path("totalCount").asLong()).isEqualTo(7);
     }
 
     @Test
     void looksUpTheRecordsOfAPageWithOneCallPerServiceAndRelation() {
-        answer(hit(RecordType.RECORD_TYPE_POST, PUBLISHED),
+        answer(
+                hit(RecordType.RECORD_TYPE_POST, PUBLISHED),
                 hit(RecordType.RECORD_TYPE_COMMENT, ON_PUBLISHED),
                 hit(RecordType.RECORD_TYPE_USER, READER));
 
         assertThat(search("zebra").status()).isEqualTo(200);
 
         // The posts found, then the posts of the comments found
-        assertThat(posts.table.calls().stream().map(FakeTable.Call::method)).containsExactly("findMany", "findMany");
-        assertThat(comments.table.calls().stream().map(FakeTable.Call::method)).containsExactly("findMany");
-        assertThat(users.table.calls().stream().map(FakeTable.Call::method)).containsExactly("findMany");
+        assertThat(posts.table.calls().stream().map(FakeTable.Call::method))
+                .containsExactly("findMany", "findMany");
+        assertThat(comments.table.calls().stream().map(FakeTable.Call::method))
+                .containsExactly("findMany");
+        assertThat(users.table.calls().stream().map(FakeTable.Call::method))
+                .containsExactly("findMany");
     }
 
     @Test
@@ -178,7 +250,9 @@ class SearchE2eIT extends E2eTestBase {
         String author = signupAndLogin("author@example.org").path("id").asString();
         posts.table.row(DRAFT).put("author", author);
         comments.table.row(ON_DRAFT).put("postAuthor", author);
-        answer(hit(RecordType.RECORD_TYPE_POST, DRAFT), hit(RecordType.RECORD_TYPE_COMMENT, ON_DRAFT));
+        answer(
+                hit(RecordType.RECORD_TYPE_POST, DRAFT),
+                hit(RecordType.RECORD_TYPE_COMMENT, ON_DRAFT));
 
         JsonNode body = search("zebra").json();
 
@@ -190,7 +264,8 @@ class SearchE2eIT extends E2eTestBase {
 
     @Test
     void leavesOutTheRecordsDeletedSinceTheyWereIndexed() {
-        answer(hit(RecordType.RECORD_TYPE_POST, UUID.randomUUID().toString()),
+        answer(
+                hit(RecordType.RECORD_TYPE_POST, UUID.randomUUID().toString()),
                 hit(RecordType.RECORD_TYPE_COMMENT, UUID.randomUUID().toString()),
                 hit(RecordType.RECORD_TYPE_USER, UUID.randomUUID().toString()),
                 hit(RecordType.RECORD_TYPE_POST, PUBLISHED));
@@ -208,8 +283,10 @@ class SearchE2eIT extends E2eTestBase {
                 Arguments.of("no query", Map.of()),
                 Arguments.of("a query over 200 characters", Map.of("q", "z".repeat(201))),
                 Arguments.of("an unknown type", Map.of("q", "zebra", "type", "video")),
-                Arguments.of("an author that is not an id", Map.of("q", "zebra", "author", "someone")),
-                Arguments.of("a date that is not ISO 8601", Map.of("q", "zebra", "from", "yesterday")),
+                Arguments.of(
+                        "an author that is not an id", Map.of("q", "zebra", "author", "someone")),
+                Arguments.of(
+                        "a date that is not ISO 8601", Map.of("q", "zebra", "from", "yesterday")),
                 Arguments.of("a page over 50", Map.of("q", "zebra", "first", "51")),
                 Arguments.of("an unknown sort", Map.of("q", "zebra", "sort", "oldest")));
     }
@@ -226,9 +303,11 @@ class SearchE2eIT extends E2eTestBase {
 
     @Test
     void showsTheSearchServicesRefusalOfAQuery() {
-        search.hooks.failOnce("search", Status.INVALID_ARGUMENT.withDescription("The cursor is invalid."));
+        search.hooks.failOnce(
+                "search", Status.INVALID_ARGUMENT.withDescription("The cursor is invalid."));
 
-        Api.Response response = api.request("GET", "/search").query("q", "zebra").query("after", "forged").send();
+        Api.Response response =
+                api.request("GET", "/search").query("q", "zebra").query("after", "forged").send();
 
         expectError(response, 400, "BAD_USER_INPUT", "The cursor is invalid.");
     }
@@ -236,9 +315,14 @@ class SearchE2eIT extends E2eTestBase {
     @ParameterizedTest
     @ValueSource(strings = {"UNAVAILABLE", "DEADLINE_EXCEEDED"})
     void answersServiceUnavailableWhileSearchIsDown(String code) {
-        search.hooks.failOnce("search", Status.fromCode(Status.Code.valueOf(code)).withDescription("down"));
+        search.hooks.failOnce(
+                "search", Status.fromCode(Status.Code.valueOf(code)).withDescription("down"));
 
-        expectError(search("zebra"), 503, "SERVICE_UNAVAILABLE", "Search is unavailable right now. Try again in a moment.");
+        expectError(
+                search("zebra"),
+                503,
+                "SERVICE_UNAVAILABLE",
+                "Search is unavailable right now. Try again in a moment.");
         // The rest of the API goes on
         assertThat(api.get("/posts").status()).isEqualTo(200);
     }
@@ -253,21 +337,27 @@ class SearchE2eIT extends E2eTestBase {
     @Test
     void limitsSearchesPerClientAddress() {
         RateLimit limit = RateLimit.SEARCH_PER_IP;
-        redis.opsForValue().set("gateway:ratelimit:" + limit.key() + ":10.0.8.1", String.valueOf(limit.limit()), limit.window());
+        redis.opsForValue()
+                .set(
+                        "gateway:ratelimit:" + limit.key() + ":10.0.8.1",
+                        String.valueOf(limit.limit()),
+                        limit.window());
 
-        Api.Response limited = api.request("GET", "/search")
-                .query("q", "zebra")
-                .header("x-forwarded-for", "10.0.8.1")
-                .send();
+        Api.Response limited =
+                api.request("GET", "/search")
+                        .query("q", "zebra")
+                        .header("x-forwarded-for", "10.0.8.1")
+                        .send();
 
         expectError(limited, 429, "TOO_MANY_REQUESTS", "Too many attempts. Try again later.");
         assertThat(Integer.parseInt(limited.header("retry-after"))).isPositive();
         assertThat(search.inputs).isEmpty();
-        assertThat(api.request("GET", "/search")
-                        .query("q", "zebra")
-                        .header("x-forwarded-for", "10.0.8.2")
-                        .send()
-                        .status())
+        assertThat(
+                        api.request("GET", "/search")
+                                .query("q", "zebra")
+                                .header("x-forwarded-for", "10.0.8.2")
+                                .send()
+                                .status())
                 .isEqualTo(200);
     }
 }

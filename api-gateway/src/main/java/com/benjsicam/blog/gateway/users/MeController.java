@@ -114,11 +114,13 @@ public class MeController {
         if (data.getAge() != null) {
             changed.setAge(data.getAge());
         }
-        User updated = users.update(UpdateUserInput.newBuilder()
-                .setId(user.id())
-                .setData(changed)
-                .setUpdateMask(FieldMask.newBuilder().addAllPaths(data.fields()))
-                .build());
+        User updated =
+                users.update(
+                        UpdateUserInput.newBuilder()
+                                .setId(user.id())
+                                .setData(changed)
+                                .setUpdateMask(FieldMask.newBuilder().addAllPaths(data.fields()))
+                                .build());
         if (!changes.isEmpty()) {
             mailer.send(
                     Mailer.Template.PROFILE_UPDATED,
@@ -131,8 +133,9 @@ public class MeController {
     @PutMapping("/email")
     @Operation(
             summary = "Change the email",
-            description = "Checks the current password, then ends every session and access token of the account on"
-                    + " every device, and gives this one new cookies. Mails the new address and the previous one.")
+            description =
+                    "Checks the current password, then ends every session and access token of the account on"
+                            + " every device, and gives this one new cookies. Mails the new address and the previous one.")
     @SignedIn
     @ApiErrors({400, 429})
     public UserDto updateEmail(
@@ -144,32 +147,44 @@ public class MeController {
         if (!isCurrentPassword(user.id(), data.currentPassword())) {
             throw ApiError.userInput(ErrorMessages.UPDATE_EMAIL_FAILED);
         }
-        if (users.count(Query.newBuilder()
-                                .setWhere(Json.whereEquals("email", data.email()))
-                                .build())
+        if (users.count(
+                                Query.newBuilder()
+                                        .setWhere(Json.whereEquals("email", data.email()))
+                                        .build())
                         .getCount()
                 > 0) {
             throw ApiError.userInput(ErrorMessages.EMAIL_TAKEN);
         }
-        User updated = GrpcErrors.unlessAlreadyExists(
-                () -> users.update(UpdateUserInput.newBuilder()
-                        .setId(user.id())
-                        .setData(User.newBuilder().setEmail(data.email()))
-                        .setUpdateMask(FieldMask.newBuilder().addPaths("email"))
-                        .build()),
-                ApiError.userInput(ErrorMessages.EMAIL_TAKEN));
+        User updated =
+                GrpcErrors.unlessAlreadyExists(
+                        () ->
+                                users.update(
+                                        UpdateUserInput.newBuilder()
+                                                .setId(user.id())
+                                                .setData(User.newBuilder().setEmail(data.email()))
+                                                .setUpdateMask(
+                                                        FieldMask.newBuilder().addPaths("email"))
+                                                .build()),
+                        ApiError.userInput(ErrorMessages.EMAIL_TAKEN));
         rateLimiter.reset(passwordCheck);
         revokeOtherSessions(user.id(), response);
-        mailer.send(Mailer.Template.EMAIL_CHANGED, updated.getEmail(), Map.of("name", updated.getName()));
-        mailer.send(Mailer.Template.EMAIL_CHANGED_PREVIOUS, user.email(), Map.of("name", updated.getName()));
+        mailer.send(
+                Mailer.Template.EMAIL_CHANGED,
+                updated.getEmail(),
+                Map.of("name", updated.getName()));
+        mailer.send(
+                Mailer.Template.EMAIL_CHANGED_PREVIOUS,
+                user.email(),
+                Map.of("name", updated.getName()));
         return UserDto.from(updated);
     }
 
     @PutMapping("/password")
     @Operation(
             summary = "Change the password",
-            description = "Checks the current password, then ends every session and access token of the account on"
-                    + " every device, and gives this one new cookies.")
+            description =
+                    "Checks the current password, then ends every session and access token of the account on"
+                            + " every device, and gives this one new cookies.")
     @SignedIn
     @ApiErrors({400, 429})
     public UserDto updatePassword(
@@ -183,14 +198,19 @@ public class MeController {
             throw ApiError.userInput(ErrorMessages.UPDATE_PASSWORD_FAILED);
         }
         String passwordHash = passwords.hash(data.newPassword());
-        User updated = users.update(UpdateUserInput.newBuilder()
-                .setId(user.id())
-                .setData(User.newBuilder().setPassword(passwordHash))
-                .setUpdateMask(FieldMask.newBuilder().addPaths("password"))
-                .build());
+        User updated =
+                users.update(
+                        UpdateUserInput.newBuilder()
+                                .setId(user.id())
+                                .setData(User.newBuilder().setPassword(passwordHash))
+                                .setUpdateMask(FieldMask.newBuilder().addPaths("password"))
+                                .build());
         rateLimiter.reset(passwordCheck);
         revokeOtherSessions(user.id(), response);
-        mailer.send(Mailer.Template.PASSWORD_CHANGED, updated.getEmail(), Map.of("name", updated.getName()));
+        mailer.send(
+                Mailer.Template.PASSWORD_CHANGED,
+                updated.getEmail(),
+                Map.of("name", updated.getName()));
         return UserDto.from(updated);
     }
 
@@ -198,8 +218,9 @@ public class MeController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(
             summary = "Delete the account",
-            description = "With everything it wrote: its posts, the comments on them and its comments. Every session"
-                    + " ends, on every device.")
+            description =
+                    "With everything it wrote: its posts, the comments on them and its comments. Every session"
+                            + " ends, on every device.")
     @SignedIn
     public void deleteAccount(@AuthenticationPrincipal UserDto user, HttpServletResponse response) {
         // The comments others left on its posts, its own comments, its posts, then the account
@@ -221,10 +242,13 @@ public class MeController {
      * the cached account.
      */
     private boolean isCurrentPassword(String userId, String password) {
-        Optional<User> account = GrpcErrors.ifFound(() -> users.findFirst(Query.newBuilder()
-                .setWhere(Json.whereEquals("id", userId))
-                .addSelect("password")
-                .build()));
+        Optional<User> account =
+                GrpcErrors.ifFound(() ->
+                        users.findFirst(
+                                Query.newBuilder()
+                                        .setWhere(Json.whereEquals("id", userId))
+                                        .addSelect("password")
+                                        .build()));
         return account.isPresent() && passwords.matches(password, account.get().getPassword());
     }
 

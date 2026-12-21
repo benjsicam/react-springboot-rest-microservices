@@ -32,7 +32,8 @@ public class DataEnvironmentPostProcessor implements EnvironmentPostProcessor, O
     public static final String PROPERTY_SOURCE_NAME = "blogDataDefaults";
 
     @Override
-    public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
+    public void postProcessEnvironment(
+            ConfigurableEnvironment environment, SpringApplication application) {
         Map<String, Object> defaults = new HashMap<>();
         String database = text(environment, "DB_DATABASE", "postgres");
         String username = text(environment, "DB_USERNAME", "postgres");
@@ -41,13 +42,17 @@ public class DataEnvironmentPostProcessor implements EnvironmentPostProcessor, O
 
         defaults.put(
                 "spring.datasource.url",
-                jdbcUrl(text(environment, "DB_HOST", "localhost"), text(environment, "DB_PORT", "5432"), database));
+                jdbcUrl(
+                        text(environment, "DB_HOST", "localhost"),
+                        text(environment, "DB_PORT", "5432"),
+                        database));
         defaults.put("spring.datasource.username", username);
         defaults.put("spring.datasource.password", password);
 
         String directHost = environment.getProperty("DB_DIRECT_HOST");
         if (StringUtils.hasText(directHost)) {
-            String directPort = text(environment, "DB_DIRECT_PORT", text(environment, "DB_PORT", "5432"));
+            String directPort =
+                    text(environment, "DB_DIRECT_PORT", text(environment, "DB_PORT", "5432"));
             defaults.put("spring.flyway.url", jdbcUrl(directHost.trim(), directPort, database));
             defaults.put("spring.flyway.user", username);
             defaults.put("spring.flyway.password", password);
@@ -71,7 +76,9 @@ public class DataEnvironmentPostProcessor implements EnvironmentPostProcessor, O
         defaults.put("spring.data.redis.connect-timeout", "500ms");
         defaults.put("blog.data.cache-ttl", text(environment, "CACHE_TTL_SECONDS", "300") + "s");
 
-        environment.getPropertySources().addLast(new MapPropertySource(PROPERTY_SOURCE_NAME, defaults));
+        environment
+                .getPropertySources()
+                .addLast(new MapPropertySource(PROPERTY_SOURCE_NAME, defaults));
     }
 
     /** After Spring Boot has read the configuration files. */
@@ -81,10 +88,16 @@ public class DataEnvironmentPostProcessor implements EnvironmentPostProcessor, O
     }
 
     static String jdbcUrl(String host, String port, String database) {
-        return "jdbc:postgresql://" + host + ":" + port + "/" + URLEncoder.encode(database, StandardCharsets.UTF_8);
+        return "jdbc:postgresql://"
+                + host
+                + ":"
+                + port
+                + "/"
+                + URLEncoder.encode(database, StandardCharsets.UTF_8);
     }
 
-    private static String text(ConfigurableEnvironment environment, String name, String defaultValue) {
+    private static String text(
+            ConfigurableEnvironment environment, String name, String defaultValue) {
         String value = environment.getProperty(name);
         return StringUtils.hasText(value) ? value.trim() : defaultValue;
     }

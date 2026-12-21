@@ -39,7 +39,8 @@ class HttpE2eIT extends E2eTestBase {
             assertThat(response.text())
                     .isEqualTo(
                             """
-                            {"status":"ok","services":{"users":"SERVING","posts":"SERVING","comments":"SERVING","mailer":"SERVING"}}""");
+                            {"status":"ok","services":{"users":"SERVING","posts":"SERVING","comments":"SERVING","mailer":"SERVING"}}\
+                            """);
         }
 
         @Test
@@ -50,7 +51,8 @@ class HttpE2eIT extends E2eTestBase {
 
             assertThat(response.status()).isEqualTo(503);
             assertThat(response.json().path("status").asString()).isEqualTo("error");
-            assertThat(response.json().path("services").path("users").asString()).isEqualTo("NOT_SERVING");
+            assertThat(response.json().path("services").path("users").asString())
+                    .isEqualTo("NOT_SERVING");
         }
 
         @Test
@@ -60,7 +62,8 @@ class HttpE2eIT extends E2eTestBase {
             Api.Response response = api.get("/readyz");
 
             assertThat(response.status()).isEqualTo(503);
-            assertThat(response.json().path("services").path("mailer").asString()).isEqualTo("UNREACHABLE");
+            assertThat(response.json().path("services").path("mailer").asString())
+                    .isEqualTo("UNREACHABLE");
         }
     }
 
@@ -94,8 +97,9 @@ class HttpE2eIT extends E2eTestBase {
     @Nested
     class CsrfPrevention {
 
-        private static final String MESSAGE = "Requests that change data must be JSON (content-type: application/json)"
-                + " or carry the X-CSRF-Protection header.";
+        private static final String MESSAGE =
+                "Requests that change data must be JSON (content-type: application/json)"
+                        + " or carry the X-CSRF-Protection header.";
 
         private void expectRefused(Api.Response response) {
             expectError(response, 403, "FORBIDDEN", MESSAGE);
@@ -104,25 +108,32 @@ class HttpE2eIT extends E2eTestBase {
 
         @Test
         void refusesAFormPost() {
-            expectRefused(api.request("POST", "/auth/logout")
-                    .body("application/x-www-form-urlencoded", "a=b")
-                    .send());
+            expectRefused(
+                    api.request("POST", "/auth/logout")
+                            .body("application/x-www-form-urlencoded", "a=b")
+                            .send());
         }
 
         @Test
         void refusesAMultipartPost() {
-            expectRefused(api.request("POST", "/auth/logout")
-                    .body(
-                            "multipart/form-data; boundary=x",
-                            "--x\r\nContent-Disposition: form-data; name=\"a\"\r\n\r\nb\r\n--x--")
-                    .send());
+            expectRefused(
+                    api.request("POST", "/auth/logout")
+                            .body(
+                                    "multipart/form-data; boundary=x",
+                                    "--x\r\nContent-Disposition: form-data; name=\"a\"\r\n\r\nb\r\n--x--")
+                            .send());
         }
 
         @Test
         void refusesATextPlainPost() {
-            expectRefused(api.request("POST", "/auth/login")
-                    .body("text/plain", "{\"email\":\"jane@example.com\",\"password\":\"" + PASSWORD + "\"}")
-                    .send());
+            expectRefused(
+                    api.request("POST", "/auth/login")
+                            .body(
+                                    "text/plain",
+                                    "{\"email\":\"jane@example.com\",\"password\":\""
+                                            + PASSWORD
+                                            + "\"}")
+                            .send());
         }
 
         @Test
@@ -137,10 +148,11 @@ class HttpE2eIT extends E2eTestBase {
 
         @Test
         void answersARequestWithoutABodyThatCarriesTheCsrfHeader() {
-            assertThat(api.request("POST", "/auth/logout")
-                            .header(Api.CSRF_HEADER, "1")
-                            .send()
-                            .status())
+            assertThat(
+                            api.request("POST", "/auth/logout")
+                                    .header(Api.CSRF_HEADER, "1")
+                                    .send()
+                                    .status())
                     .isEqualTo(204);
         }
 
@@ -163,22 +175,27 @@ class HttpE2eIT extends E2eTestBase {
 
             assertThat(response.header("access-control-allow-origin")).isEqualTo(ALLOWED_ORIGIN);
             assertThat(response.header("access-control-allow-credentials")).isEqualTo("true");
-            assertThat(response.headers().allValues("vary")).anyMatch(vary -> vary.contains("Origin"));
+            assertThat(response.headers().allValues("vary"))
+                    .anyMatch(vary -> vary.contains("Origin"));
             assertThat(response.headers().allValues("access-control-expose-headers"))
-                    .anyMatch(exposed -> exposed.contains("x-request-id") && exposed.contains("retry-after"));
+                    .anyMatch(exposed ->
+                            exposed.contains("x-request-id") && exposed.contains("retry-after"));
         }
 
         @Test
         void answersThePreflightOfAnAllowedOrigin() {
-            Api.Response response = api.request("OPTIONS", "/posts")
-                    .header("origin", "https://admin.example.com")
-                    .header("access-control-request-method", "POST")
-                    .header("access-control-request-headers", "content-type")
-                    .send();
+            Api.Response response =
+                    api.request("OPTIONS", "/posts")
+                            .header("origin", "https://admin.example.com")
+                            .header("access-control-request-method", "POST")
+                            .header("access-control-request-headers", "content-type")
+                            .send();
 
             assertThat(response.status()).isEqualTo(200);
-            assertThat(response.header("access-control-allow-origin")).isEqualTo("https://admin.example.com");
-            assertThat(response.header("access-control-allow-methods")).isEqualTo("GET,POST,PUT,PATCH,DELETE");
+            assertThat(response.header("access-control-allow-origin"))
+                    .isEqualTo("https://admin.example.com");
+            assertThat(response.header("access-control-allow-methods"))
+                    .isEqualTo("GET,POST,PUT,PATCH,DELETE");
             assertThat(response.header("access-control-allow-headers")).isEqualTo("content-type");
             assertThat(response.header("access-control-max-age")).isEqualTo("600");
         }
@@ -192,10 +209,11 @@ class HttpE2eIT extends E2eTestBase {
             assertThat(response.header("access-control-allow-origin")).isNull();
             assertThat(response.header("access-control-allow-credentials")).isNull();
 
-            Api.Response preflight = api.request("OPTIONS", "/posts")
-                    .header("origin", origin)
-                    .header("access-control-request-method", "POST")
-                    .send();
+            Api.Response preflight =
+                    api.request("OPTIONS", "/posts")
+                            .header("origin", origin)
+                            .header("access-control-request-method", "POST")
+                            .send();
 
             assertThat(preflight.header("access-control-allow-origin")).isNull();
         }
@@ -219,8 +237,14 @@ class HttpE2eIT extends E2eTestBase {
 
         @Test
         void refusesABodyOver1MiB() {
-            Api.Response response = api.post(
-                    "/auth/login", Map.of("email", "jane@example.com", "password", "x".repeat(1024 * 1024)));
+            Api.Response response =
+                    api.post(
+                            "/auth/login",
+                            Map.of(
+                                    "email",
+                                    "jane@example.com",
+                                    "password",
+                                    "x".repeat(1024 * 1024)));
 
             expectError(response, 413, "PAYLOAD_TOO_LARGE");
         }
@@ -236,7 +260,8 @@ class HttpE2eIT extends E2eTestBase {
         void refusesAPageOver100Records() {
             Api.Response response = api.request("GET", "/posts").query("first", 1000).send();
 
-            expectError(response, 400, "BAD_USER_INPUT", "first and last must be between 1 and 100.");
+            expectError(
+                    response, 400, "BAD_USER_INPUT", "first and last must be between 1 and 100.");
             assertThat(posts.table.calls()).isEmpty();
         }
 
@@ -247,7 +272,8 @@ class HttpE2eIT extends E2eTestBase {
 
         @Test
         void refusesWhereThatIsNotJson() {
-            expectRefusedBeforeCallingAService("where", "{\"title\":", "where must be a JSON value.");
+            expectRefusedBeforeCallingAService(
+                    "where", "{\"title\":", "where must be a JSON value.");
         }
 
         @Test
@@ -258,13 +284,17 @@ class HttpE2eIT extends E2eTestBase {
         @Test
         void refusesAFieldThatPostsDoNotHave() {
             expectRefusedBeforeCallingAService(
-                    "where", "{\"secret\":{\"equals\":\"x\"}}", "property where.secret should not exist");
+                    "where",
+                    "{\"secret\":{\"equals\":\"x\"}}",
+                    "property where.secret should not exist");
         }
 
         @Test
         void refusesAFilterOfTheWrongType() {
             expectRefusedBeforeCallingAService(
-                    "where", "{\"published\":{\"equals\":\"yes\"}}", "where.published.equals must be a boolean");
+                    "where",
+                    "{\"published\":{\"equals\":\"yes\"}}",
+                    "where.published.equals must be a boolean");
         }
 
         @Test
@@ -278,7 +308,9 @@ class HttpE2eIT extends E2eTestBase {
         @Test
         void refusesAnUnknownExpansion() {
             expectRefusedBeforeCallingAService(
-                    "expand", "comments", "each value in expand must be one of the following values: author");
+                    "expand",
+                    "comments",
+                    "each value in expand must be one of the following values: author");
         }
 
         @Test
@@ -302,12 +334,20 @@ class HttpE2eIT extends E2eTestBase {
 
             Api.Response response = api.request("GET", "/posts").query("where", where).send();
 
-            expectError(response, 400, "BAD_REQUEST", List.of("where must not nest deeper than 10 levels."));
+            expectError(
+                    response,
+                    400,
+                    "BAD_REQUEST",
+                    List.of("where must not nest deeper than 10 levels."));
         }
 
         @Test
         void refusesAnIdThatIsNotAUuid() {
-            expectError(api.get("/posts/not-an-id"), 400, "BAD_REQUEST", "Validation failed (uuid is expected)");
+            expectError(
+                    api.get("/posts/not-an-id"),
+                    400,
+                    "BAD_REQUEST",
+                    "Validation failed (uuid is expected)");
         }
 
         @Test
@@ -325,20 +365,26 @@ class HttpE2eIT extends E2eTestBase {
         @Test
         void masksUnexpectedErrors() {
             signupAndLogin("jane@example.com");
-            users.hooks.fail("count", Status.INTERNAL.withDescription("connect ECONNREFUSED 10.0.0.12:5432"));
+            users.hooks.fail(
+                    "count",
+                    Status.INTERNAL.withDescription("connect ECONNREFUSED 10.0.0.12:5432"));
 
             Api.Response response = api.get("/users/count");
 
             // The request id, which the logged error carries too, but nothing of the error itself
             assertThat(response.status()).isEqualTo(500);
             assertThat(response.text())
-                    .isEqualTo("{\"statusCode\":500,\"code\":\"INTERNAL_SERVER_ERROR\",\"message\":\"Unexpected"
-                            + " error.\",\"requestId\":\"" + response.header("x-request-id") + "\"}");
+                    .isEqualTo(
+                            "{\"statusCode\":500,\"code\":\"INTERNAL_SERVER_ERROR\",\"message\":\"Unexpected"
+                                    + " error.\",\"requestId\":\""
+                                    + response.header("x-request-id")
+                                    + "\"}");
         }
 
         @Test
         void showsTheClientErrorsOfTheMicroservices() {
-            expectError(api.get("/posts/" + UUID.randomUUID()), 404, "NOT_FOUND", "Record not found.");
+            expectError(
+                    api.get("/posts/" + UUID.randomUUID()), 404, "NOT_FOUND", "Record not found.");
         }
     }
 
@@ -365,9 +411,8 @@ class HttpE2eIT extends E2eTestBase {
             users.hooks.runOnce("findUnique", () -> seen.add(MDC.get("requestId")));
             users.hooks.runOnce("count", () -> seen.add(MDC.get("requestId")));
 
-            Api.Response response = api.request("GET", "/users/count")
-                    .header("x-request-id", "edge-1234")
-                    .send();
+            Api.Response response =
+                    api.request("GET", "/users/count").header("x-request-id", "edge-1234").send();
 
             assertThat(response.header("x-request-id")).isEqualTo("edge-1234");
             // The lookup of the signed-in user, then the count
@@ -377,10 +422,14 @@ class HttpE2eIT extends E2eTestBase {
         @Test
         void doesNotAnswerALoginWhileTheUsersServiceIsDownAsAWrongPassword() {
             signup(api, "jane@example.com", PASSWORD);
-            users.hooks.fail("findFirst", Status.UNAVAILABLE.withDescription("No connection established"));
+            users.hooks.fail(
+                    "findFirst", Status.UNAVAILABLE.withDescription("No connection established"));
 
             expectError(
-                    login(api, "jane@example.com", PASSWORD), 500, "INTERNAL_SERVER_ERROR", "Unexpected error.");
+                    login(api, "jane@example.com", PASSWORD),
+                    500,
+                    "INTERNAL_SERVER_ERROR",
+                    "Unexpected error.");
         }
 
         @Test

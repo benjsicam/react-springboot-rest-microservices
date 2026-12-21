@@ -49,19 +49,27 @@ public class HealthController {
     }
 
     @Schema(name = "Liveness")
-    public record Liveness(@Schema(requiredMode = Schema.RequiredMode.REQUIRED, allowableValues = "ok") String status) {}
+    public record Liveness(
+            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, allowableValues = "ok")
+                    String status) {}
 
     @Schema(name = "Readiness")
     public record Readiness(
-            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, allowableValues = {"ok", "error"}) String status,
-            @Schema(requiredMode = Schema.RequiredMode.REQUIRED, description = "The status of each microservice")
+            @Schema(
+                            requiredMode = Schema.RequiredMode.REQUIRED,
+                            allowableValues = {"ok", "error"})
+                    String status,
+            @Schema(
+                            requiredMode = Schema.RequiredMode.REQUIRED,
+                            description = "The status of each microservice")
                     Map<String, ServiceStatus> services) {}
 
     private final Map<String, HealthBlockingStub> services = new LinkedHashMap<>();
     private final AsyncTaskExecutor executor;
 
     public HealthController(
-            ServiceChannels channels, @Qualifier("applicationTaskExecutor") AsyncTaskExecutor executor) {
+            ServiceChannels channels,
+            @Qualifier("applicationTaskExecutor") AsyncTaskExecutor executor) {
         for (String name : GrpcClientsConfiguration.REQUIRED) {
             services.put(name, HealthGrpc.newBlockingStub(channels.get(name)));
         }
@@ -84,24 +92,28 @@ public class HealthController {
     public ResponseEntity<Readiness> readyz() {
         Map<String, CompletableFuture<ServiceStatus>> checks = new LinkedHashMap<>();
         services.forEach((name, service) ->
-                checks.put(name, CompletableFuture.supplyAsync(() -> check(name, service), executor)));
+                checks.put(
+                        name, CompletableFuture.supplyAsync(() -> check(name, service), executor)));
 
         Map<String, ServiceStatus> statuses = new LinkedHashMap<>();
         checks.forEach((name, check) -> statuses.put(name, check.join()));
-        boolean ready = statuses.values().stream().allMatch(status -> status == ServiceStatus.SERVING);
+        boolean ready =
+                statuses.values().stream().allMatch(status -> status == ServiceStatus.SERVING);
 
         // Probes do not log their requests, so a gateway that is not ready says why here
         if (!ready) {
             log.atWarn().addKeyValue("services", statuses).log("Not ready");
-            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(new Readiness("error", statuses));
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(new Readiness("error", statuses));
         }
         return ResponseEntity.ok(new Readiness("ok", statuses));
     }
 
     private static ServiceStatus check(String name, HealthBlockingStub service) {
         try {
-            HealthCheckResponse response = service.withDeadlineAfter(TIMEOUT.toMillis(), TimeUnit.MILLISECONDS)
-                    .check(HealthCheckRequest.newBuilder().setService("").build());
+            HealthCheckResponse response =
+                    service.withDeadlineAfter(TIMEOUT.toMillis(), TimeUnit.MILLISECONDS)
+                            .check(HealthCheckRequest.newBuilder().setService("").build());
             return switch (response.getStatus()) {
                 case SERVING -> ServiceStatus.SERVING;
                 case NOT_SERVING -> ServiceStatus.NOT_SERVING;
@@ -113,5 +125,4 @@ public class HealthController {
             return ServiceStatus.UNREACHABLE;
         }
     }
-
 }

@@ -80,23 +80,29 @@ public class AuthController {
 
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Create an account", description = "Mails a welcome. Log in afterwards to start a session.")
+    @Operation(
+            summary = "Create an account",
+            description = "Mails a welcome. Log in afterwards to start a session.")
     @ApiErrors({400, 429})
     public UserDto signup(@Valid @RequestBody SignupRequest data, HttpServletRequest request) {
         rateLimiter.consume(RateLimit.SIGNUP_PER_IP.hit(ClientAddresses.of(request)));
         if (users.count(byEmail(data.email())).getCount() > 0) {
             throw ApiError.userInput(ErrorMessages.EMAIL_TAKEN);
         }
-        CreateUserInput.Builder input = CreateUserInput.newBuilder()
-                .setName(data.name())
-                .setEmail(data.email())
-                .setPassword(passwords.hash(data.password()));
+        CreateUserInput.Builder input =
+                CreateUserInput.newBuilder()
+                        .setName(data.name())
+                        .setEmail(data.email())
+                        .setPassword(passwords.hash(data.password()));
         if (data.age() != null) {
             input.setAge(data.age());
         }
-        // The users service's unique index on email refuses a signup that raced another for the same email
-        User user = GrpcErrors.unlessAlreadyExists(
-                () -> users.create(input.build()), ApiError.userInput(ErrorMessages.EMAIL_TAKEN));
+        // The users service's unique index on email refuses a signup that raced another for the
+        // same email
+        User user =
+                GrpcErrors.unlessAlreadyExists(
+                        () -> users.create(input.build()),
+                        ApiError.userInput(ErrorMessages.EMAIL_TAKEN));
         mailer.send(Mailer.Template.WELCOME, user.getEmail(), Map.of("name", user.getName()));
         return UserDto.from(user);
     }
@@ -104,24 +110,31 @@ public class AuthController {
     @PostMapping("/login")
     @Operation(
             summary = "Log in",
-            description = "Starts a session: sets the access token and refresh token cookies (HTTP only,"
-                    + " SameSite=Strict).")
+            description =
+                    "Starts a session: sets the access token and refresh token cookies (HTTP only,"
+                            + " SameSite=Strict).")
     @ApiErrors({400, 429})
     public UserDto login(
-            @Valid @RequestBody LoginRequest data, HttpServletRequest request, HttpServletResponse response) {
+            @Valid @RequestBody LoginRequest data,
+            HttpServletRequest request,
+            HttpServletResponse response) {
         String account = RateLimiter.accountKey(data.email());
         String ip = ClientAddresses.of(request);
         RateLimiter.Hit[] failures = {
             RateLimit.LOGIN_FAILURES_PER_ACCOUNT_AND_IP.hit(account + ":" + ip),
             RateLimit.LOGIN_FAILURES_PER_ACCOUNT.hit(account)
         };
-        // Checked before the account is looked up, and the same for every email, known or not. Each attempt reserves
-        // a failure against the account at once, so that parallel attempts cannot all pass a limit that none has
-        // reached yet; a login that works gives its reservation back (with the counts cleared): only failures count
+        // Checked before the account is looked up, and the same for every email, known or not. Each
+        // attempt reserves
+        // a failure against the account at once, so that parallel attempts cannot all pass a limit
+        // that none has
+        // reached yet; a login that works gives its reservation back (with the counts cleared):
+        // only failures count
         rateLimiter.consume(RateLimit.LOGIN_PER_IP.hit(ip));
         rateLimiter.reserve(failures);
 
-        // An unknown email gets the same answer, after the same work, as a wrong password, so that neither the
+        // An unknown email gets the same answer, after the same work, as a wrong password, so that
+        // neither the
         // message nor the response time tells whether an account exists
         Optional<User> user;
         long version = 0;
@@ -129,7 +142,8 @@ public class AuthController {
         try {
             user = GrpcErrors.ifFound(() -> users.findFirst(byEmail(data.email())));
             if (user.isPresent()) {
-                // Read before the password is checked: a reset that changes the password after the lookup revokes it
+                // Read before the password is checked: a reset that changes the password after the
+                // lookup revokes it
                 version = auth.tokenVersion(user.get().getId());
                 passwordMatches = passwords.matches(data.password(), user.get().getPassword());
             } else {
@@ -145,7 +159,8 @@ public class AuthController {
             throw e;
         }
         if (user.isEmpty() || !passwordMatches) {
-            // The account key (a hash of the email) ties failures together without keeping the email in the logs
+            // The account key (a hash of the email) ties failures together without keeping the
+            // email in the logs
             log.atWarn().addKeyValue("account", account).log("Login failed");
             throw ApiError.userInput(ErrorMessages.LOGIN_FAILED);
         }
@@ -159,20 +174,25 @@ public class AuthController {
     @PostMapping("/refresh")
     @Operation(
             summary = "Refresh the session",
-            description = "Replaces both cookies. A refresh token works once: one used a second time (a copy,"
-                    + " possibly stolen) ends its session, and both holders must log in again.",
+            description =
+                    "Replaces both cookies. A refresh token works once: one used a second time (a copy,"
+                            + " possibly stolen) ends its session, and both holders must log in again.",
             security = @SecurityRequirement(name = AuthCookies.REFRESH_TOKEN))
     @ApiErrors({401, 429})
     public UserDto refresh(HttpServletRequest request, HttpServletResponse response) {
         RefreshClaims claims = refreshClaims(request);
-        User user = GrpcErrors.ifFound(() -> users.findUnique(idOf(claims.userId())))
-                .orElseThrow(ApiError::unauthenticated);
+        User user =
+                GrpcErrors.ifFound(() -> users.findUnique(idOf(claims.userId())))
+                        .orElseThrow(ApiError::unauthenticated);
         rateLimiter.consume(RateLimit.REFRESH_PER_IP.hit(ClientAddresses.of(request)));
         Optional<SessionTokens> tokens = auth.rotateSession(claims);
-        // A refresh token works once. A second use means two holders, one of them possibly a thief: the session was
+        // A refresh token works once. A second use means two holders, one of them possibly a thief:
+        // the session was
         // revoked, and both must log in again.
         if (tokens.isEmpty()) {
-            log.atWarn().addKeyValue("userId", claims.userId()).log("Refresh token reused: session revoked");
+            log.atWarn()
+                    .addKeyValue("userId", claims.userId())
+                    .log("Refresh token reused: session revoked");
             cookies.clear(response);
             throw ApiError.unauthenticated();
         }
@@ -184,8 +204,9 @@ public class AuthController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(
             summary = "Log out",
-            description = "Ends the session of the refresh token cookie, so that a copy of it stops working, and"
-                    + " clears the cookies.")
+            description =
+                    "Ends the session of the refresh token cookie, so that a copy of it stops working, and"
+                            + " clears the cookies.")
     public void logout(HttpServletRequest request, HttpServletResponse response) {
         auth.endSession(AuthCookies.read(request, AuthCookies.REFRESH_TOKEN));
         cookies.clear(response);
@@ -195,14 +216,17 @@ public class AuthController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     @Operation(
             summary = "Ask for a password reset link",
-            description = "Mails a link to reset the password, valid for 30 minutes, if the email has an account."
-                    + " The answer is the same either way.")
+            description =
+                    "Mails a link to reset the password, valid for 30 minutes, if the email has an account."
+                            + " The answer is the same either way.")
     @ApiErrors({400, 429})
-    public void forgotPassword(@Valid @RequestBody ForgotPasswordRequest data, HttpServletRequest request) {
+    public void forgotPassword(
+            @Valid @RequestBody ForgotPasswordRequest data, HttpServletRequest request) {
         rateLimiter.consume(
                 RateLimit.FORGOT_PASSWORD_PER_IP.hit(ClientAddresses.of(request)),
                 RateLimit.FORGOT_PASSWORD_PER_ACCOUNT.hit(RateLimiter.accountKey(data.email())));
-        // Answered before the account is looked up, so that the response time does not tell whether it exists
+        // Answered before the account is looked up, so that the response time does not tell whether
+        // it exists
         CompletableFuture.runAsync(() -> mailPasswordReset(data.email()), executor);
     }
 
@@ -210,36 +234,46 @@ public class AuthController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(
             summary = "Reset the password",
-            description = "Sets a new password with the token of a reset link, which then stops working, and ends"
-                    + " every session of the account.")
+            description =
+                    "Sets a new password with the token of a reset link, which then stops working, and ends"
+                            + " every session of the account.")
     @ApiErrors({400, 429})
-    public void resetPassword(@Valid @RequestBody ResetPasswordRequest data, HttpServletRequest request) {
+    public void resetPassword(
+            @Valid @RequestBody ResetPasswordRequest data, HttpServletRequest request) {
         String ip = ClientAddresses.of(request);
         rateLimiter.consume(RateLimit.RESET_PASSWORD_PER_IP.hit(ip));
         // Before the token is used up, so that a typo does not cost the user their link
         if (!data.newPassword().equals(data.confirmPassword())) {
             throw ApiError.userInput(ErrorMessages.RESET_PASSWORD_FAILED);
         }
-        // Also before the token is used up, and before anyone is signed out: a password that is too short changes
+        // Also before the token is used up, and before anyone is signed out: a password that is too
+        // short changes
         // nothing
         String passwordHash = passwords.hash(data.newPassword());
-        PasswordResets.Claim claim = passwordResets
-                .consume(data.token())
-                .orElseThrow(() -> ApiError.userInput(ErrorMessages.INVALID_RESET_LINK));
+        PasswordResets.Claim claim =
+                passwordResets
+                        .consume(data.token())
+                        .orElseThrow(() -> ApiError.userInput(ErrorMessages.INVALID_RESET_LINK));
         String userId = claim.userId();
 
         Optional<User> user;
         try {
-            // Every session and access token ends before the password changes: if Redis fails, the password stays as
+            // Every session and access token ends before the password changes: if Redis fails, the
+            // password stays as
             // it was, rather than changing while stolen sessions carry on
             auth.revokeSessions(userId);
-            user = GrpcErrors.ifFound(() -> users.update(UpdateUserInput.newBuilder()
-                    .setId(userId)
-                    .setData(User.newBuilder().setPassword(passwordHash))
-                    .setUpdateMask(FieldMask.newBuilder().addPaths("password"))
-                    .build()));
+            user =
+                    GrpcErrors.ifFound(() ->
+                            users.update(
+                                    UpdateUserInput.newBuilder()
+                                            .setId(userId)
+                                            .setData(User.newBuilder().setPassword(passwordHash))
+                                            .setUpdateMask(
+                                                    FieldMask.newBuilder().addPaths("password"))
+                                            .build()));
         } catch (RuntimeException e) {
-            // The password did not change: the link works again, until its deadline, so that the user can retry
+            // The password did not change: the link works again, until its deadline, so that the
+            // user can retry
             try {
                 claim.restore();
             } catch (RuntimeException restoreError) {
@@ -250,20 +284,26 @@ public class AuthController {
         try {
             claim.discard();
         } catch (RuntimeException discardError) {
-            log.atError().setCause(discardError).log("Failed to discard a used password reset link");
+            log.atError()
+                    .setCause(discardError)
+                    .log("Failed to discard a used password reset link");
         }
         // The account was deleted since the link was sent
         if (user.isEmpty()) {
             throw ApiError.userInput(ErrorMessages.INVALID_RESET_LINK);
         }
-        // And again once it has: a login that checked the old password while it was changing gets no lasting session
+        // And again once it has: a login that checked the old password while it was changing gets
+        // no lasting session
         auth.revokeSessions(userId);
-        // Whoever locked the account out with wrong passwords no longer stops its owner from logging in
+        // Whoever locked the account out with wrong passwords no longer stops its owner from
+        // logging in
         String account = RateLimiter.accountKey(user.get().getEmail());
         rateLimiter.reset(RateLimit.LOGIN_FAILURES_PER_ACCOUNT.hit(account));
         rateLimiter.reset(RateLimit.LOGIN_FAILURES_PER_ACCOUNT_AND_IP.hit(account + ":" + ip));
         mailer.send(
-                Mailer.Template.PASSWORD_CHANGED, user.get().getEmail(), Map.of("name", user.get().getName()));
+                Mailer.Template.PASSWORD_CHANGED,
+                user.get().getEmail(),
+                Map.of("name", user.get().getName()));
     }
 
     /** The claims of the refresh token cookie, if it is valid, of the account's current token version. */
@@ -295,9 +335,12 @@ public class AuthController {
                     Mailer.Template.PASSWORD_RESET,
                     user.get().getEmail(),
                     Map.of(
-                            "name", user.get().getName(),
-                            "resetUrl", resetUrl,
-                            "expiresInMinutes", PasswordResets.TTL_MINUTES));
+                            "name",
+                            user.get().getName(),
+                            "resetUrl",
+                            resetUrl,
+                            "expiresInMinutes",
+                            PasswordResets.TTL_MINUTES));
         } catch (RuntimeException e) {
             log.atError().setCause(e).log("Password reset not sent");
         }

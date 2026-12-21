@@ -26,7 +26,13 @@ class AccountsE2eIT extends E2eTestBase {
 
     private static final String JANE = "jane@example.com";
     private static final Map<String, String> NEW_PASSWORD =
-            Map.of("currentPassword", PASSWORD, "newPassword", "new password 1", "confirmPassword", "new password 1");
+            Map.of(
+                    "currentPassword",
+                    PASSWORD,
+                    "newPassword",
+                    "new password 1",
+                    "confirmPassword",
+                    "new password 1");
 
     private static ObjectNode publicProfile(JsonNode user) {
         ObjectNode profile = (ObjectNode) user.deepCopy();
@@ -43,30 +49,38 @@ class AccountsE2eIT extends E2eTestBase {
             String id = user.path("id").asString();
             Map<String, Object> where = Map.of("id", Map.of("equals", id));
 
-            Api.Response list = api.request("GET", "/users")
-                    .query("q", "JAN")
-                    .query("where", where)
-                    .query("first", 5)
-                    .query("orderBy", List.of(Map.of("createdAt", "desc")))
-                    .send();
+            Api.Response list =
+                    api.request("GET", "/users")
+                            .query("q", "JAN")
+                            .query("where", where)
+                            .query("first", 5)
+                            .query("orderBy", List.of(Map.of("createdAt", "desc")))
+                            .send();
 
             assertThat(list.json().path("data").get(0)).isEqualTo(publicProfile(user));
             assertThat(list.json().path("data")).hasSize(1);
             assertThat(list.json().path("pageInfo").toString())
-                    .isEqualTo("{\"startCursor\":\"" + id + "\",\"endCursor\":\"" + id
-                            + "\",\"hasNextPage\":false,\"hasPreviousPage\":false}");
+                    .isEqualTo(
+                            "{\"startCursor\":\""
+                                    + id
+                                    + "\",\"endCursor\":\""
+                                    + id
+                                    + "\",\"hasNextPage\":false,\"hasPreviousPage\":false}");
             Query sent = (Query) users.table.calls("findMany").getFirst().request();
             assertThat(sent.getWhere())
-                    .isEqualTo("{\"AND\":[{\"name\":{\"contains\":\"JAN\",\"mode\":\"insensitive\"}},{\"id\":{\"equals\":\""
-                            + id + "\"}}]}");
+                    .isEqualTo(
+                            "{\"AND\":[{\"name\":{\"contains\":\"JAN\",\"mode\":\"insensitive\"}},{\"id\":{\"equals\":\""
+                                    + id
+                                    + "\"}}]}");
             assertThat(sent.getOrderBy()).isEqualTo("[{\"createdAt\":\"desc\"}]");
             assertThat(sent.getTake()).isEqualTo(5);
 
-            assertThat(api.request("GET", "/users/count")
-                            .query("q", "JAN")
-                            .query("where", where)
-                            .send()
-                            .text())
+            assertThat(
+                            api.request("GET", "/users/count")
+                                    .query("q", "JAN")
+                                    .query("where", where)
+                                    .send()
+                                    .text())
                     .isEqualTo("{\"count\":1}");
             assertThat(api.get("/users/" + id).json()).isEqualTo(publicProfile(user));
             assertThat(api.get("/users").json().path("data")).hasSize(1);
@@ -123,12 +137,14 @@ class AccountsE2eIT extends E2eTestBase {
             Api.Response found =
                     api.request("GET", "/users/" + id + "/posts").query("q", "hello").send();
 
-            assertThat(found.json().path("data").get(0).path("title").asString()).isEqualTo("Hello");
-            assertThat(api.request("GET", "/users/" + id + "/comments")
-                            .query("q", "x")
-                            .send()
-                            .json()
-                            .path("data"))
+            assertThat(found.json().path("data").get(0).path("title").asString())
+                    .isEqualTo("Hello");
+            assertThat(
+                            api.request("GET", "/users/" + id + "/comments")
+                                    .query("q", "x")
+                                    .send()
+                                    .json()
+                                    .path("data"))
                     .isEmpty();
             assertThat(api.get("/users/" + id + "/posts").json().path("data")).hasSize(1);
         }
@@ -162,7 +178,8 @@ class AccountsE2eIT extends E2eTestBase {
             JsonNode body = api.patch("/me", "{\"age\":null}").json();
 
             assertThat(body.path("age").isNull()).isTrue();
-            UpdateUserInput sent = (UpdateUserInput) users.table.calls("update").getFirst().request();
+            UpdateUserInput sent =
+                    (UpdateUserInput) users.table.calls("update").getFirst().request();
             assertThat(sent.getUpdateMask().getPathsList()).containsExactly("age");
             assertThat(sent.getData().hasAge()).isFalse();
         }
@@ -179,7 +196,9 @@ class AccountsE2eIT extends E2eTestBase {
             signupAndLogin(JANE);
 
             expectError(
-                    api.put("/me/email", Map.of("email", "new@example.com", "currentPassword", "nope")),
+                    api.put(
+                            "/me/email",
+                            Map.of("email", "new@example.com", "currentPassword", "nope")),
                     400,
                     "BAD_USER_INPUT",
                     "Error updating email. Kindly check the email or password provided");
@@ -189,10 +208,14 @@ class AccountsE2eIT extends E2eTestBase {
                     "BAD_USER_INPUT",
                     "Email taken");
 
-            Api.Response ok = api.put("/me/email", Map.of("email", "new@example.com", "currentPassword", PASSWORD));
+            Api.Response ok =
+                    api.put(
+                            "/me/email",
+                            Map.of("email", "new@example.com", "currentPassword", PASSWORD));
 
             assertThat(ok.json().path("email").asString()).isEqualTo("new@example.com");
-            UpdateUserInput sent = (UpdateUserInput) users.table.calls("update").getFirst().request();
+            UpdateUserInput sent =
+                    (UpdateUserInput) users.table.calls("update").getFirst().request();
             assertThat(sent.getId()).isEqualTo(ok.json().path("id").asString());
             assertThat(sent.getData().getEmail()).isEqualTo("new@example.com");
             assertThat(sent.getUpdateMask().getPathsList()).containsExactly("email");
@@ -205,19 +228,32 @@ class AccountsE2eIT extends E2eTestBase {
             expectError(
                     api.put(
                             "/me/password",
-                            Map.of("currentPassword", PASSWORD, "newPassword", "new password 1", "confirmPassword", "other")),
+                            Map.of(
+                                    "currentPassword",
+                                    PASSWORD,
+                                    "newPassword",
+                                    "new password 1",
+                                    "confirmPassword",
+                                    "other")),
                     400,
                     "BAD_USER_INPUT",
                     "Error updating password. Kindly check your passwords.");
             expectError(
                     api.put(
                             "/me/password",
-                            Map.of("currentPassword", "wrong", "newPassword", "new password 1", "confirmPassword", "new password 1")),
+                            Map.of(
+                                    "currentPassword",
+                                    "wrong",
+                                    "newPassword",
+                                    "new password 1",
+                                    "confirmPassword",
+                                    "new password 1")),
                     400,
                     "BAD_USER_INPUT",
                     "Error updating password. Kindly check your passwords.");
 
-            assertThat(api.put("/me/password", NEW_PASSWORD).json().path("id").isMissingNode()).isFalse();
+            assertThat(api.put("/me/password", NEW_PASSWORD).json().path("id").isMissingNode())
+                    .isFalse();
         }
 
         @Test
@@ -227,7 +263,13 @@ class AccountsE2eIT extends E2eTestBase {
 
             api.put(
                     "/me/password",
-                    Map.of("currentPassword", "wrong", "newPassword", "new password 1", "confirmPassword", "new password 1"));
+                    Map.of(
+                            "currentPassword",
+                            "wrong",
+                            "newPassword",
+                            "new password 1",
+                            "confirmPassword",
+                            "new password 1"));
 
             Query lookup = (Query) users.table.calls("findFirst").getLast().request();
             assertThat(lookup.getWhere()).isEqualTo("{\"id\":\"" + id + "\"}");
@@ -264,19 +306,24 @@ class AccountsE2eIT extends E2eTestBase {
         }
 
         private void expectNoMailWithinAMoment() {
-            Awaitility.await().during(Duration.ofMillis(200)).atMost(Duration.ofSeconds(1)).until(() -> mailer.sent.isEmpty());
+            Awaitility.await()
+                    .during(Duration.ofMillis(200))
+                    .atMost(Duration.ofSeconds(1))
+                    .until(() -> mailer.sent.isEmpty());
         }
 
         @Test
         void welcomesANewUser() {
             signup(api, JANE, PASSWORD);
 
-            assertThat(waitForMails(1)).containsExactly(mail("welcome", JANE, "{\"name\":\"Jane\"}"));
+            assertThat(waitForMails(1))
+                    .containsExactly(mail("welcome", JANE, "{\"name\":\"Jane\"}"));
         }
 
         @Test
         void signsUpWhileTheMailerIsDown() {
-            mailer.hooks.failOnce("send", Status.UNAVAILABLE.withDescription("No connection established"));
+            mailer.hooks.failOnce(
+                    "send", Status.UNAVAILABLE.withDescription("No connection established"));
 
             assertThat(signup(api, JANE, PASSWORD).status()).isEqualTo(201);
             assertThat(users.table.rows()).hasSize(1);
@@ -288,7 +335,8 @@ class AccountsE2eIT extends E2eTestBase {
             long start = System.nanoTime();
 
             assertThat(signup(api, JANE, PASSWORD).status()).isEqualTo(201);
-            assertThat(Duration.ofNanos(System.nanoTime() - start)).isLessThan(Duration.ofSeconds(2));
+            assertThat(Duration.ofNanos(System.nanoTime() - start))
+                    .isLessThan(Duration.ofSeconds(2));
         }
 
         @Test
@@ -300,7 +348,11 @@ class AccountsE2eIT extends E2eTestBase {
             api.patch("/me", Map.of("name", "Janet", "age", 31));
 
             assertThat(waitForMails(1))
-                    .containsExactly(mail("profile-updated", JANE, "{\"name\":\"Janet\",\"changes\":[\"name\",\"age\"]}"));
+                    .containsExactly(
+                            mail(
+                                    "profile-updated",
+                                    JANE,
+                                    "{\"name\":\"Janet\",\"changes\":[\"name\",\"age\"]}"));
         }
 
         @Test
@@ -312,7 +364,11 @@ class AccountsE2eIT extends E2eTestBase {
             api.patch("/me", Map.of("name", "Jane", "age", 31));
 
             assertThat(waitForMails(1))
-                    .containsExactly(mail("profile-updated", JANE, "{\"name\":\"Jane\",\"changes\":[\"age\"]}"));
+                    .containsExactly(
+                            mail(
+                                    "profile-updated",
+                                    JANE,
+                                    "{\"name\":\"Jane\",\"changes\":[\"age\"]}"));
         }
 
         @Test
@@ -326,7 +382,11 @@ class AccountsE2eIT extends E2eTestBase {
             api.patch("/me", Map.of("age", 31));
 
             assertThat(waitForMails(1))
-                    .containsExactly(mail("profile-updated", JANE, "{\"name\":\"Jane\",\"changes\":[\"age\"]}"));
+                    .containsExactly(
+                            mail(
+                                    "profile-updated",
+                                    JANE,
+                                    "{\"name\":\"Jane\",\"changes\":[\"age\"]}"));
         }
 
         @Test
@@ -361,7 +421,8 @@ class AccountsE2eIT extends E2eTestBase {
 
             api.put("/me/password", NEW_PASSWORD);
 
-            assertThat(waitForMails(1)).containsExactly(mail("password-changed", JANE, "{\"name\":\"Jane\"}"));
+            assertThat(waitForMails(1))
+                    .containsExactly(mail("password-changed", JANE, "{\"name\":\"Jane\"}"));
         }
     }
 
@@ -369,7 +430,8 @@ class AccountsE2eIT extends E2eTestBase {
     class ForgottenPassword {
 
         private Api.Response forgot(String email, String address) {
-            Api.Request request = browser().request("POST", "/auth/forgot-password").json(Map.of("email", email));
+            Api.Request request =
+                    browser().request("POST", "/auth/forgot-password").json(Map.of("email", email));
             if (address != null) {
                 request.header("x-forwarded-for", address);
             }
@@ -385,20 +447,31 @@ class AccountsE2eIT extends E2eTestBase {
             assertThat(response.text()).isEmpty();
             SendMailInput mail = awaitMails(before + 1).get(before);
             String resetUrl = data(mail).path("resetUrl").asString();
-            return UriComponentsBuilder.fromUri(URI.create(resetUrl)).build().getQueryParams().getFirst("token");
+            return UriComponentsBuilder.fromUri(URI.create(resetUrl))
+                    .build()
+                    .getQueryParams()
+                    .getFirst("token");
         }
 
         private Api.Response reset(String token, String newPassword, String confirmPassword) {
-            return browser().post(
-                    "/auth/reset-password",
-                    Map.of("token", token, "newPassword", newPassword, "confirmPassword", confirmPassword));
+            return browser()
+                    .post(
+                            "/auth/reset-password",
+                            Map.of(
+                                    "token",
+                                    token,
+                                    "newPassword",
+                                    newPassword,
+                                    "confirmPassword",
+                                    confirmPassword));
         }
 
         private Api.Response reset(String token) {
             return reset(token, "brand new password", "brand new password");
         }
 
-        private static final String INVALID_LINK = "This password reset link is invalid or has expired.";
+        private static final String INVALID_LINK =
+                "This password reset link is invalid or has expired.";
 
         @Test
         void mailsAResetLinkToTheAccount() {
@@ -412,8 +485,11 @@ class AccountsE2eIT extends E2eTestBase {
             assertThat(mail.getTemplate()).isEqualTo("password-reset");
             assertThat(mail.getTo()).isEqualTo(JANE);
             assertThat(data(mail))
-                    .isEqualTo(json("{\"name\":\"Jane\",\"resetUrl\":\"https://app.example.com/reset-password?token="
-                            + token + "\",\"expiresInMinutes\":30}"));
+                    .isEqualTo(
+                            json(
+                                    "{\"name\":\"Jane\",\"resetUrl\":\"https://app.example.com/reset-password?token="
+                                            + token
+                                            + "\",\"expiresInMinutes\":30}"));
         }
 
         @Test
@@ -421,8 +497,13 @@ class AccountsE2eIT extends E2eTestBase {
             Api.Response response = forgot("nobody@example.com", null);
 
             assertThat(response.status()).isEqualTo(202);
-            Awaitility.await().atMost(Duration.ofSeconds(5)).until(() -> !users.table.calls("findFirst").isEmpty());
-            Awaitility.await().during(Duration.ofMillis(200)).atMost(Duration.ofSeconds(1)).until(() -> mailer.sent.isEmpty());
+            Awaitility.await()
+                    .atMost(Duration.ofSeconds(5))
+                    .until(() -> !users.table.calls("findFirst").isEmpty());
+            Awaitility.await()
+                    .during(Duration.ofMillis(200))
+                    .atMost(Duration.ofSeconds(1))
+                    .until(() -> mailer.sent.isEmpty());
         }
 
         @Test
@@ -430,7 +511,9 @@ class AccountsE2eIT extends E2eTestBase {
             users.hooks.fail("findFirst", Status.UNAVAILABLE);
 
             assertThat(forgot(JANE, null).status()).isEqualTo(202);
-            Awaitility.await().atMost(Duration.ofSeconds(5)).until(() -> !users.table.calls("findFirst").isEmpty());
+            Awaitility.await()
+                    .atMost(Duration.ofSeconds(5))
+                    .until(() -> !users.table.calls("findFirst").isEmpty());
             assertThat(mailer.sent).isEmpty();
         }
 
@@ -444,9 +527,14 @@ class AccountsE2eIT extends E2eTestBase {
             assertThat(awaitMails(1).getFirst().getTemplate()).isEqualTo("password-changed");
 
             expectUnauthorized(api.get("/me"));
-            assertThat(login(browser(), JANE, PASSWORD).json().path("message").asString()).isEqualTo("Unable to login");
+            assertThat(login(browser(), JANE, PASSWORD).json().path("message").asString())
+                    .isEqualTo("Unable to login");
             assertThat(login(browser(), JANE, "brand new password").status()).isEqualTo(200);
-            expectError(reset(token, "another password", "another password"), 400, "BAD_USER_INPUT", INVALID_LINK);
+            expectError(
+                    reset(token, "another password", "another password"),
+                    400,
+                    "BAD_USER_INPUT",
+                    INVALID_LINK);
         }
 
         @Test
@@ -454,7 +542,11 @@ class AccountsE2eIT extends E2eTestBase {
             signupAndLogin(JANE);
             String token = forgotPassword();
 
-            assertThat(reset(token, "brand new password", "brand new pasword").json().path("message").asString())
+            assertThat(
+                            reset(token, "brand new password", "brand new pasword")
+                                    .json()
+                                    .path("message")
+                                    .asString())
                     .isEqualTo("Error resetting password. Kindly check your passwords.");
             assertThat(reset(token).status()).isEqualTo(204);
         }
@@ -464,7 +556,11 @@ class AccountsE2eIT extends E2eTestBase {
             signupAndLogin(JANE);
             String token = forgotPassword();
 
-            expectError(reset(token, "short", "short"), 400, "BAD_USER_INPUT", "Password must be at least 8 characters.");
+            expectError(
+                    reset(token, "short", "short"),
+                    400,
+                    "BAD_USER_INPUT",
+                    "Password must be at least 8 characters.");
             assertThat(api.get("/me").status()).isEqualTo(200);
             assertThat(reset(token).status()).isEqualTo(204);
         }
@@ -487,7 +583,8 @@ class AccountsE2eIT extends E2eTestBase {
         void keepsTheLinkUsableWhenThePasswordCouldNotBeSaved() {
             signupAndLogin(JANE);
             String token = forgotPassword();
-            users.hooks.failOnce("update", Status.UNAVAILABLE.withDescription("No connection established"));
+            users.hooks.failOnce(
+                    "update", Status.UNAVAILABLE.withDescription("No connection established"));
 
             assertThat(reset(token).status()).isEqualTo(500);
             assertThat(reset(token).status()).isEqualTo(204);
@@ -498,7 +595,9 @@ class AccountsE2eIT extends E2eTestBase {
         @Test
         void letsTheOwnerLogInAfterAResetThoughSomeoneLockedTheAccountWithWrongPasswords() {
             signupAndLogin(JANE);
-            for (int attempt = 0; attempt < RateLimit.LOGIN_FAILURES_PER_ACCOUNT_AND_IP.limit(); attempt++) {
+            for (int attempt = 0;
+                    attempt < RateLimit.LOGIN_FAILURES_PER_ACCOUNT_AND_IP.limit();
+                    attempt++) {
                 login(browser(), JANE, "wrong password");
             }
             assertThat(login(browser(), JANE, PASSWORD).status()).isEqualTo(429);
@@ -546,7 +645,9 @@ class AccountsE2eIT extends E2eTestBase {
         @Test
         void limitsResetRequestsPerAccountKnownOrNot() {
             signupAndLogin(JANE);
-            for (int attempt = 0; attempt < RateLimit.FORGOT_PASSWORD_PER_ACCOUNT.limit(); attempt++) {
+            for (int attempt = 0;
+                    attempt < RateLimit.FORGOT_PASSWORD_PER_ACCOUNT.limit();
+                    attempt++) {
                 assertThat(forgot(JANE, "10.0.0." + attempt).status()).isEqualTo(202);
             }
 
@@ -570,5 +671,4 @@ class AccountsE2eIT extends E2eTestBase {
             Thread.currentThread().interrupt();
         }
     }
-
 }

@@ -12,7 +12,8 @@ public class ApiEnumConverterFactory implements ConverterFactory<String, ApiEnum
         return value -> {
             T constant = (T) ApiEnum.fromValue((Class) targetType, value.trim());
             if (constant == null) {
-                throw new IllegalArgumentException("Not one of " + ApiEnum.values(targetType) + ": " + value);
+                throw new IllegalArgumentException(
+                        "Not one of " + ApiEnum.values(targetType) + ": " + value);
             }
             return constant;
         };

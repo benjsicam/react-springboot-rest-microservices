@@ -35,7 +35,9 @@ public class IndexerConfiguration {
 
     private static Feed feed(RecordType type, GrpcChannelFactory channels, String channel) {
         return new Feed(
-                type, new GrpcFeedClient(SearchFeedServiceGrpc.newBlockingStub(channels.createChannel(channel))));
+                type,
+                new GrpcFeedClient(
+                        SearchFeedServiceGrpc.newBlockingStub(channels.createChannel(channel))));
     }
 
     @Bean

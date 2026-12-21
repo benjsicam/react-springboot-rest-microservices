@@ -88,7 +88,9 @@ public class RecordStore<E, M extends Message> {
     public Connection<M> findMany(QueryArguments arguments) {
         Optional<List<String>> ids = IdLookup.idsOf(arguments);
         if (ids.isPresent()) {
-            List<M> records = new ArrayList<>(cache.readMany(cacheName, ids.get(), prototype, this::load, idOf));
+            List<M> records =
+                    new ArrayList<>(
+                            cache.readMany(cacheName, ids.get(), prototype, this::load, idOf));
             records.sort(Comparator.comparing(idOf));
             return Connection.of(records, idOf, false, false);
         }
@@ -104,8 +106,9 @@ public class RecordStore<E, M extends Message> {
                 cacheName,
                 id,
                 prototype,
-                () -> read(() -> Optional.ofNullable(entityManager.find(entityClass, uuid)))
-                        .map(record -> mapper.toMessage(record, Set.of())),
+                () ->
+                        read(() -> Optional.ofNullable(entityManager.find(entityClass, uuid)))
+                                .map(record -> mapper.toMessage(record, Set.of())),
                 idOf);
     }
 
@@ -139,15 +142,19 @@ public class RecordStore<E, M extends Message> {
         if (read(() -> entityManager.find(entityClass, uuid)) == null) {
             throw new RecordNotFoundException();
         }
-        return cache.write(cacheName, List.of(id), () -> writes.execute(status -> {
-            E record = entityManager.find(entityClass, uuid);
-            if (record == null) {
-                throw new RecordNotFoundException();
-            }
-            change.accept(record);
-            entityManager.flush();
-            return mapper.toMessage(record, Set.of());
-        }));
+        return cache.write(
+                cacheName,
+                List.of(id),
+                () ->
+                        writes.execute(status -> {
+                            E record = entityManager.find(entityClass, uuid);
+                            if (record == null) {
+                                throw new RecordNotFoundException();
+                            }
+                            change.accept(record);
+                            entityManager.flush();
+                            return mapper.toMessage(record, Set.of());
+                        }));
     }
 
     /**
@@ -165,7 +172,11 @@ public class RecordStore<E, M extends Message> {
                 return deleted;
             }
             List<String> keys = ids.stream().map(UUID::toString).toList();
-            Integer count = cache.write(cacheName, keys, () -> writes.execute(status -> queries.deleteMatching(where, ids)));
+            Integer count =
+                    cache.write(
+                            cacheName,
+                            keys,
+                            () -> writes.execute(status -> queries.deleteMatching(where, ids)));
             deleted += count == null ? 0 : count;
             if (ids.size() < DELETE_BATCH_SIZE) {
                 return deleted;
@@ -189,13 +200,18 @@ public class RecordStore<E, M extends Message> {
     // The records of these ids that exist, from the database
     private List<M> load(List<String> ids) {
         List<UUID> uuids = ids.stream().map(WhereTranslator::toUuid).toList();
-        return read(() -> entityManager
-                        .createQuery(
-                                "SELECT record FROM " + entityManager.getMetamodel().entity(entityClass).getName()
-                                        + " record WHERE record.id IN :ids",
-                                entityClass)
-                        .setParameter("ids", uuids)
-                        .getResultList())
+        return read(() ->
+                        entityManager
+                                .createQuery(
+                                        "SELECT record FROM "
+                                                + entityManager
+                                                        .getMetamodel()
+                                                        .entity(entityClass)
+                                                        .getName()
+                                                + " record WHERE record.id IN :ids",
+                                        entityClass)
+                                .setParameter("ids", uuids)
+                                .getResultList())
                 .stream()
                 .map(record -> mapper.toMessage(record, Set.of()))
                 .toList();
@@ -211,13 +227,15 @@ public class RecordStore<E, M extends Message> {
         if (select.isEmpty()) {
             return message;
         }
-        FieldMask mask = FieldMask.newBuilder()
-                .addPaths(EntityFields.ID)
-                .addAllPaths(select)
-                .build();
+        FieldMask mask =
+                FieldMask.newBuilder().addPaths(EntityFields.ID).addAllPaths(select).build();
         Message.Builder builder = message.newBuilderForType();
         // A field the record leaves unset stays unset, rather than taking its default value
-        FieldMaskUtil.merge(mask, message, builder, new FieldMaskUtil.MergeOptions().setReplacePrimitiveFields(true));
+        FieldMaskUtil.merge(
+                mask,
+                message,
+                builder,
+                new FieldMaskUtil.MergeOptions().setReplacePrimitiveFields(true));
         return (M) builder.build();
     }
 }

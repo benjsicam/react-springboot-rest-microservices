@@ -18,17 +18,18 @@ public class RefreshSessions {
      * Moves a session to its next token, only if the token presented is its current one. Any other token of the
      * session is one that was already used: a copy, possibly stolen, so the whole session is revoked.
      */
-    private static final RedisScript<Long> ROTATE = RedisScript.of(
-            """
-            local current = redis.call('GET', KEYS[1])
-            if current == ARGV[1] then
-              redis.call('SET', KEYS[1], ARGV[2], 'PX', ARGV[3])
-              return 1
-            end
-            if current then redis.call('DEL', KEYS[1]) end
-            return 0
-            """,
-            Long.class);
+    private static final RedisScript<Long> ROTATE =
+            RedisScript.of(
+                    """
+                    local current = redis.call('GET', KEYS[1])
+                    if current == ARGV[1] then
+                      redis.call('SET', KEYS[1], ARGV[2], 'PX', ARGV[3])
+                      return 1
+                    end
+                    if current then redis.call('DEL', KEYS[1]) end
+                    return 0
+                    """,
+                    Long.class);
 
     private final StringRedisTemplate redis;
 
@@ -42,12 +43,13 @@ public class RefreshSessions {
 
     /** Whether the session moved to its next token; if not, the token was used before, and the session is revoked. */
     public boolean rotate(String session, String tokenId, String nextTokenId, Duration ttl) {
-        Long rotated = redis.execute(
-                ROTATE,
-                List.of(RedisKeys.refreshSession(session)),
-                tokenId,
-                nextTokenId,
-                String.valueOf(ttl.toMillis()));
+        Long rotated =
+                redis.execute(
+                        ROTATE,
+                        List.of(RedisKeys.refreshSession(session)),
+                        tokenId,
+                        nextTokenId,
+                        String.valueOf(ttl.toMillis()));
         return rotated != null && rotated == 1;
     }
 

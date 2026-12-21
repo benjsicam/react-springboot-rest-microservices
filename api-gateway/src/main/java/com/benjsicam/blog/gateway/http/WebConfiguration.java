@@ -27,10 +27,14 @@ public class WebConfiguration implements WebMvcConfigurer {
     @Bean
     ObservationFilter requestIdObservationFilter() {
         return context -> {
-            if (context instanceof ServerRequestObservationContext server && server.getCarrier() != null) {
-                Object requestId = server.getCarrier().getAttribute(RequestTrackingFilter.REQUEST_ID_ATTRIBUTE);
+            if (context instanceof ServerRequestObservationContext server
+                    && server.getCarrier() != null) {
+                Object requestId =
+                        server.getCarrier()
+                                .getAttribute(RequestTrackingFilter.REQUEST_ID_ATTRIBUTE);
                 if (requestId != null) {
-                    context.addHighCardinalityKeyValue(KeyValue.of(RequestIds.SPAN_ATTRIBUTE, requestId.toString()));
+                    context.addHighCardinalityKeyValue(
+                            KeyValue.of(RequestIds.SPAN_ATTRIBUTE, requestId.toString()));
                 }
             }
             return context;

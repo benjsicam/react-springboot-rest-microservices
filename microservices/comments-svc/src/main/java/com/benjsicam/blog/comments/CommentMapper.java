@@ -12,12 +12,13 @@ public final class CommentMapper {
     private CommentMapper() {}
 
     public static Comment toMessage(CommentEntity comment, Set<String> select) {
-        Comment.Builder message = Comment.newBuilder()
-                .setId(comment.getId().toString())
-                .setCreatedAt(Timestamps.format(comment.getCreatedAt()))
-                .setUpdatedAt(Timestamps.format(comment.getUpdatedAt()))
-                .setVersion(comment.getVersion())
-                .setPostDraft(comment.isPostDraft());
+        Comment.Builder message =
+                Comment.newBuilder()
+                        .setId(comment.getId().toString())
+                        .setCreatedAt(Timestamps.format(comment.getCreatedAt()))
+                        .setUpdatedAt(Timestamps.format(comment.getUpdatedAt()))
+                        .setVersion(comment.getVersion())
+                        .setPostDraft(comment.isPostDraft());
         if (comment.getText() != null) {
             message.setText(comment.getText());
         }
@@ -35,11 +36,12 @@ public final class CommentMapper {
 
     /** A comment of a draft is a draft too, which only the post's author finds. */
     public static SearchDocument toDocument(CommentEntity comment) {
-        SearchDocument.Builder document = SearchDocument.newBuilder()
-                .setType(RecordType.RECORD_TYPE_COMMENT)
-                .setId(comment.getId().toString())
-                .setCreatedAt(Timestamps.format(comment.getCreatedAt()))
-                .setDraft(comment.isPostDraft());
+        SearchDocument.Builder document =
+                SearchDocument.newBuilder()
+                        .setType(RecordType.RECORD_TYPE_COMMENT)
+                        .setId(comment.getId().toString())
+                        .setCreatedAt(Timestamps.format(comment.getCreatedAt()))
+                        .setDraft(comment.isPostDraft());
         if (comment.getAuthor() != null) {
             document.setAuthor(comment.getAuthor().toString());
         }

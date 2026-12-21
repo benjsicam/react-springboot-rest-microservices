@@ -39,11 +39,12 @@ class IndexerIT {
     void setUp() {
         prefix = "indexer-" + UUID.randomUUID();
         index = new SearchIndex(CLUSTER, prefix);
-        indexer = new Indexer(
-                index,
-                List.of(users.feed(), posts.feed(), comments.feed()),
-                Duration.ofMillis(50),
-                ObservationRegistry.NOOP);
+        indexer =
+                new Indexer(
+                        index,
+                        List.of(users.feed(), posts.feed(), comments.feed()),
+                        Duration.ofMillis(50),
+                        ObservationRegistry.NOOP);
     }
 
     @AfterEach
@@ -74,13 +75,22 @@ class IndexerIT {
 
     @Test
     void doesNotFillAFilledIndexAgain() {
-        posts.put(post(UUID.randomUUID().toString(), UUID.randomUUID().toString(), "Tea party", false));
+        posts.put(
+                post(
+                        UUID.randomUUID().toString(),
+                        UUID.randomUUID().toString(),
+                        "Tea party",
+                        false));
         indexer.start();
         awaitIndexed();
         indexer.stop();
 
         Indexer restarted =
-                new Indexer(index, List.of(users.feed(), posts.feed(), comments.feed()), Duration.ofMillis(50), ObservationRegistry.NOOP);
+                new Indexer(
+                        index,
+                        List.of(users.feed(), posts.feed(), comments.feed()),
+                        Duration.ofMillis(50),
+                        ObservationRegistry.NOOP);
         restarted.prepare();
         assertThat(restarted.isFilling()).isFalse();
         assertThat(posts.reindexes()).isOne();
@@ -113,9 +123,11 @@ class IndexerIT {
         awaitIndexed();
 
         // A change indexed twice, the later first: the older one changes nothing
-        IndexedDocument older = IndexedDocument.from(post(id, UUID.randomUUID().toString(), "The cheshire cat", false)
-                .setType(RecordType.RECORD_TYPE_POST)
-                .build());
+        IndexedDocument older =
+                IndexedDocument.from(
+                        post(id, UUID.randomUUID().toString(), "The cheshire cat", false)
+                                .setType(RecordType.RECORD_TYPE_POST)
+                                .build());
         CLUSTER.bulk(index.writeAlias(), List.of(new BulkAction("post:" + id, 1, older)));
         CLUSTER.refresh(prefix);
 
@@ -129,14 +141,22 @@ class IndexerIT {
         awaitIndexed();
 
         String broken = UUID.randomUUID().toString();
-        posts.put(post(broken, UUID.randomUUID().toString(), "Jabberwocky", false).setCreatedAt("not a date"));
-        posts.put(post(UUID.randomUUID().toString(), UUID.randomUUID().toString(), "Bandersnatch", false));
+        posts.put(
+                post(broken, UUID.randomUUID().toString(), "Jabberwocky", false)
+                        .setCreatedAt("not a date"));
+        posts.put(
+                post(
+                        UUID.randomUUID().toString(),
+                        UUID.randomUUID().toString(),
+                        "Bandersnatch",
+                        false));
 
-        await().atMost(Duration.ofSeconds(20)).untilAsserted(() -> {
-            CLUSTER.refresh(prefix);
-            assertThat(ids("bandersnatch")).hasSize(1);
-            assertThat(posts.pending()).containsExactly(broken);
-        });
+        await().atMost(Duration.ofSeconds(20))
+                .untilAsserted(() -> {
+                    CLUSTER.refresh(prefix);
+                    assertThat(ids("bandersnatch")).hasSize(1);
+                    assertThat(posts.pending()).containsExactly(broken);
+                });
 
         // Fixed, the record is indexed with the next batch
         posts.put(post(broken, UUID.randomUUID().toString(), "Jabberwocky", false));
@@ -147,7 +167,12 @@ class IndexerIT {
     @Test
     void retriesPreparingUntilEveryFeedAnswers() {
         comments.failWith(Status.UNAVAILABLE.asRuntimeException());
-        posts.put(post(UUID.randomUUID().toString(), UUID.randomUUID().toString(), "Looking glass", false));
+        posts.put(
+                post(
+                        UUID.randomUUID().toString(),
+                        UUID.randomUUID().toString(),
+                        "Looking glass",
+                        false));
 
         indexer.start();
         await().atMost(Duration.ofSeconds(10)).until(() -> CLUSTER.exists(index.name()));
@@ -160,17 +185,28 @@ class IndexerIT {
 
     @Test
     void createsAndFillsTheIndexAgainWhenItIsDeleted() {
-        posts.put(post(UUID.randomUUID().toString(), UUID.randomUUID().toString(), "The walrus", false));
+        posts.put(
+                post(
+                        UUID.randomUUID().toString(),
+                        UUID.randomUUID().toString(),
+                        "The walrus",
+                        false));
         indexer.start();
         awaitIndexed();
 
         CLUSTER.delete(index.name());
-        posts.put(post(UUID.randomUUID().toString(), UUID.randomUUID().toString(), "The carpenter", false));
+        posts.put(
+                post(
+                        UUID.randomUUID().toString(),
+                        UUID.randomUUID().toString(),
+                        "The carpenter",
+                        false));
 
-        await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> {
-            assertThat(posts.reindexes()).isEqualTo(2);
-            assertThat(CLUSTER.exists(index.name())).isTrue();
-        });
+        await().atMost(Duration.ofSeconds(30))
+                .untilAsserted(() -> {
+                    assertThat(posts.reindexes()).isEqualTo(2);
+                    assertThat(CLUSTER.exists(index.name())).isTrue();
+                });
         awaitIndexed();
         assertThat(ids("walrus")).hasSize(1);
         assertThat(ids("carpenter")).hasSize(1);
@@ -186,11 +222,21 @@ class IndexerIT {
         String id = UUID.randomUUID().toString();
         CLUSTER.bulk(
                 prefix + "-write",
-                List.of(new BulkAction("post:" + id, 1, IndexedDocument.from(post(id, UUID.randomUUID().toString(), "Old version", false)
-                        .setType(RecordType.RECORD_TYPE_POST)
-                        .build()))));
+                List.of(
+                        new BulkAction(
+                                "post:" + id,
+                                1,
+                                IndexedDocument.from(
+                                        post(id, UUID.randomUUID().toString(), "Old version", false)
+                                                .setType(RecordType.RECORD_TYPE_POST)
+                                                .build()))));
         CLUSTER.refresh(prefix);
-        posts.put(post(UUID.randomUUID().toString(), UUID.randomUUID().toString(), "New version", false));
+        posts.put(
+                post(
+                        UUID.randomUUID().toString(),
+                        UUID.randomUUID().toString(),
+                        "New version",
+                        false));
 
         // Filling: indexing goes to the new version, searches to the previous one
         indexer.prepare();
@@ -207,11 +253,13 @@ class IndexerIT {
     }
 
     private void awaitIndexed() {
-        await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> {
-            assertThat(users.isDrained() && posts.isDrained() && comments.isDrained()).isTrue();
-            assertThat(indexer.isFilling()).isFalse();
-            assertThat(CLUSTER.aliased(prefix)).containsExactly(index.name());
-        });
+        await().atMost(Duration.ofSeconds(30))
+                .untilAsserted(() -> {
+                    assertThat(users.isDrained() && posts.isDrained() && comments.isDrained())
+                            .isTrue();
+                    assertThat(indexer.isFilling()).isFalse();
+                    assertThat(CLUSTER.aliased(prefix)).containsExactly(index.name());
+                });
         CLUSTER.refresh(prefix);
     }
 

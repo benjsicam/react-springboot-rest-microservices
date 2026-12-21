@@ -17,7 +17,8 @@ public interface CommentRepository extends JpaRepository<CommentEntity, UUID> {
     }
 
     /** The comments of a post that do not yet record its visibility. */
-    @Query("""
+    @Query(
+            """
             SELECT comment.id AS id, comment.version AS version
             FROM CommentEntity comment
             WHERE comment.post = :post
@@ -30,7 +31,8 @@ public interface CommentRepository extends JpaRepository<CommentEntity, UUID> {
      * stay as they are: the comment itself does not change.
      */
     @Modifying
-    @Query("""
+    @Query(
+            """
             UPDATE CommentEntity comment
             SET comment.postDraft = :draft, comment.postAuthor = :author
             WHERE comment.id = :id AND comment.version = :version

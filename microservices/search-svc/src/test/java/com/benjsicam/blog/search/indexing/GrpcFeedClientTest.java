@@ -33,34 +33,49 @@ class GrpcFeedClientTest {
     @BeforeEach
     void setUp() throws Exception {
         String name = InProcessServerBuilder.generateName();
-        server = InProcessServerBuilder.forName(name)
-                .addService(new SearchFeedServiceGrpc.SearchFeedServiceImplBase() {
-                    @Override
-                    public void listChanges(ListChangesInput input, StreamObserver<ListChangesPayload> responses) {
-                        record(input);
-                        responses.onNext(ListChangesPayload.newBuilder()
-                                .addChanges(SearchChange.newBuilder().setSequence(7).setId("a"))
-                                .build());
-                        responses.onCompleted();
-                    }
+        server =
+                InProcessServerBuilder.forName(name)
+                        .addService(
+                                new SearchFeedServiceGrpc.SearchFeedServiceImplBase() {
+                                    @Override
+                                    public void listChanges(
+                                            ListChangesInput input,
+                                            StreamObserver<ListChangesPayload> responses) {
+                                        record(input);
+                                        responses.onNext(
+                                                ListChangesPayload.newBuilder()
+                                                        .addChanges(
+                                                                SearchChange.newBuilder()
+                                                                        .setSequence(7)
+                                                                        .setId("a"))
+                                                        .build());
+                                        responses.onCompleted();
+                                    }
 
-                    @Override
-                    public void ackChanges(AckChangesInput input, StreamObserver<AckChangesPayload> responses) {
-                        record(input);
-                        responses.onNext(AckChangesPayload.getDefaultInstance());
-                        responses.onCompleted();
-                    }
+                                    @Override
+                                    public void ackChanges(
+                                            AckChangesInput input,
+                                            StreamObserver<AckChangesPayload> responses) {
+                                        record(input);
+                                        responses.onNext(AckChangesPayload.getDefaultInstance());
+                                        responses.onCompleted();
+                                    }
 
-                    @Override
-                    public void queueReindex(QueueReindexInput input, StreamObserver<QueueReindexPayload> responses) {
-                        record(input);
-                        responses.onNext(QueueReindexPayload.newBuilder().setLastSequence(42).build());
-                        responses.onCompleted();
-                    }
-                })
-                .directExecutor()
-                .build()
-                .start();
+                                    @Override
+                                    public void queueReindex(
+                                            QueueReindexInput input,
+                                            StreamObserver<QueueReindexPayload> responses) {
+                                        record(input);
+                                        responses.onNext(
+                                                QueueReindexPayload.newBuilder()
+                                                        .setLastSequence(42)
+                                                        .build());
+                                        responses.onCompleted();
+                                    }
+                                })
+                        .directExecutor()
+                        .build()
+                        .start();
         channel = InProcessChannelBuilder.forName(name).directExecutor().build();
     }
 

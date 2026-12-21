@@ -33,7 +33,8 @@ public final class SearchRequests {
     /** The length, in characters, of the text of a body or comment around its matches. */
     private static final int SNIPPET_LENGTH = 160;
 
-    private static final String SIMPLE_QUERY_FLAGS = "AND|OR|NOT|PHRASE|PRECEDENCE|WHITESPACE|ESCAPE|PREFIX";
+    private static final String SIMPLE_QUERY_FLAGS =
+            "AND|OR|NOT|PHRASE|PRECEDENCE|WHITESPACE|ESCAPE|PREFIX";
     private static final Pattern OPERATORS = Pattern.compile("[\"|+*()~]");
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
 
@@ -42,8 +43,11 @@ public final class SearchRequests {
     /** The search of a query on an index or alias. */
     public static SearchRequest of(SearchQuery query, String target) {
         HighlightField whole = HighlightField.of(field -> field.numberOfFragments(0));
-        HighlightField snippet = HighlightField.of(field ->
-                field.fragmentSize(SNIPPET_LENGTH).numberOfFragments(1).noMatchSize(SNIPPET_LENGTH));
+        HighlightField snippet =
+                HighlightField.of(field ->
+                        field.fragmentSize(SNIPPET_LENGTH)
+                                .numberOfFragments(1)
+                                .noMatchSize(SNIPPET_LENGTH));
 
         return SearchRequest.of(search -> {
             search.index(target)
@@ -52,18 +56,23 @@ public final class SearchRequests {
                     .trackTotalHits(total -> total.enabled(true))
                     .trackScores(true)
                     .source(source -> source.filter(filter -> filter.includes("type", "id")))
-                    .query(root -> root.bool(bool ->
-                            bool.filter(filters(query)).should(matches(query.text())).minimumShouldMatch("1")))
+                    .query(root ->
+                            root.bool(bool ->
+                                    bool.filter(filters(query))
+                                            .should(matches(query.text()))
+                                            .minimumShouldMatch("1")))
                     .sort(sort(query.sort()))
-                    .highlight(highlight -> highlight
-                            .preTags(HIGHLIGHT_PRE_TAG)
-                            .postTags(HIGHLIGHT_POST_TAG)
-                            // The words of a phrase are matched in the .exact fields: highlighted in the fields too
-                            .requireFieldMatch(false)
-                            .fields("title", whole)
-                            .fields("name", whole)
-                            .fields("body", snippet)
-                            .fields("text", snippet));
+                    .highlight(highlight ->
+                            highlight
+                                    .preTags(HIGHLIGHT_PRE_TAG)
+                                    .postTags(HIGHLIGHT_POST_TAG)
+                                    // The words of a phrase are matched in the .exact fields:
+                                    // highlighted in the fields too
+                                    .requireFieldMatch(false)
+                                    .fields("title", whole)
+                                    .fields("name", whole)
+                                    .fields("body", snippet)
+                                    .fields("text", snippet));
             if (query.after() != null) {
                 search.searchAfter(query.after());
             }
@@ -83,22 +92,27 @@ public final class SearchRequests {
         filters.add(Query.of(q -> q.bool(bool -> bool.should(visible).minimumShouldMatch("1"))));
         if (!query.types().isEmpty()) {
             List<FieldValue> types = query.types().stream().map(FieldValue::of).toList();
-            filters.add(Query.of(q -> q.terms(terms -> terms.field("type").terms(values -> values.value(types)))));
+            filters.add(
+                    Query.of(q ->
+                            q.terms(terms ->
+                                    terms.field("type").terms(values -> values.value(types)))));
         }
         if (query.author() != null) {
             filters.add(term("author", FieldValue.of(query.author())));
         }
         if (query.from() != null || query.to() != null) {
-            filters.add(Query.of(q -> q.range(range -> {
-                range.field("createdAt");
-                if (query.from() != null) {
-                    range.gte(JsonData.of(query.from().toString()));
-                }
-                if (query.to() != null) {
-                    range.lt(JsonData.of(query.to().toString()));
-                }
-                return range;
-            })));
+            filters.add(
+                    Query.of(q ->
+                            q.range(range -> {
+                                range.field("createdAt");
+                                if (query.from() != null) {
+                                    range.gte(JsonData.of(query.from().toString()));
+                                }
+                                if (query.to() != null) {
+                                    range.lt(JsonData.of(query.to().toString()));
+                                }
+                                return range;
+                            })));
         }
         return filters;
     }
@@ -110,31 +124,42 @@ public final class SearchRequests {
      */
     private static List<Query> matches(String text) {
         List<Query> should = new ArrayList<>();
-        should.add(Query.of(q -> q.simpleQueryString(simple -> simple.query(text)
-                .fields(FIELDS)
-                .defaultOperator(Operator.And)
-                .flags(SimpleQueryStringFlags.of(flags -> flags.multiple(SIMPLE_QUERY_FLAGS)))
-                .quoteFieldSuffix(".exact")
-                .lenient(true)
-                .boost(2f))));
+        should.add(
+                Query.of(q ->
+                        q.simpleQueryString(simple ->
+                                simple.query(text)
+                                        .fields(FIELDS)
+                                        .defaultOperator(Operator.And)
+                                        .flags(
+                                                SimpleQueryStringFlags.of(flags ->
+                                                        flags.multiple(SIMPLE_QUERY_FLAGS)))
+                                        .quoteFieldSuffix(".exact")
+                                        .lenient(true)
+                                        .boost(2f))));
 
         if (!hasOperators(text)) {
             List<String> words = words(text);
             if (words.size() <= MAX_FUZZY_TERMS) {
                 List<Query> fuzzy = new ArrayList<>();
                 for (String word : words) {
-                    fuzzy.add(Query.of(q -> q.multiMatch(match -> match.query(word)
-                            .fields(FIELDS)
-                            .fuzziness("AUTO")
-                            .prefixLength(1)
-                            .maxExpansions(25))));
+                    fuzzy.add(
+                            Query.of(q ->
+                                    q.multiMatch(match ->
+                                            match.query(word)
+                                                    .fields(FIELDS)
+                                                    .fuzziness("AUTO")
+                                                    .prefixLength(1)
+                                                    .maxExpansions(25))));
                 }
                 should.add(Query.of(q -> q.bool(bool -> bool.must(fuzzy))));
             }
-            should.add(Query.of(q -> q.multiMatch(match -> match.query(text)
-                    .type(TextQueryType.BoolPrefix)
-                    .fields(FIELDS)
-                    .operator(Operator.And))));
+            should.add(
+                    Query.of(q ->
+                            q.multiMatch(match ->
+                                    match.query(text)
+                                            .type(TextQueryType.BoolPrefix)
+                                            .fields(FIELDS)
+                                            .operator(Operator.And))));
         }
         return should;
     }
@@ -144,7 +169,8 @@ public final class SearchRequests {
      * taken as written, without forgiving typos.
      */
     static boolean hasOperators(String text) {
-        return OPERATORS.matcher(text).find() || words(text).stream().anyMatch(word -> word.startsWith("-"));
+        return OPERATORS.matcher(text).find()
+                || words(text).stream().anyMatch(word -> word.startsWith("-"));
     }
 
     private static List<String> words(String text) {
@@ -154,10 +180,15 @@ public final class SearchRequests {
     private static List<SortOptions> sort(SearchQuery.Sort sort) {
         List<SortOptions> options = new ArrayList<>();
         if (sort == SearchQuery.Sort.RELEVANCE) {
-            options.add(SortOptions.of(option -> option.score(score -> score.order(SortOrder.Desc))));
+            options.add(
+                    SortOptions.of(option -> option.score(score -> score.order(SortOrder.Desc))));
         }
-        options.add(SortOptions.of(option -> option.field(field -> field.field("createdAt").order(SortOrder.Desc))));
-        options.add(SortOptions.of(option -> option.field(field -> field.field("key").order(SortOrder.Asc))));
+        options.add(
+                SortOptions.of(option ->
+                        option.field(field -> field.field("createdAt").order(SortOrder.Desc))));
+        options.add(
+                SortOptions.of(
+                        option -> option.field(field -> field.field("key").order(SortOrder.Asc))));
         return options;
     }
 

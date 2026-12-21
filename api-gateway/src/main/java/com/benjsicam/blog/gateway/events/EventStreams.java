@@ -42,7 +42,8 @@ public class EventStreams implements SmartLifecycle {
     /** The most events a stream holds for a client that does not keep up; more are left out. */
     private static final int MAX_PENDING = 1000;
 
-    private static final MediaType EVENT_STREAM = new MediaType("text", "event-stream", StandardCharsets.UTF_8);
+    private static final MediaType EVENT_STREAM =
+            new MediaType("text", "event-stream", StandardCharsets.UTF_8);
     private static final Logger log = LoggerFactory.getLogger(EventStreams.class);
 
     /** What a stream sends for an event: the data of an event of its name, or nothing to leave the event out. */
@@ -98,7 +99,9 @@ public class EventStreams implements SmartLifecycle {
 
     @Override
     public void start() {
-        heartbeats = Executors.newSingleThreadScheduledExecutor(Thread.ofVirtual().name("sse-heartbeat").factory());
+        heartbeats =
+                Executors.newSingleThreadScheduledExecutor(
+                        Thread.ofVirtual().name("sse-heartbeat").factory());
         heartbeats.scheduleAtFixedRate(
                 this::heartbeat, HEARTBEAT.toMillis(), HEARTBEAT.toMillis(), TimeUnit.MILLISECONDS);
         running = true;
@@ -142,7 +145,8 @@ public class EventStreams implements SmartLifecycle {
         private final String topic;
         private final SseEmitter emitter;
         private final EventRenderer renderer;
-        private final BlockingQueue<EventBus.Delivery> pending = new LinkedBlockingQueue<>(MAX_PENDING);
+        private final BlockingQueue<EventBus.Delivery> pending =
+                new LinkedBlockingQueue<>(MAX_PENDING);
         private volatile EventBus.Subscription subscription;
         private volatile boolean closed;
 
@@ -154,7 +158,9 @@ public class EventStreams implements SmartLifecycle {
 
         void offer(EventBus.Delivery delivery) {
             if (!closed && !pending.offer(delivery)) {
-                log.atWarn().addKeyValue("topic", topic).log("Event not sent: the client does not keep up");
+                log.atWarn()
+                        .addKeyValue("topic", topic)
+                        .log("Event not sent: the client does not keep up");
             }
         }
 
@@ -185,7 +191,10 @@ public class EventStreams implements SmartLifecycle {
                 return;
             }
             try {
-                emitter.send(SseEmitter.event().name(topic).data(data.get(), MediaType.APPLICATION_JSON));
+                emitter.send(
+                        SseEmitter.event()
+                                .name(topic)
+                                .data(data.get(), MediaType.APPLICATION_JSON));
             } catch (IOException | IllegalStateException e) {
                 // The client went away
                 close();

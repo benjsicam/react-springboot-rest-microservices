@@ -53,7 +53,8 @@ public class SearchController {
     private final RecordLookups lookups;
     private final RateLimiter rateLimiter;
 
-    public SearchController(SearchServiceBlockingStub search, RecordLookups lookups, RateLimiter rateLimiter) {
+    public SearchController(
+            SearchServiceBlockingStub search, RecordLookups lookups, RateLimiter rateLimiter) {
         this.search = search;
         this.lookups = lookups;
         this.rateLimiter = rateLimiter;
@@ -62,9 +63,10 @@ public class SearchController {
     @GetMapping("/search")
     @Operation(
             summary = "Search posts, comments and users",
-            description = "The most relevant first (or the newest), with the text around each match. Users are found"
-                    + " by name. Drafts, and the comments on them, are found by their author only. Changes are found"
-                    + " within a few seconds.")
+            description =
+                    "The most relevant first (or the newest), with the text around each match. Users are found"
+                            + " by name. Drafts, and the comments on them, are found by their author only. Changes are found"
+                            + " within a few seconds.")
     @SignedIn(optional = true)
     @ApiErrors({400, 401, 429, 503})
     public SearchPage search(
@@ -77,13 +79,16 @@ public class SearchController {
         List<SearchHit> hits = payload.getHitsList();
         List<SearchResultDto> data = results(hits, viewer);
 
-        // The cursors are those of the hits searched, shown or not, so that the next page starts after them
-        PageInfoDto pageInfo = new PageInfoDto(
-                hits.isEmpty() ? "" : hits.getFirst().getCursor(),
-                hits.isEmpty() ? "" : hits.getLast().getCursor(),
-                payload.getHasNextPage(),
-                params.after() != null && !params.after().isEmpty());
-        // The hits left out are not counted either, so that a search whose records fit on one page counts what it
+        // The cursors are those of the hits searched, shown or not, so that the next page starts
+        // after them
+        PageInfoDto pageInfo =
+                new PageInfoDto(
+                        hits.isEmpty() ? "" : hits.getFirst().getCursor(),
+                        hits.isEmpty() ? "" : hits.getLast().getCursor(),
+                        payload.getHasNextPage(),
+                        params.after() != null && !params.after().isEmpty());
+        // The hits left out are not counted either, so that a search whose records fit on one page
+        // counts what it
         // shows, and a record the viewer may not see adds nothing to the count
         long totalCount = Math.max(0, payload.getTotalCount() - (hits.size() - data.size()));
         return new SearchPage(data, pageInfo, totalCount);
@@ -93,7 +98,8 @@ public class SearchController {
         try {
             return search.search(input);
         } catch (RuntimeException e) {
-            // Only search fails while OpenSearch or search-svc is down: the rest of the API does not need them
+            // Only search fails while OpenSearch or search-svc is down: the rest of the API does
+            // not need them
             if (GrpcErrors.hasCode(e, Status.Code.UNAVAILABLE, Status.Code.DEADLINE_EXCEEDED)) {
                 log.atWarn().setCause(e).log("Search is unavailable");
                 throw new ApiError(ErrorCode.SERVICE_UNAVAILABLE, ErrorMessages.SEARCH_UNAVAILABLE);
@@ -103,10 +109,14 @@ public class SearchController {
     }
 
     private static SearchInput inputOf(SearchParams params, UserDto viewer) {
-        SearchInput.Builder input = SearchInput.newBuilder()
-                .setQuery(params.q())
-                .setSort(params.sort() == null ? SearchSortOrder.RELEVANCE.sort() : params.sort().sort())
-                .setViewer(viewer == null ? "" : viewer.id());
+        SearchInput.Builder input =
+                SearchInput.newBuilder()
+                        .setQuery(params.q())
+                        .setSort(
+                                params.sort() == null
+                                        ? SearchSortOrder.RELEVANCE.sort()
+                                        : params.sort().sort())
+                        .setViewer(viewer == null ? "" : viewer.id());
         if (params.type() != null) {
             params.type().forEach(type -> input.addTypes(type.recordType()));
         }
@@ -155,16 +165,19 @@ public class SearchController {
         posts.values().forEach(post -> authorIds.add(post.getAuthor()));
         comments.values().forEach(comment -> authorIds.add(comment.getAuthor()));
         Map<String, User> users = lookups.existingUsers(authorIds);
-        Map<String, Post> commented = lookups.existingPosts(
-                comments.values().stream().map(Comment::getPost).distinct().toList());
+        Map<String, Post> commented =
+                lookups.existingPosts(
+                        comments.values().stream().map(Comment::getPost).distinct().toList());
 
         List<SearchResultDto> results = new ArrayList<>();
         for (SearchHit hit : hits) {
             SearchResultDto result =
                     switch (hit.getType()) {
-                        case RECORD_TYPE_POST -> postResult(hit, posts.get(hit.getId()), users, viewer);
+                        case RECORD_TYPE_POST ->
+                                postResult(hit, posts.get(hit.getId()), users, viewer);
                         case RECORD_TYPE_COMMENT ->
-                            commentResult(hit, comments.get(hit.getId()), users, commented, viewer);
+                                commentResult(
+                                        hit, comments.get(hit.getId()), users, commented, viewer);
                         case RECORD_TYPE_USER -> userResult(hit, users.get(hit.getId()));
                         default -> {
                             log.atWarn()
@@ -180,7 +193,8 @@ public class SearchController {
         return results;
     }
 
-    private static SearchResultDto postResult(SearchHit hit, Post post, Map<String, User> users, UserDto viewer) {
+    private static SearchResultDto postResult(
+            SearchHit hit, Post post, Map<String, User> users, UserDto viewer) {
         if (post == null || !PostAccess.isVisibleTo(post, viewer)) {
             return null;
         }
@@ -189,13 +203,19 @@ public class SearchController {
     }
 
     private static SearchResultDto commentResult(
-            SearchHit hit, Comment comment, Map<String, User> users, Map<String, Post> posts, UserDto viewer) {
+            SearchHit hit,
+            Comment comment,
+            Map<String, User> users,
+            Map<String, Post> posts,
+            UserDto viewer) {
         if (comment == null || !CommentAccess.isVisibleTo(comment, viewer)) {
             return null;
         }
         Post post = posts.get(comment.getPost());
-        PostDto postDto = post != null && PostAccess.isVisibleTo(post, viewer) ? PostDto.from(post) : null;
-        CommentDto dto = CommentDto.from(comment, publicUser(users.get(comment.getAuthor())), postDto);
+        PostDto postDto =
+                post != null && PostAccess.isVisibleTo(post, viewer) ? PostDto.from(post) : null;
+        CommentDto dto =
+                CommentDto.from(comment, publicUser(users.get(comment.getAuthor())), postDto);
         return result(hit, SearchType.COMMENT, null, dto, null);
     }
 
@@ -210,11 +230,11 @@ public class SearchController {
             SearchHit hit, SearchType type, PostDto post, CommentDto comment, PublicUserDto user) {
         List<HighlightDto> highlights =
                 hit.getHighlightsList().stream().map(HighlightDto::from).toList();
-        return new SearchResultDto(type, hit.getScore(), hit.getCursor(), highlights, post, comment, user);
+        return new SearchResultDto(
+                type, hit.getScore(), hit.getCursor(), highlights, post, comment, user);
     }
 
     private static PublicUserDto publicUser(User user) {
         return user == null ? null : PublicUserDto.from(user);
     }
-
 }

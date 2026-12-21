@@ -20,16 +20,17 @@ public class GrpcErrorTranslator implements GrpcExceptionHandler {
     public static final String INTERNAL_ERROR = "Internal error.";
 
     /** The codes of errors that the caller made (rather than the service), logged as warnings, without a stack. */
-    public static final Set<Status.Code> CLIENT_ERRORS = Set.of(
-            Status.Code.CANCELLED,
-            Status.Code.INVALID_ARGUMENT,
-            Status.Code.NOT_FOUND,
-            Status.Code.ALREADY_EXISTS,
-            Status.Code.PERMISSION_DENIED,
-            Status.Code.FAILED_PRECONDITION,
-            Status.Code.ABORTED,
-            Status.Code.OUT_OF_RANGE,
-            Status.Code.UNAUTHENTICATED);
+    public static final Set<Status.Code> CLIENT_ERRORS =
+            Set.of(
+                    Status.Code.CANCELLED,
+                    Status.Code.INVALID_ARGUMENT,
+                    Status.Code.NOT_FOUND,
+                    Status.Code.ALREADY_EXISTS,
+                    Status.Code.PERMISSION_DENIED,
+                    Status.Code.FAILED_PRECONDITION,
+                    Status.Code.ABORTED,
+                    Status.Code.OUT_OF_RANGE,
+                    Status.Code.UNAUTHENTICATED);
 
     private final List<GrpcErrorMapper> mappers;
 

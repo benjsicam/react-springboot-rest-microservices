@@ -87,7 +87,13 @@ public class ClientAddresses {
                 case "" -> {}
                 case "loopback" -> proxies.addAll(matchers("127.0.0.1/8", "::1/128"));
                 case "linklocal" -> proxies.addAll(matchers("169.254.0.0/16", "fe80::/10"));
-                case "uniquelocal" -> proxies.addAll(matchers("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7"));
+                case "uniquelocal" ->
+                        proxies.addAll(
+                                matchers(
+                                        "10.0.0.0/8",
+                                        "172.16.0.0/12",
+                                        "192.168.0.0/16",
+                                        "fc00::/7"));
                 default -> proxies.addAll(matchers(proxy));
             }
         }

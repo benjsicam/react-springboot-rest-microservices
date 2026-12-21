@@ -63,14 +63,18 @@ public class CommentVisibilityBackfill implements SmartLifecycle {
     private final Set<String> unsure = ConcurrentHashMap.newKeySet();
 
     private ScheduledExecutorService executor;
-    private volatile boolean running;
+    private volatile boolean stopped;
 
     @Autowired
-    public CommentVisibilityBackfill(CommentsServiceBlockingStub comments, PostsServiceBlockingStub posts) {
+    public CommentVisibilityBackfill(
+            CommentsServiceBlockingStub comments, PostsServiceBlockingStub posts) {
         this(comments, posts, RETRY_DELAY);
     }
 
-    CommentVisibilityBackfill(CommentsServiceBlockingStub comments, PostsServiceBlockingStub posts, Duration retryDelay) {
+    CommentVisibilityBackfill(
+            CommentsServiceBlockingStub comments,
+            PostsServiceBlockingStub posts,
+            Duration retryDelay) {
         this.comments = comments;
         this.posts = posts;
         this.retryDelay = retryDelay;
@@ -79,39 +83,50 @@ public class CommentVisibilityBackfill implements SmartLifecycle {
     /** Starts in the background: the gateway answers meanwhile. */
     @Override
     public synchronized void start() {
-        executor = Executors.newSingleThreadScheduledExecutor(
-                Thread.ofVirtual().name("comment-visibility-backfill").factory());
-        running = true;
+        stopped = false;
+        executor =
+                Executors.newSingleThreadScheduledExecutor(
+                        Thread.ofVirtual().name("comment-visibility-backfill").factory());
         executor.execute(this::attempt);
     }
 
+    /** Stops between two requests, and tries no more. */
     @Override
     public synchronized void stop() {
-        running = false;
+        stopped = true;
         if (executor != null) {
             executor.shutdownNow();
         }
     }
 
     @Override
-    public boolean isRunning() {
-        return running;
+    public synchronized boolean isRunning() {
+        return executor != null && !executor.isShutdown();
     }
 
     /** Runs, and again later if a service fails, until it is done or the gateway stops. */
     void attempt() {
         try {
             run();
-            if (!done.isEmpty() && running) {
-                log.atInfo().addKeyValue("posts", done.size()).log("Brought older comments in line with their posts");
+            if (!done.isEmpty() && !stopped) {
+                log.atInfo()
+                        .addKeyValue("posts", done.size())
+                        .log("Brought older comments in line with their posts");
             }
         } catch (RuntimeException e) {
-            if (!running) {
+            if (stopped) {
                 return;
             }
             log.atWarn()
                     .setCause(e)
-                    .log("Failed to bring older comments in line with their posts; trying again later");
+                    .log(
+                            "Failed to bring older comments in line with their posts; trying again later");
+            retryLater();
+        }
+    }
+
+    private synchronized void retryLater() {
+        if (!stopped && executor != null) {
             executor.schedule(this::attempt, retryDelay.toMillis(), TimeUnit.MILLISECONDS);
         }
     }
@@ -129,26 +144,29 @@ public class CommentVisibilityBackfill implements SmartLifecycle {
     int run() {
         int failed = 0;
         for (String post : new ArrayList<>(unsure)) {
-            if (!running) {
+            if (stopped) {
                 return done.size();
             }
             failed += bring(post);
         }
         String last = null;
-        while (running) {
+        while (!stopped) {
             ObjectNode where = Json.object().putNull("postAuthor");
             if (last != null) {
                 where.set("id", Json.object().put("gt", last));
             }
-            List<CommentEdge> edges = comments.findMany(Query.newBuilder()
-                            .setWhere(Json.write(where))
-                            .setOrderBy(Json.write(List.of(Map.of("id", "asc"))))
-                            .addSelect("id")
-                            .addSelect("post")
-                            .setTake(PAGE_SIZE)
-                            .build())
-                    .getEdgesList();
-            // A comment on no post (the column allows it, though the gateway never writes one) has no post to follow
+            List<CommentEdge> edges =
+                    comments.findMany(
+                                    Query.newBuilder()
+                                            .setWhere(Json.write(where))
+                                            .setOrderBy(Json.write(List.of(Map.of("id", "asc"))))
+                                            .addSelect("id")
+                                            .addSelect("post")
+                                            .setTake(PAGE_SIZE)
+                                            .build())
+                            .getEdgesList();
+            // A comment on no post (the column allows it, though the gateway never writes one) has
+            // no post to follow
             Set<String> pagePosts = new LinkedHashSet<>();
             for (CommentEdge edge : edges) {
                 if (!edge.getNode().getPost().isEmpty()) {
@@ -156,7 +174,7 @@ public class CommentVisibilityBackfill implements SmartLifecycle {
                 }
             }
             for (String post : pagePosts) {
-                if (!running) {
+                if (stopped) {
                     break;
                 }
                 failed += bring(post);
@@ -167,7 +185,8 @@ public class CommentVisibilityBackfill implements SmartLifecycle {
             last = edges.getLast().getNode().getId();
         }
         if (failed > 0) {
-            throw new IllegalStateException("Posts left to bring their comments in line with: " + failed);
+            throw new IllegalStateException(
+                    "Posts left to bring their comments in line with: " + failed);
         }
         return done.size();
     }
@@ -179,13 +198,16 @@ public class CommentVisibilityBackfill implements SmartLifecycle {
             done.add(post);
             return 0;
         } catch (RuntimeException e) {
-            if (!running || GrpcErrors.hasCode(e, Status.Code.UNAVAILABLE, Status.Code.DEADLINE_EXCEEDED)) {
+            if (stopped
+                    || GrpcErrors.hasCode(
+                            e, Status.Code.UNAVAILABLE, Status.Code.DEADLINE_EXCEEDED)) {
                 throw e;
             }
             log.atWarn()
                     .setCause(e)
                     .addKeyValue("post", post)
-                    .log("Failed to bring the comments of a post in line with it; trying again later");
+                    .log(
+                            "Failed to bring the comments of a post in line with it; trying again later");
             return 1;
         }
     }
@@ -199,8 +221,8 @@ public class CommentVisibilityBackfill implements SmartLifecycle {
     private void bringInLine(String id) {
         PostVisibility written = null;
         while (true) {
-            Optional<Post> post = GrpcErrors.ifFound(
-                    () -> posts.findUnique(Id.newBuilder().setId(id).build()));
+            Optional<Post> post =
+                    GrpcErrors.ifFound(() -> posts.findUnique(Id.newBuilder().setId(id).build()));
             if (post.isEmpty()) {
                 // Left by a post deleted before deleting a post took its comments with it
                 comments.deleteMany(
@@ -211,26 +233,32 @@ public class CommentVisibilityBackfill implements SmartLifecycle {
             boolean draft = !post.get().getPublished();
             String author = post.get().getAuthor();
             if (author.isEmpty()) {
-                // A post without an author (the column allows it, though the gateway never writes one) leaves no one to
-                // record, and the comments service refuses an empty author: its comments stay as they are
+                // A post without an author (the column allows it, though the gateway never writes
+                // one) leaves no one to
+                // record, and the comments service refuses an empty author: its comments stay as
+                // they are
                 if (draft) {
                     log.atWarn()
                             .addKeyValue("post", id)
-                            .log("A draft without an author: its older comments are left as they are");
+                            .log(
+                                    "A draft without an author: its older comments are left as they are");
                 }
                 unsure.remove(id);
                 return;
             }
-            if (written != null && written.getDraft() == draft && written.getAuthor().equals(author)) {
+            if (written != null
+                    && written.getDraft() == draft
+                    && written.getAuthor().equals(author)) {
                 unsure.remove(id);
                 return;
             }
             unsure.add(id);
-            written = PostVisibility.newBuilder()
-                    .setPost(id)
-                    .setDraft(draft)
-                    .setAuthor(author)
-                    .build();
+            written =
+                    PostVisibility.newBuilder()
+                            .setPost(id)
+                            .setDraft(draft)
+                            .setAuthor(author)
+                            .build();
             comments.setPostVisibility(written);
         }
     }

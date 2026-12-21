@@ -20,12 +20,20 @@ public class FallbackErrorController implements ErrorController {
     @RequestMapping("/error")
     ResponseEntity<ErrorBody> error(HttpServletRequest request) {
         Object code = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
-        int status = code instanceof Integer value ? value : HttpStatus.INTERNAL_SERVER_ERROR.value();
+        int status =
+                code instanceof Integer value ? value : HttpStatus.INTERNAL_SERVER_ERROR.value();
         HttpStatus httpStatus = HttpStatus.resolve(status);
-        String message = status >= 500 || httpStatus == null ? ErrorMessages.UNEXPECTED : httpStatus.getReasonPhrase();
+        String message =
+                status >= 500 || httpStatus == null
+                        ? ErrorMessages.UNEXPECTED
+                        : httpStatus.getReasonPhrase();
         Object requestId = request.getAttribute(RequestTrackingFilter.REQUEST_ID_ATTRIBUTE);
-        ErrorBody body = new ErrorBody(
-                status, ErrorCode.of(status), message, status >= 500 && requestId instanceof String id ? id : null);
+        ErrorBody body =
+                new ErrorBody(
+                        status,
+                        ErrorCode.of(status),
+                        message,
+                        status >= 500 && requestId instanceof String id ? id : null);
         return ResponseEntity.status(status).body(body);
     }
 }

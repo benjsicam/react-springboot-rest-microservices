@@ -15,16 +15,19 @@ class MailerTest {
 
     @Test
     void failsWithoutTheAddressesTheMailServerQuoted() {
-        MailSendException rejected = new MailSendException(
-                "Failed messages: 550 5.1.1 <jane@example.com>: Recipient address rejected",
-                new IllegalStateException("RCPT TO:<\"jane doe\"@example.com> refused, cc bob.o'neil@example.org"));
+        MailSendException rejected =
+                new MailSendException(
+                        "Failed messages: 550 5.1.1 <jane@example.com>: Recipient address rejected",
+                        new IllegalStateException(
+                                "RCPT TO:<\"jane doe\"@example.com> refused, cc bob.o'neil@example.org"));
 
         MailDeliveryException failure = new MailDeliveryException(rejected, "jane@example.com");
 
         assertThat(failure.getMessage())
-                .isEqualTo("org.springframework.mail.MailSendException: Failed messages: 550 5.1.1 <[address]>:"
-                        + " Recipient address rejected; caused by java.lang.IllegalStateException: RCPT TO:<[address]>"
-                        + " refused, cc [address]")
+                .isEqualTo(
+                        "org.springframework.mail.MailSendException: Failed messages: 550 5.1.1 <[address]>:"
+                                + " Recipient address rejected; caused by java.lang.IllegalStateException: RCPT TO:<[address]>"
+                                + " refused, cc [address]")
                 .doesNotContain("example");
         assertThat(failure.getCause()).isNull();
         assertThat(failure.getStackTrace()).isEqualTo(rejected.getStackTrace());
@@ -40,11 +43,14 @@ class MailerTest {
         resolver.setSuffix(".html");
         SpringTemplateEngine templates = new SpringTemplateEngine();
         templates.setTemplateResolver(resolver);
-        Mailer sender = new Mailer(
-                unreachable,
-                templates,
-                new MailerProperties(MailerProperties.DEFAULT_FROM),
-                new StaticListableBeanFactory().getBeanProvider(io.micrometer.observation.ObservationRegistry.class));
+        Mailer sender =
+                new Mailer(
+                        unreachable,
+                        templates,
+                        new MailerProperties(MailerProperties.DEFAULT_FROM),
+                        new StaticListableBeanFactory()
+                                .getBeanProvider(
+                                        io.micrometer.observation.ObservationRegistry.class));
         Mail mail = new Mail(MailTemplate.WELCOME, "jane@example.com", Map.of("name", "Jane"));
 
         assertThatThrownBy(() -> sender.send(mail))

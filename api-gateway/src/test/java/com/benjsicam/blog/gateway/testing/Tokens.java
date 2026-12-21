@@ -21,12 +21,13 @@ public final class Tokens {
     /** A token signed with a secret, valid for an hour, with the gateway's issuer and audience and these claims. */
     public static String sign(String secret, String subject, Map<String, Object> claims) {
         Instant now = Instant.now();
-        JWTClaimsSet.Builder builder = new JWTClaimsSet.Builder()
-                .subject(subject)
-                .issuer("application")
-                .audience("public")
-                .issueTime(Date.from(now))
-                .expirationTime(Date.from(now.plusSeconds(3600)));
+        JWTClaimsSet.Builder builder =
+                new JWTClaimsSet.Builder()
+                        .subject(subject)
+                        .issuer("application")
+                        .audience("public")
+                        .issueTime(Date.from(now))
+                        .expirationTime(Date.from(now.plusSeconds(3600)));
         claims.forEach(builder::claim);
         SignedJWT jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), builder.build());
         try {
@@ -40,6 +41,7 @@ public final class Tokens {
     /** The claims of a token, read without checking it. */
     public static JsonNode claims(String token) {
         String payload = token.split("\\.")[1];
-        return Api.JSON.readTree(new String(Base64.getUrlDecoder().decode(payload), StandardCharsets.UTF_8));
+        return Api.JSON.readTree(
+                new String(Base64.getUrlDecoder().decode(payload), StandardCharsets.UTF_8));
     }
 }

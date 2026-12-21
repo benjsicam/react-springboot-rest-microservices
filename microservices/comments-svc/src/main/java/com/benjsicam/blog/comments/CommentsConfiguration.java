@@ -17,7 +17,9 @@ class CommentsConfiguration {
 
     @Bean
     RecordStore<CommentEntity, Comment> commentStore(
-            EntityManager entityManager, EntityCache cache, PlatformTransactionManager transactionManager) {
+            EntityManager entityManager,
+            EntityCache cache,
+            PlatformTransactionManager transactionManager) {
         return new RecordStore<>(
                 CommentEntity.class,
                 "comment",
@@ -41,9 +43,7 @@ class CommentsConfiguration {
 
             @Override
             public List<SearchDocument> load(List<UUID> ids) {
-                return comments.findAllById(ids).stream()
-                        .map(CommentMapper::toDocument)
-                        .toList();
+                return comments.findAllById(ids).stream().map(CommentMapper::toDocument).toList();
             }
         };
     }

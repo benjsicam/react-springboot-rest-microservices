@@ -38,7 +38,8 @@ class EventStreamsE2eIT extends E2eTestBase {
     }
 
     private JsonNode createPost(String title, boolean published) {
-        return api.post("/posts", Map.of("title", title, "body", "Post", "published", published)).json();
+        return api.post("/posts", Map.of("title", title, "body", "Post", "published", published))
+                .json();
     }
 
     private int update(String id, Map<String, Object> changes) {
@@ -77,7 +78,8 @@ class EventStreamsE2eIT extends E2eTestBase {
         assertThat(added.data().path("title").asString()).isEqualTo("Live");
         assertThat(added.data().at("/author/name").asString()).isEqualTo("Jane");
 
-        EventStreamReader commentStream = open("/posts/" + live.path("id").asString() + "/comments/events");
+        EventStreamReader commentStream =
+                open("/posts/" + live.path("id").asString() + "/comments/events");
 
         api.post("/comments", Map.of("text", "Elsewhere", "postId", UUID.randomUUID().toString()));
         api.post("/comments", Map.of("text", "Here", "postId", live.path("id").asString()));
@@ -118,7 +120,8 @@ class EventStreamsE2eIT extends E2eTestBase {
         JsonNode second = stream.next().data();
 
         assertThat(List.of(first, second))
-                .extracting(data -> data.path("title").asString() + " by " + data.at("/author/name").asString())
+                .extracting(data ->
+                        data.path("title").asString() + " by " + data.at("/author/name").asString())
                 .containsExactly("One by Jane", "Two by Janet");
     }
 
@@ -140,7 +143,8 @@ class EventStreamsE2eIT extends E2eTestBase {
 
         createPost("Last", true);
 
-        assertThat(titlesUntilLast(stream)).containsExactly("Published", "Withdrawn", "Republished", "Last");
+        assertThat(titlesUntilLast(stream))
+                .containsExactly("Published", "Withdrawn", "Republished", "Last");
     }
 
     @Test
@@ -148,7 +152,9 @@ class EventStreamsE2eIT extends E2eTestBase {
         signupAndLogin("jane@example.com");
         EventStreamReader stream = open("/posts/events");
         String draft = createPost("Draft", false).path("id").asString();
-        comments.hooks.failOnce("setPostVisibility", Status.UNAVAILABLE.withDescription("No connection established"));
+        comments.hooks.failOnce(
+                "setPostVisibility",
+                Status.UNAVAILABLE.withDescription("No connection established"));
 
         // The client retries the failed update: the post is published by then
         assertThat(update(draft, Map.of("title", "Published", "published", true))).isEqualTo(500);
@@ -162,7 +168,8 @@ class EventStreamsE2eIT extends E2eTestBase {
     void skipsAnEventWhoseRelatedRecordsCannotLoadAndCarriesOn() {
         signupAndLogin("jane@example.com");
         EventStreamReader stream = open("/posts/events?expand=author");
-        users.hooks.failOnce("findMany", Status.UNAVAILABLE.withDescription("No connection established"));
+        users.hooks.failOnce(
+                "findMany", Status.UNAVAILABLE.withDescription("No connection established"));
 
         createPost("Lost", true);
         createPost("Kept", true);
@@ -181,7 +188,10 @@ class EventStreamsE2eIT extends E2eTestBase {
 
     @Test
     void refusesAnInvalidStreamBeforeOpeningIt() {
-        expectError(api.request("GET", "/posts/events").query("expand", "comments").send(), 400, "BAD_REQUEST");
+        expectError(
+                api.request("GET", "/posts/events").query("expand", "comments").send(),
+                400,
+                "BAD_REQUEST");
         expectError(api.get("/posts/nope/comments/events"), 400, "BAD_REQUEST");
     }
 }

@@ -18,15 +18,15 @@ public final class MailRequests {
     static final String DATA_NOT_JSON = "The template data is not JSON.";
     static final String DATA_NOT_OBJECT = "The template data must be a JSON object.";
 
-    private static final JsonMapper JSON = JsonMapper.builder()
-            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
-            .build();
+    private static final JsonMapper JSON =
+            JsonMapper.builder().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).build();
 
     private MailRequests() {}
 
     public static Mail parse(SendMailInput input) {
-        MailTemplate template = MailTemplate.named(input.getTemplate())
-                .orElseThrow(() -> invalidArgument(UNKNOWN_TEMPLATE));
+        MailTemplate template =
+                MailTemplate.named(input.getTemplate())
+                        .orElseThrow(() -> invalidArgument(UNKNOWN_TEMPLATE));
 
         if (!Addresses.isSingleAddress(input.getTo())) {
             throw invalidArgument(INVALID_RECIPIENT);

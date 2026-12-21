@@ -11,15 +11,16 @@ import java.util.UUID;
 @Table(name = "notes")
 public class Note extends RecordEntity {
 
-    public static final EntityFields FIELDS = EntityFields.builder()
-            .field("title", FieldType.STRING)
-            .field("body", FieldType.STRING)
-            .field("rank", FieldType.INT)
-            .field("published", FieldType.BOOLEAN)
-            .field("author", FieldType.UUID)
-            .field("createdAt", FieldType.DATE_TIME)
-            .field("updatedAt", FieldType.DATE_TIME)
-            .build();
+    public static final EntityFields FIELDS =
+            EntityFields.builder()
+                    .field("title", FieldType.STRING)
+                    .field("body", FieldType.STRING)
+                    .field("rank", FieldType.INT)
+                    .field("published", FieldType.BOOLEAN)
+                    .field("author", FieldType.UUID)
+                    .field("createdAt", FieldType.DATE_TIME)
+                    .field("updatedAt", FieldType.DATE_TIME)
+                    .build();
 
     private String title;
     private String body;

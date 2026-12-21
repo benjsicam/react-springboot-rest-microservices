@@ -26,11 +26,12 @@ public class JsonParams {
     /** How deep a filter may nest: each AND, OR, NOT and filter object is a level. */
     public static final int MAX_DEPTH = 10;
 
-    private static final JsonMapper STRICT = JsonMapper.builder()
-            .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
-            .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
-            .build();
+    private static final JsonMapper STRICT =
+            JsonMapper.builder()
+                    .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                    .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                    .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
+                    .build();
 
     private final Validator validator;
 
@@ -108,10 +109,12 @@ public class JsonParams {
 
     private static String message(String path, ConstraintViolation<Object> violation) {
         // Hibernate Validator names list items "in[0].<list element>": the API names them in.0
-        String property = violation.getPropertyPath()
-                .toString()
-                .replaceAll("\\[(\\d+)]", ".$1")
-                .replace(".<list element>", "");
+        String property =
+                violation
+                        .getPropertyPath()
+                        .toString()
+                        .replaceAll("\\[(\\d+)]", ".$1")
+                        .replace(".<list element>", "");
         return path + "." + property + " " + violation.getMessage();
     }
 

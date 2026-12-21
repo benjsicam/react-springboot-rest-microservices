@@ -48,9 +48,14 @@ public class PostsGrpcService extends PostsServiceGrpc.PostsServiceImplBase {
     @Override
     public void findMany(Query request, StreamObserver<FindPostsPayload> responseObserver) {
         Connection<Post> page = posts.findMany(QueryArguments.from(request));
-        FindPostsPayload.Builder payload = FindPostsPayload.newBuilder().setPageInfo(pageInfo(page));
-        page.edges().forEach(edge -> payload.addEdges(
-                PostEdge.newBuilder().setNode(edge.node()).setCursor(edge.cursor())));
+        FindPostsPayload.Builder payload =
+                FindPostsPayload.newBuilder().setPageInfo(pageInfo(page));
+        page.edges()
+                .forEach(edge ->
+                        payload.addEdges(
+                                PostEdge.newBuilder()
+                                        .setNode(edge.node())
+                                        .setCursor(edge.cursor())));
         reply(responseObserver, payload.build());
     }
 
@@ -66,7 +71,9 @@ public class PostsGrpcService extends PostsServiceGrpc.PostsServiceImplBase {
 
     @Override
     public void count(Query request, StreamObserver<Count> responseObserver) {
-        reply(responseObserver, countOf(posts.count(QueryArguments.parseWhere(request.getWhere()))));
+        reply(
+                responseObserver,
+                countOf(posts.count(QueryArguments.parseWhere(request.getWhere()))));
     }
 
     @Override
@@ -75,7 +82,8 @@ public class PostsGrpcService extends PostsServiceGrpc.PostsServiceImplBase {
         post.setTitle(request.getTitle());
         post.setBody(request.getBody().isEmpty() ? null : request.getBody());
         post.setPublished(request.getPublished());
-        post.setAuthor(request.getAuthor().isEmpty() ? null : WhereTranslator.toUuid(request.getAuthor()));
+        post.setAuthor(
+                request.getAuthor().isEmpty() ? null : WhereTranslator.toUuid(request.getAuthor()));
         reply(responseObserver, posts.create(post));
     }
 
@@ -87,26 +95,35 @@ public class PostsGrpcService extends PostsServiceGrpc.PostsServiceImplBase {
         }
 
         Post data = request.getData();
-        Set<String> fields = UpdateMask.fieldsToChange(request.getUpdateMask(), data, WRITABLE_FIELDS);
-        Post updated = posts.update(request.getId(), post -> {
-            if (fields.contains("title")) {
-                post.setTitle(data.getTitle());
-            }
-            if (fields.contains("body")) {
-                post.setBody(data.hasBody() ? data.getBody() : null);
-            }
-            if (fields.contains("published")) {
-                post.setPublished(data.hasPublished() ? data.getPublished() : null);
-            }
-            if (fields.contains("author")) {
-                post.setAuthor(data.hasAuthor() ? WhereTranslator.toUuid(data.getAuthor()) : null);
-            }
-        });
+        Set<String> fields =
+                UpdateMask.fieldsToChange(request.getUpdateMask(), data, WRITABLE_FIELDS);
+        Post updated =
+                posts.update(
+                        request.getId(),
+                        post -> {
+                            if (fields.contains("title")) {
+                                post.setTitle(data.getTitle());
+                            }
+                            if (fields.contains("body")) {
+                                post.setBody(data.hasBody() ? data.getBody() : null);
+                            }
+                            if (fields.contains("published")) {
+                                post.setPublished(data.hasPublished() ? data.getPublished() : null);
+                            }
+                            if (fields.contains("author")) {
+                                post.setAuthor(
+                                        data.hasAuthor()
+                                                ? WhereTranslator.toUuid(data.getAuthor())
+                                                : null);
+                            }
+                        });
         reply(responseObserver, updated);
     }
 
     @Override
     public void deleteMany(Query request, StreamObserver<Count> responseObserver) {
-        reply(responseObserver, countOf(posts.deleteMany(QueryArguments.parseWhere(request.getWhere()))));
+        reply(
+                responseObserver,
+                countOf(posts.deleteMany(QueryArguments.parseWhere(request.getWhere()))));
     }
 }

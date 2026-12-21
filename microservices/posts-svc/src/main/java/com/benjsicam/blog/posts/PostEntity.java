@@ -14,15 +14,16 @@ import java.util.UUID;
 public class PostEntity extends RecordEntity {
 
     /** The fields that queries may filter, sort and select on. */
-    public static final EntityFields FIELDS = EntityFields.builder()
-            .field("title", FieldType.STRING)
-            .field("body", FieldType.STRING)
-            .field("published", FieldType.BOOLEAN)
-            .field("author", FieldType.UUID)
-            .field("createdAt", FieldType.DATE_TIME)
-            .field("updatedAt", FieldType.DATE_TIME)
-            .field("version", FieldType.INT)
-            .build();
+    public static final EntityFields FIELDS =
+            EntityFields.builder()
+                    .field("title", FieldType.STRING)
+                    .field("body", FieldType.STRING)
+                    .field("published", FieldType.BOOLEAN)
+                    .field("author", FieldType.UUID)
+                    .field("createdAt", FieldType.DATE_TIME)
+                    .field("updatedAt", FieldType.DATE_TIME)
+                    .field("version", FieldType.INT)
+                    .build();
 
     @Column(nullable = false)
     private String title;

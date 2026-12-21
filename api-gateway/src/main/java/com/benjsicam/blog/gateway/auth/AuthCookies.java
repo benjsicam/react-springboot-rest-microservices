@@ -40,12 +40,15 @@ public class AuthCookies {
     }
 
     public void clear(HttpServletResponse response) {
-        response.addHeader(HttpHeaders.SET_COOKIE, cookie(ACCESS_TOKEN, "", Duration.ZERO).toString());
-        response.addHeader(HttpHeaders.SET_COOKIE, cookie(REFRESH_TOKEN, "", Duration.ZERO).toString());
+        response.addHeader(
+                HttpHeaders.SET_COOKIE, cookie(ACCESS_TOKEN, "", Duration.ZERO).toString());
+        response.addHeader(
+                HttpHeaders.SET_COOKIE, cookie(REFRESH_TOKEN, "", Duration.ZERO).toString());
     }
 
     private void add(HttpServletResponse response, String name, IssuedToken token) {
-        // In whole seconds, rounded up: the token was issued a moment ago, and expires a whole lifetime after that
+        // In whole seconds, rounded up: the token was issued a moment ago, and expires a whole
+        // lifetime after that
         long millis = Duration.between(clock.instant(), token.expiresAt()).toMillis();
         Duration maxAge = Duration.ofSeconds(Math.max(0, (millis + 999) / 1000));
         response.addHeader(HttpHeaders.SET_COOKIE, cookie(name, token.value(), maxAge).toString());

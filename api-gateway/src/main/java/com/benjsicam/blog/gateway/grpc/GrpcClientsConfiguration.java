@@ -28,6 +28,7 @@ public class GrpcClientsConfiguration {
 
     /** The names of the channels, which the readiness probe checks too. */
     public static final String USERS = "users";
+
     public static final String POSTS = "posts";
     public static final String COMMENTS = "comments";
     public static final String MAILER = "mailer";

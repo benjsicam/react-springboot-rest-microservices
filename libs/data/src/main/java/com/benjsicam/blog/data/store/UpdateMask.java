@@ -30,9 +30,10 @@ public final class UpdateMask {
         }
         for (String name : writable) {
             FieldDescriptor field = data.getDescriptorForType().findFieldByName(name);
-            boolean isSet = field.hasPresence()
-                    ? data.hasField(field)
-                    : !data.getField(field).equals(field.getDefaultValue());
+            boolean isSet =
+                    field.hasPresence()
+                            ? data.hasField(field)
+                            : !data.getField(field).equals(field.getDefaultValue());
             if (isSet) {
                 fields.add(name);
             }

@@ -61,29 +61,21 @@ public abstract class E2eTestBase {
         }
     }
 
-    @LocalServerPort
-    protected int port;
+    @LocalServerPort protected int port;
 
-    @Autowired
-    protected FakeUsers users;
+    @Autowired protected FakeUsers users;
 
-    @Autowired
-    protected FakePosts posts;
+    @Autowired protected FakePosts posts;
 
-    @Autowired
-    protected FakeComments comments;
+    @Autowired protected FakeComments comments;
 
-    @Autowired
-    protected FakeMailer mailer;
+    @Autowired protected FakeMailer mailer;
 
-    @Autowired
-    protected FakeSearch search;
+    @Autowired protected FakeSearch search;
 
-    @Autowired
-    protected FakeHealth health;
+    @Autowired protected FakeHealth health;
 
-    @Autowired
-    protected StringRedisTemplate redis;
+    @Autowired protected StringRedisTemplate redis;
 
     /** A browser, with its own cookies. */
     protected Api api;
@@ -93,10 +85,12 @@ public abstract class E2eTestBase {
 
     @BeforeEach
     void resetBackends() {
-        redis.execute(connection -> {
-            connection.serverCommands().flushAll();
-            return null;
-        }, true);
+        redis.execute(
+                connection -> {
+                    connection.serverCommands().flushAll();
+                    return null;
+                },
+                true);
         users.reset();
         posts.reset();
         comments.reset();
@@ -112,7 +106,9 @@ public abstract class E2eTestBase {
     }
 
     protected Api.Response signup(Api client, String email, String password) {
-        return client.post("/auth/signup", Map.of("name", "Jane", "email", email, "password", password, "age", 30));
+        return client.post(
+                "/auth/signup",
+                Map.of("name", "Jane", "email", email, "password", password, "age", 30));
     }
 
     protected Api.Response login(Api client, String email, String password) {
@@ -137,12 +133,14 @@ public abstract class E2eTestBase {
         assertThat(response.json().path("code").asString()).isEqualTo(code);
     }
 
-    protected static void expectError(Api.Response response, int status, String code, String message) {
+    protected static void expectError(
+            Api.Response response, int status, String code, String message) {
         expectError(response, status, code);
         assertThat(response.json().path("message").asString()).isEqualTo(message);
     }
 
-    protected static void expectError(Api.Response response, int status, String code, List<String> messages) {
+    protected static void expectError(
+            Api.Response response, int status, String code, List<String> messages) {
         expectError(response, status, code);
         assertThat(response.json().path("message").valueStream().map(JsonNode::asString).toList())
                 .isEqualTo(messages);

@@ -49,10 +49,13 @@ public class SearchFeed {
         if (pageSize < 0 || pageSize > MAX_PAGE_SIZE) {
             throw invalidArgument("The page size must be between 1 and 1000.");
         }
-        List<QueuedChange> queued = jdbc.sql("SELECT seq, record FROM " + outbox + " ORDER BY seq LIMIT :limit")
-                .param("limit", pageSize == 0 ? DEFAULT_PAGE_SIZE : pageSize)
-                .query((row, number) -> new QueuedChange(row.getLong("seq"), row.getObject("record", UUID.class)))
-                .list();
+        List<QueuedChange> queued =
+                jdbc.sql("SELECT seq, record FROM " + outbox + " ORDER BY seq LIMIT :limit")
+                        .param("limit", pageSize == 0 ? DEFAULT_PAGE_SIZE : pageSize)
+                        .query((row, number) ->
+                                new QueuedChange(
+                                        row.getLong("seq"), row.getObject("record", UUID.class)))
+                        .list();
         if (queued.isEmpty()) {
             return List.of();
         }
@@ -100,8 +103,12 @@ public class SearchFeed {
      * change made since through the trigger. Returns the sequence of the last change queued, 0 when there are none.
      */
     public long queueReindex() {
-        return jdbc.sql("WITH queued AS (INSERT INTO " + outbox + " (record) SELECT id FROM " + table
-                        + " ORDER BY created_at RETURNING seq) SELECT coalesce(max(seq), 0) AS last FROM queued")
+        return jdbc.sql(
+                        "WITH queued AS (INSERT INTO "
+                                + outbox
+                                + " (record) SELECT id FROM "
+                                + table
+                                + " ORDER BY created_at RETURNING seq) SELECT coalesce(max(seq), 0) AS last FROM queued")
                 .query(Long.class)
                 .single();
     }

@@ -24,7 +24,10 @@ public class AuthConfiguration {
 
     @Bean
     AuthService authService(
-            AuthTokens tokens, RefreshSessions refreshSessions, TokenVersions tokenVersions, Clock clock) {
+            AuthTokens tokens,
+            RefreshSessions refreshSessions,
+            TokenVersions tokenVersions,
+            Clock clock) {
         return new AuthService(tokens, refreshSessions, tokenVersions, clock);
     }
 

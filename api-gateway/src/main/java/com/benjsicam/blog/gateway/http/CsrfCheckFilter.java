@@ -44,12 +44,14 @@ public class CsrfCheckFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+    protected void doFilterInternal(
+            HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         if (passes(request)) {
             chain.doFilter(request, response);
         } else {
-            errors.resolveException(request, response, null, new ApiError(ErrorCode.FORBIDDEN, ErrorMessages.CSRF));
+            errors.resolveException(
+                    request, response, null, new ApiError(ErrorCode.FORBIDDEN, ErrorMessages.CSRF));
         }
     }
 }

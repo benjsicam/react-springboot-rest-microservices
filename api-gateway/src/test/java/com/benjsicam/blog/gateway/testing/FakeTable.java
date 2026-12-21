@@ -100,20 +100,25 @@ public final class FakeTable<M extends Message> {
         if (!query.getBefore().isEmpty()) {
             to = indexOf(matching, query.getBefore());
         }
-        List<ObjectNode> page = new ArrayList<>(matching.subList(Math.max(0, from), Math.max(from, to)));
+        List<ObjectNode> page =
+                new ArrayList<>(matching.subList(Math.max(0, from), Math.max(from, to)));
         int take = query.getTake() == 0 ? 25 : query.getTake();
         boolean more = page.size() > take;
         if (more) {
-            page = query.getBefore().isEmpty() ? page.subList(0, take) : page.subList(page.size() - take, page.size());
+            page =
+                    query.getBefore().isEmpty()
+                            ? page.subList(0, take)
+                            : page.subList(page.size() - take, page.size());
         }
         Set<String> select = Set.copyOf(query.getSelectList());
         List<M> nodes = page.stream().map(row -> toMessage(select(row, select), Set.of())).toList();
-        PageInfo pageInfo = PageInfo.newBuilder()
-                .setStartCursor(page.isEmpty() ? "" : text(page.getFirst(), "id"))
-                .setEndCursor(page.isEmpty() ? "" : text(page.getLast(), "id"))
-                .setHasNextPage(query.getBefore().isEmpty() ? more : to < matching.size())
-                .setHasPreviousPage(query.getBefore().isEmpty() ? from > 0 : more)
-                .build();
+        PageInfo pageInfo =
+                PageInfo.newBuilder()
+                        .setStartCursor(page.isEmpty() ? "" : text(page.getFirst(), "id"))
+                        .setEndCursor(page.isEmpty() ? "" : text(page.getLast(), "id"))
+                        .setHasNextPage(query.getBefore().isEmpty() ? more : to < matching.size())
+                        .setHasPreviousPage(query.getBefore().isEmpty() ? from > 0 : more)
+                        .build();
         return new Page<>(nodes, pageInfo);
     }
 
@@ -157,10 +162,11 @@ public final class FakeTable<M extends Message> {
      * row's author, as the services check.
      */
     public M update(String id, Message data, FieldMask mask) {
-        ObjectNode row = rows.stream()
-                .filter(candidate -> id.equals(text(candidate, "id")))
-                .findFirst()
-                .orElseThrow(FakeTable::notFound);
+        ObjectNode row =
+                rows.stream()
+                        .filter(candidate -> id.equals(text(candidate, "id")))
+                        .findFirst()
+                        .orElseThrow(FakeTable::notFound);
         String user = FakeBackends.USER.get();
         if (user != null && row.has("author") && !user.equals(text(row, "author"))) {
             throw Status.PERMISSION_DENIED
@@ -253,9 +259,15 @@ public final class FakeTable<M extends Message> {
             JsonNode condition = entry.getValue();
             boolean matched =
                     switch (key) {
-                        case "AND" -> clauses(condition).stream().allMatch(clause -> matches(row, clause));
-                        case "OR" -> clauses(condition).stream().anyMatch(clause -> matches(row, clause));
-                        case "NOT" -> clauses(condition).stream().noneMatch(clause -> matches(row, clause));
+                        case "AND" ->
+                                clauses(condition).stream()
+                                        .allMatch(clause -> matches(row, clause));
+                        case "OR" ->
+                                clauses(condition).stream()
+                                        .anyMatch(clause -> matches(row, clause));
+                        case "NOT" ->
+                                clauses(condition).stream()
+                                        .noneMatch(clause -> matches(row, clause));
                         default -> fieldMatches(row.get(key), condition);
                     };
             if (!matched) {
@@ -292,15 +304,23 @@ public final class FakeTable<M extends Message> {
                         case "not" -> !fieldMatches(actual, operand);
                         case "in" -> contains(operand, actual);
                         case "notIn" -> !contains(operand, actual);
-                        case "contains" -> normalize(actual, insensitive).contains(normalize(operand, insensitive));
-                        case "startsWith" -> normalize(actual, insensitive).startsWith(normalize(operand, insensitive));
-                        case "endsWith" -> normalize(actual, insensitive).endsWith(normalize(operand, insensitive));
+                        case "contains" ->
+                                normalize(actual, insensitive)
+                                        .contains(normalize(operand, insensitive));
+                        case "startsWith" ->
+                                normalize(actual, insensitive)
+                                        .startsWith(normalize(operand, insensitive));
+                        case "endsWith" ->
+                                normalize(actual, insensitive)
+                                        .endsWith(normalize(operand, insensitive));
                         case "gt" -> present(actual) && compare(actual, operand) > 0;
                         case "gte" -> present(actual) && compare(actual, operand) >= 0;
                         case "lt" -> present(actual) && compare(actual, operand) < 0;
                         case "lte" -> present(actual) && compare(actual, operand) <= 0;
                         case "mode" -> true;
-                        default -> throw new IllegalArgumentException("Unknown filter " + entry.getKey());
+                        default ->
+                                throw new IllegalArgumentException(
+                                        "Unknown filter " + entry.getKey());
                     };
             if (!matched) {
                 return false;
@@ -364,7 +384,8 @@ public final class FakeTable<M extends Message> {
             return rows;
         }
         Map.Entry<String, JsonNode> order = first.properties().iterator().next();
-        Comparator<ObjectNode> comparator = (a, b) -> compare(a.get(order.getKey()), b.get(order.getKey()));
+        Comparator<ObjectNode> comparator =
+                (a, b) -> compare(a.get(order.getKey()), b.get(order.getKey()));
         if ("desc".equals(order.getValue().asString())) {
             comparator = comparator.reversed();
         }

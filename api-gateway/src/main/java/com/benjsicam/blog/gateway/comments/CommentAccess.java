@@ -30,6 +30,7 @@ public final class CommentAccess {
 
     /** Whether someone may read a comment. */
     public static boolean isVisibleTo(Comment comment, UserDto viewer) {
-        return !comment.getPostDraft() || (viewer != null && viewer.id().equals(comment.getPostAuthor()));
+        return !comment.getPostDraft()
+                || (viewer != null && viewer.id().equals(comment.getPostAuthor()));
     }
 }

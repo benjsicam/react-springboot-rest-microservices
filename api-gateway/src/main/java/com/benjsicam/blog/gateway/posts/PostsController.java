@@ -93,43 +93,53 @@ public class PostsController {
     @GetMapping("/posts")
     @Operation(
             summary = "List posts",
-            description = "A page of the published posts, and the drafts of the signed-in user, searched by title with"
-                    + " q. Filter with {\"published\":{\"equals\":true}} for the published ones only.")
+            description =
+                    "A page of the published posts, and the drafts of the signed-in user, searched by title with"
+                            + " q. Filter with {\"published\":{\"equals\":true}} for the published ones only.")
     @SignedIn(optional = true)
     @ApiErrors(400)
-    public PostsPage getPosts(@AuthenticationPrincipal UserDto viewer, @Valid @ParameterObject PostsQuery query) {
+    public PostsPage getPosts(
+            @AuthenticationPrincipal UserDto viewer, @Valid @ParameterObject PostsQuery query) {
         return findPosts(query, PostAccess.visibleTo(viewer));
     }
 
     @GetMapping("/posts/count")
-    @Operation(summary = "Count posts", description = "Counts the published posts, and the drafts of the signed-in user.")
+    @Operation(
+            summary = "Count posts",
+            description = "Counts the published posts, and the drafts of the signed-in user.")
     @SignedIn(optional = true)
     @ApiErrors(400)
     public CountDto getPostCount(
             @AuthenticationPrincipal UserDto viewer, @Valid @ParameterObject PostCountQuery query) {
-        String where = ListQueries.where(
-                PostAccess.visibleTo(viewer),
-                ListQueries.search("title", query.q()),
-                renamed(jsonParams.object("where", query.where(), PostWhereInput.class)));
+        String where =
+                ListQueries.where(
+                        PostAccess.visibleTo(viewer),
+                        ListQueries.search("title", query.q()),
+                        renamed(jsonParams.object("where", query.where(), PostWhereInput.class)));
         return new CountDto(posts.count(ListQueries.count(where)).getCount());
     }
 
     @GetMapping("/posts/events")
     @Operation(
             summary = "Stream new posts",
-            description = "Server-Sent Events: a `post-added` event, whose data is the Post as JSON, each time a post is"
-                    + " published (created published, or a draft published). Read it with EventSource.")
+            description =
+                    "Server-Sent Events: a `post-added` event, whose data is the Post as JSON, each time a post is"
+                            + " published (created published, or a draft published). Read it with EventSource.")
     @EventStream(event = EventBus.POST_ADDED, type = "Post")
     @ApiErrors(400)
     public ResponseEntity<SseEmitter> streamPosts(@Valid @ParameterObject PostExpandQuery query) {
-        return eventStreams.open(EventBus.POST_ADDED, payload -> {
-            Post post = EventPayloads.read(payload, Post.newBuilder());
-            return Optional.of(expander.post(post, query.expand()));
-        });
+        return eventStreams.open(
+                EventBus.POST_ADDED,
+                payload -> {
+                    Post post = EventPayloads.read(payload, Post.newBuilder());
+                    return Optional.of(expander.post(post, query.expand()));
+                });
     }
 
     @GetMapping("/posts/{id}")
-    @Operation(summary = "Get a post", description = "A draft only for its author: anyone else gets 404.")
+    @Operation(
+            summary = "Get a post",
+            description = "A draft only for its author: anyone else gets 404.")
     @SignedIn(optional = true)
     @ApiErrors({400, 404})
     public PostDto getPost(
@@ -144,19 +154,23 @@ public class PostsController {
     }
 
     @GetMapping("/me/posts")
-    @Operation(summary = "List the signed-in user's posts", description = "A page of their posts, drafts included.")
+    @Operation(
+            summary = "List the signed-in user's posts",
+            description = "A page of their posts, drafts included.")
     @Tag(name = "me")
     @SignedIn
     @ApiErrors(400)
-    public PostsPage getMyPosts(@AuthenticationPrincipal UserDto user, @Valid @ParameterObject PostsQuery query) {
+    public PostsPage getMyPosts(
+            @AuthenticationPrincipal UserDto user, @Valid @ParameterObject PostsQuery query) {
         return findPosts(query, Json.object().put("author", user.id()));
     }
 
     @GetMapping("/users/{id}/posts")
     @Operation(
             summary = "List a user's posts",
-            description = "A page of the posts the user published, and their drafts too when they are the signed-in"
-                    + " user.")
+            description =
+                    "A page of the posts the user published, and their drafts too when they are the signed-in"
+                            + " user.")
     @Tag(name = "users")
     @SignedIn
     @ApiErrors(400)
@@ -165,25 +179,31 @@ public class PostsController {
             @PathVariable @UUID(message = ErrorMessages.UUID_EXPECTED) String id,
             @Valid @ParameterObject PostsQuery query) {
         ObjectNode scope = Json.object();
-        scope.putArray("AND").add(Json.object().put("author", id)).add(PostAccess.visibleTo(viewer));
+        scope.putArray("AND")
+                .add(Json.object().put("author", id))
+                .add(PostAccess.visibleTo(viewer));
         return findPosts(query, scope);
     }
 
     @PostMapping("/posts")
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Write a post", description = "A published post is announced on GET /posts/events.")
+    @Operation(
+            summary = "Write a post",
+            description = "A published post is announced on GET /posts/events.")
     @SignedIn
     @ApiErrors(400)
     public PostDto createPost(
             @AuthenticationPrincipal UserDto user,
             @Valid @RequestBody CreatePostRequest data,
             @Valid @ParameterObject PostExpandQuery query) {
-        Post post = posts.create(CreatePostInput.newBuilder()
-                .setTitle(data.title())
-                .setBody(data.body())
-                .setPublished(data.published())
-                .setAuthor(user.id())
-                .build());
+        Post post =
+                posts.create(
+                        CreatePostInput.newBuilder()
+                                .setTitle(data.title())
+                                .setBody(data.body())
+                                .setPublished(data.published())
+                                .setAuthor(user.id())
+                                .build());
         // The stream of new posts is open to everyone, so a draft must never reach it
         if (post.getPublished()) {
             eventBus.publish(EventBus.POST_ADDED, EventPayloads.write(post));
@@ -194,9 +214,10 @@ public class PostsController {
     @PatchMapping("/posts/{id}")
     @Operation(
             summary = "Edit a post",
-            description = "Only its author may. A draft that this publishes is announced on GET /posts/events."
-                    + " Unpublishing a post hides its comments from everyone but its author, until it is published"
-                    + " again.")
+            description =
+                    "Only its author may. A draft that this publishes is announced on GET /posts/events."
+                            + " Unpublishing a post hides its comments from everyone but its author, until it is published"
+                            + " again.")
     @SignedIn
     @ApiErrors({400, 403, 404})
     public PostDto updatePost(
@@ -206,11 +227,14 @@ public class PostsController {
             @Valid @ParameterObject PostExpandQuery query) {
         boolean publishing = Boolean.TRUE.equals(data.published());
         boolean unpublishing = Boolean.FALSE.equals(data.published());
-        // A draft that this update publishes is announced then, as createPost announces a post created published
+        // A draft that this update publishes is announced then, as createPost announces a post
+        // created published
         boolean wasDraft = publishing && isDraft(id);
 
-        // The comments of a post that becomes a draft are hidden before it changes, and only when the caller is its
-        // author: if that fails, the post stays published, with its comments (shown again if some were hidden)
+        // The comments of a post that becomes a draft are hidden before it changes, and only when
+        // the caller is its
+        // author: if that fails, the post stays published, with its comments (shown again if some
+        // were hidden)
         boolean hidingComments = false;
         boolean wasPublished = false;
         if (unpublishing) {
@@ -240,21 +264,28 @@ public class PostsController {
             throw e;
         }
 
-        // Hidden again once the post is a draft: a comment created meanwhile, by someone who found the post
-        // published, is hidden too. A failure is answered as one, so that the client retries: the update is idempotent
+        // Hidden again once the post is a draft: a comment created meanwhile, by someone who found
+        // the post
+        // published, is hidden too. A failure is answered as one, so that the client retries: the
+        // update is idempotent
         if (hidingComments && !post.getPublished()) {
             setCommentVisibility(id, true, user.id());
         }
-        // Announced first: a retry after a failure below finds the post published already, and would not announce
+        // Announced first: a retry after a failure below finds the post published already, and
+        // would not announce
         // it. The post is saved by then, so a failure to announce it is logged
         if (wasDraft && post.getPublished()) {
             try {
                 eventBus.publish(EventBus.POST_ADDED, EventPayloads.write(post));
             } catch (RuntimeException e) {
-                log.atError().setCause(e).addKeyValue("postId", id).log("Failed to announce a published post");
+                log.atError()
+                        .setCause(e)
+                        .addKeyValue("postId", id)
+                        .log("Failed to announce a published post");
             }
         }
-        // Shown again once it is published. A failure is answered as one, so that the client retries
+        // Shown again once it is published. A failure is answered as one, so that the client
+        // retries
         if (post.getPublished() && publishing) {
             setCommentVisibility(id, false, post.getAuthor());
         }
@@ -265,38 +296,46 @@ public class PostsController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(
             summary = "Delete a post",
-            description = "Only its author may: the post of another user is answered as not found. Its comments are"
-                    + " deleted with it.")
+            description =
+                    "Only its author may: the post of another user is answered as not found. Its comments are"
+                            + " deleted with it.")
     @SignedIn
     @ApiErrors({400, 404})
     public void deletePost(
-            @AuthenticationPrincipal UserDto user, @PathVariable @UUID(message = ErrorMessages.UUID_EXPECTED) String id) {
+            @AuthenticationPrincipal UserDto user,
+            @PathVariable @UUID(message = ErrorMessages.UUID_EXPECTED) String id) {
         String where = Json.write(Map.of("id", id, "author", user.id()));
         if (posts.deleteMany(Query.newBuilder().setWhere(where).build()).getCount() == 0) {
             throw ApiError.notFound();
         }
         try {
-            comments.deleteMany(Query.newBuilder()
-                    .setWhere(Json.whereEquals("post", id))
-                    .build());
+            comments.deleteMany(Query.newBuilder().setWhere(Json.whereEquals("post", id)).build());
         } catch (RuntimeException e) {
-            log.atError().setCause(e).addKeyValue("postId", id).log("Failed to delete the comments of a deleted post");
+            log.atError()
+                    .setCause(e)
+                    .addKeyValue("postId", id)
+                    .log("Failed to delete the comments of a deleted post");
         }
     }
 
     /** A page of the posts in {@code scope}, with the query's search, filter, order and expand. */
     private PostsPage findPosts(PostsQuery query, JsonNode scope) {
-        String where = ListQueries.where(
-                scope,
-                ListQueries.search("title", query.q()),
-                renamed(jsonParams.object("where", query.where(), PostWhereInput.class)));
-        String orderBy = ListQueries.orderBy(
-                jsonParams.list("orderBy", query.orderBy(), PostOrderByInput.class), PostInputs.FIELD_NAMES);
-        ListQueries.Page page = new ListQueries.Page(query.first(), query.last(), query.before(), query.after());
+        String where =
+                ListQueries.where(
+                        scope,
+                        ListQueries.search("title", query.q()),
+                        renamed(jsonParams.object("where", query.where(), PostWhereInput.class)));
+        String orderBy =
+                ListQueries.orderBy(
+                        jsonParams.list("orderBy", query.orderBy(), PostOrderByInput.class),
+                        PostInputs.FIELD_NAMES);
+        ListQueries.Page page =
+                new ListQueries.Page(query.first(), query.last(), query.before(), query.after());
         FindPostsPayload payload = posts.findMany(ListQueries.findMany(where, orderBy, page));
         return new PostsPage(
                 expander.posts(
-                        payload.getEdgesList().stream().map(PostEdge::getNode).toList(), query.expand()),
+                        payload.getEdgesList().stream().map(PostEdge::getNode).toList(),
+                        query.expand()),
                 PageInfoDto.from(payload.getPageInfo()));
     }
 
@@ -310,11 +349,12 @@ public class PostsController {
     }
 
     private void setCommentVisibility(String post, boolean draft, String author) {
-        comments.setPostVisibility(PostVisibility.newBuilder()
-                .setPost(post)
-                .setDraft(draft)
-                .setAuthor(author)
-                .build());
+        comments.setPostVisibility(
+                PostVisibility.newBuilder()
+                        .setPost(post)
+                        .setDraft(draft)
+                        .setAuthor(author)
+                        .build());
     }
 
     private void showCommentsAgain(String post, String author) {

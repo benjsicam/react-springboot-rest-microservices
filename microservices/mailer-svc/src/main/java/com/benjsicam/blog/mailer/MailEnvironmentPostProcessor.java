@@ -21,7 +21,8 @@ public class MailEnvironmentPostProcessor implements EnvironmentPostProcessor, O
     private static final String TIMEOUT_MS = "10000";
 
     @Override
-    public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
+    public void postProcessEnvironment(
+            ConfigurableEnvironment environment, SpringApplication application) {
         boolean secure = "true".equals(environment.getProperty("SMTP_SECURE"));
         String protocol = secure ? "smtps" : "smtp";
 
@@ -50,7 +51,9 @@ public class MailEnvironmentPostProcessor implements EnvironmentPostProcessor, O
             properties.put("blog.mail.from", from);
         }
 
-        environment.getPropertySources().addLast(new MapPropertySource("blogMailDefaults", properties));
+        environment
+                .getPropertySources()
+                .addLast(new MapPropertySource("blogMailDefaults", properties));
     }
 
     /** The port to send to: a typo stops the service at startup, rather than send to another port than configured. */

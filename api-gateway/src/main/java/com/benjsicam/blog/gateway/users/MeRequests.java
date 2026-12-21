@@ -26,16 +26,12 @@ public final class MeRequests {
     public static class UpdateProfileRequest {
 
         @Schema(maxLength = AuthRequests.NAME_MAX_LENGTH)
-        @Size(min = 1, max = AuthRequests.NAME_MAX_LENGTH)
-        private String name;
+        @Size(min = 1, max = AuthRequests.NAME_MAX_LENGTH) private String name;
 
         @Schema(minimum = "0", maximum = "150", nullable = true, description = "null for none")
-        @Min(0)
-        @Max(AuthRequests.AGE_MAX)
-        private Integer age;
+        @Min(0) @Max(AuthRequests.AGE_MAX) private Integer age;
 
-        @JsonIgnore
-        private final Set<String> fields = new LinkedHashSet<>();
+        @JsonIgnore private final Set<String> fields = new LinkedHashSet<>();
 
         public String getName() {
             return name;
@@ -68,11 +64,11 @@ public final class MeRequests {
 
     @Schema(name = "UpdateEmailInput")
     public record UpdateEmailRequest(
-            @Schema(format = "email", maxLength = AuthRequests.EMAIL_MAX_LENGTH, requiredMode = RequiredMode.REQUIRED)
-                    @NotNull
-                    @Email
-                    @Size(max = AuthRequests.EMAIL_MAX_LENGTH)
-                    String email,
+            @Schema(
+                            format = "email",
+                            maxLength = AuthRequests.EMAIL_MAX_LENGTH,
+                            requiredMode = RequiredMode.REQUIRED)
+                    @NotNull @Email @Size(max = AuthRequests.EMAIL_MAX_LENGTH) String email,
             @Schema(requiredMode = RequiredMode.REQUIRED) @NotNull String currentPassword) {}
 
     @Schema(name = "UpdatePasswordInput")
@@ -83,8 +79,6 @@ public final class MeRequests {
                             maxLength = AuthRequests.PASSWORD_MAX_LENGTH,
                             description = "8 characters to 72 bytes",
                             requiredMode = RequiredMode.REQUIRED)
-                    @NotNull
-                    @Size(max = AuthRequests.PASSWORD_MAX_LENGTH)
-                    String newPassword,
+                    @NotNull @Size(max = AuthRequests.PASSWORD_MAX_LENGTH) String newPassword,
             @Schema(requiredMode = RequiredMode.REQUIRED) @NotNull String confirmPassword) {}
 }

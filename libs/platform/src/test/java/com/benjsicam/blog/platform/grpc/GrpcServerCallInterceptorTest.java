@@ -42,18 +42,26 @@ class GrpcServerCallInterceptorTest {
 
     @BeforeEach
     void start() throws Exception {
-        GrpcErrorTranslator translator = new GrpcErrorTranslator(List.of(error -> error
-                        instanceof IllegalArgumentException
-                ? Optional.of(Status.INVALID_ARGUMENT.withDescription(error.getMessage()))
-                : Optional.empty()));
-        GrpcServerCallInterceptor interceptor = new GrpcServerCallInterceptor(
-                translator, Set.of(HealthGrpc.getWatchMethod().getFullMethodName()), tagged::add);
+        GrpcErrorTranslator translator =
+                new GrpcErrorTranslator(
+                        List.of(error ->
+                                error instanceof IllegalArgumentException
+                                        ? Optional.of(
+                                                Status.INVALID_ARGUMENT.withDescription(
+                                                        error.getMessage()))
+                                        : Optional.empty()));
+        GrpcServerCallInterceptor interceptor =
+                new GrpcServerCallInterceptor(
+                        translator,
+                        Set.of(HealthGrpc.getWatchMethod().getFullMethodName()),
+                        tagged::add);
         String name = InProcessServerBuilder.generateName();
-        server = InProcessServerBuilder.forName(name)
-                .directExecutor()
-                .addService(ServerInterceptors.intercept(new TestService(), interceptor))
-                .build()
-                .start();
+        server =
+                InProcessServerBuilder.forName(name)
+                        .directExecutor()
+                        .addService(ServerInterceptors.intercept(new TestService(), interceptor))
+                        .build()
+                        .start();
         channel = InProcessChannelBuilder.forName(name).directExecutor().build();
 
         Logger logger = (Logger) LoggerFactory.getLogger(GrpcServerCallInterceptor.class);
@@ -83,7 +91,8 @@ class GrpcServerCallInterceptorTest {
         assertThat(MDC.get(RequestIds.MDC_KEY)).isNull();
         ILoggingEvent line = logs.list.getLast();
         assertThat(line.getLevel()).isEqualTo(Level.INFO);
-        assertThat(line.getFormattedMessage()).startsWith("RPC grpc.health.v1.Health/Check completed: OK in ");
+        assertThat(line.getFormattedMessage())
+                .startsWith("RPC grpc.health.v1.Health/Check completed: OK in ");
         assertThat(line.getMDCPropertyMap()).containsEntry(RequestIds.MDC_KEY, "req-1");
     }
 
@@ -108,10 +117,14 @@ class GrpcServerCallInterceptorTest {
     @Test
     void keepsTheStatusAServiceChoseAndLogsItAsAWarning() {
         assertThatThrownBy(() -> stub(new Metadata()).check(request("missing")))
-                .isInstanceOfSatisfying(StatusRuntimeException.class, error -> {
-                    assertThat(error.getStatus().getCode()).isEqualTo(Status.Code.NOT_FOUND);
-                    assertThat(error.getStatus().getDescription()).isEqualTo("Record not found.");
-                });
+                .isInstanceOfSatisfying(
+                        StatusRuntimeException.class,
+                        error -> {
+                            assertThat(error.getStatus().getCode())
+                                    .isEqualTo(Status.Code.NOT_FOUND);
+                            assertThat(error.getStatus().getDescription())
+                                    .isEqualTo("Record not found.");
+                        });
 
         ILoggingEvent line = logs.list.getLast();
         assertThat(line.getLevel()).isEqualTo(Level.WARN);
@@ -122,19 +135,25 @@ class GrpcServerCallInterceptorTest {
     @Test
     void givesKnownErrorsTheirStatus() {
         assertThatThrownBy(() -> stub(new Metadata()).check(request("bad")))
-                .isInstanceOfSatisfying(StatusRuntimeException.class, error -> {
-                    assertThat(error.getStatus().getCode()).isEqualTo(Status.Code.INVALID_ARGUMENT);
-                    assertThat(error.getStatus().getDescription()).isEqualTo("Bad input.");
-                });
+                .isInstanceOfSatisfying(
+                        StatusRuntimeException.class,
+                        error -> {
+                            assertThat(error.getStatus().getCode())
+                                    .isEqualTo(Status.Code.INVALID_ARGUMENT);
+                            assertThat(error.getStatus().getDescription()).isEqualTo("Bad input.");
+                        });
     }
 
     @Test
     void hidesUnexpectedErrorsAndLogsThemWithTheirStack() {
         assertThatThrownBy(() -> stub(new Metadata()).check(request("boom")))
-                .isInstanceOfSatisfying(StatusRuntimeException.class, error -> {
-                    assertThat(error.getStatus().getCode()).isEqualTo(Status.Code.INTERNAL);
-                    assertThat(error.getStatus().getDescription()).isEqualTo(GrpcErrorTranslator.INTERNAL_ERROR);
-                });
+                .isInstanceOfSatisfying(
+                        StatusRuntimeException.class,
+                        error -> {
+                            assertThat(error.getStatus().getCode()).isEqualTo(Status.Code.INTERNAL);
+                            assertThat(error.getStatus().getDescription())
+                                    .isEqualTo(GrpcErrorTranslator.INTERNAL_ERROR);
+                        });
 
         ILoggingEvent line = logs.list.getLast();
         assertThat(line.getLevel()).isEqualTo(Level.ERROR);
@@ -144,9 +163,11 @@ class GrpcServerCallInterceptorTest {
     @Test
     void translatesAnErrorThatAnotherLayerTurnedIntoUnknown() {
         assertThatThrownBy(() -> stub(new Metadata()).check(request("unknown")))
-                .isInstanceOfSatisfying(StatusRuntimeException.class, error -> assertThat(
-                                error.getStatus().getCode())
-                        .isEqualTo(Status.Code.INVALID_ARGUMENT));
+                .isInstanceOfSatisfying(
+                        StatusRuntimeException.class,
+                        error ->
+                                assertThat(error.getStatus().getCode())
+                                        .isEqualTo(Status.Code.INVALID_ARGUMENT));
     }
 
     @Test
@@ -158,7 +179,8 @@ class GrpcServerCallInterceptorTest {
     }
 
     private HealthGrpc.HealthBlockingStub stub(Metadata headers) {
-        return HealthGrpc.newBlockingStub(channel).withInterceptors(MetadataUtils.newAttachHeadersInterceptor(headers));
+        return HealthGrpc.newBlockingStub(channel)
+                .withInterceptors(MetadataUtils.newAttachHeadersInterceptor(headers));
     }
 
     private static HealthCheckRequest request(String service) {
@@ -168,13 +190,20 @@ class GrpcServerCallInterceptorTest {
     private final class TestService extends HealthGrpc.HealthImplBase {
 
         @Override
-        public void check(HealthCheckRequest request, StreamObserver<HealthCheckResponse> observer) {
+        public void check(
+                HealthCheckRequest request, StreamObserver<HealthCheckResponse> observer) {
             switch (request.getService()) {
-                case "missing" -> throw Status.NOT_FOUND.withDescription("Record not found.").asRuntimeException();
+                case "missing" ->
+                        throw Status.NOT_FOUND
+                                .withDescription("Record not found.")
+                                .asRuntimeException();
                 case "bad" -> throw new IllegalArgumentException("Bad input.");
                 case "boom" -> throw new IllegalStateException("db-1.internal refused");
-                case "unknown" -> observer.onError(
-                        Status.UNKNOWN.withCause(new IllegalArgumentException("Bad.")).asRuntimeException());
+                case "unknown" ->
+                        observer.onError(
+                                Status.UNKNOWN
+                                        .withCause(new IllegalArgumentException("Bad."))
+                                        .asRuntimeException());
                 case "late" -> {
                     observer.onNext(serving());
                     observer.onCompleted();
@@ -191,7 +220,8 @@ class GrpcServerCallInterceptorTest {
         }
 
         @Override
-        public void watch(HealthCheckRequest request, StreamObserver<HealthCheckResponse> observer) {
+        public void watch(
+                HealthCheckRequest request, StreamObserver<HealthCheckResponse> observer) {
             observer.onNext(serving());
             observer.onCompleted();
         }

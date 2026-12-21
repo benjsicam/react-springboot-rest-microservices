@@ -46,7 +46,8 @@ public class CommentsGrpcService extends CommentsServiceGrpc.CommentsServiceImpl
     private final RecordStore<CommentEntity, Comment> comments;
     private final PostVisibilityService visibility;
 
-    public CommentsGrpcService(RecordStore<CommentEntity, Comment> comments, PostVisibilityService visibility) {
+    public CommentsGrpcService(
+            RecordStore<CommentEntity, Comment> comments, PostVisibilityService visibility) {
         this.comments = comments;
         this.visibility = visibility;
     }
@@ -54,9 +55,14 @@ public class CommentsGrpcService extends CommentsServiceGrpc.CommentsServiceImpl
     @Override
     public void findMany(Query request, StreamObserver<FindCommentsPayload> responseObserver) {
         Connection<Comment> page = comments.findMany(QueryArguments.from(request));
-        FindCommentsPayload.Builder payload = FindCommentsPayload.newBuilder().setPageInfo(pageInfo(page));
-        page.edges().forEach(edge -> payload.addEdges(
-                CommentEdge.newBuilder().setNode(edge.node()).setCursor(edge.cursor())));
+        FindCommentsPayload.Builder payload =
+                FindCommentsPayload.newBuilder().setPageInfo(pageInfo(page));
+        page.edges()
+                .forEach(edge ->
+                        payload.addEdges(
+                                CommentEdge.newBuilder()
+                                        .setNode(edge.node())
+                                        .setCursor(edge.cursor())));
         reply(responseObserver, payload.build());
     }
 
@@ -72,7 +78,9 @@ public class CommentsGrpcService extends CommentsServiceGrpc.CommentsServiceImpl
 
     @Override
     public void count(Query request, StreamObserver<Count> responseObserver) {
-        reply(responseObserver, countOf(comments.count(QueryArguments.parseWhere(request.getWhere()))));
+        reply(
+                responseObserver,
+                countOf(comments.count(QueryArguments.parseWhere(request.getWhere()))));
     }
 
     @Override
@@ -88,35 +96,45 @@ public class CommentsGrpcService extends CommentsServiceGrpc.CommentsServiceImpl
 
     @Override
     public void update(UpdateCommentInput request, StreamObserver<Comment> responseObserver) {
-        Comment current = comments.findUnique(request.getId()).orElseThrow(RecordNotFoundException::new);
+        Comment current =
+                comments.findUnique(request.getId()).orElseThrow(RecordNotFoundException::new);
         if (!current.getAuthor().equals(GrpcMetadataKeys.USER_CONTEXT.get())) {
             throw Status.PERMISSION_DENIED.withDescription(NOT_ALLOWED).asRuntimeException();
         }
 
         Comment data = request.getData();
-        Set<String> fields = UpdateMask.fieldsToChange(request.getUpdateMask(), data, WRITABLE_FIELDS);
-        Comment updated = comments.update(request.getId(), comment -> {
-            if (fields.contains("text")) {
-                comment.setText(data.hasText() ? data.getText() : null);
-            }
-        });
+        Set<String> fields =
+                UpdateMask.fieldsToChange(request.getUpdateMask(), data, WRITABLE_FIELDS);
+        Comment updated =
+                comments.update(
+                        request.getId(),
+                        comment -> {
+                            if (fields.contains("text")) {
+                                comment.setText(data.hasText() ? data.getText() : null);
+                            }
+                        });
         reply(responseObserver, updated);
     }
 
     @Override
     public void deleteMany(Query request, StreamObserver<Count> responseObserver) {
-        reply(responseObserver, countOf(comments.deleteMany(QueryArguments.parseWhere(request.getWhere()))));
+        reply(
+                responseObserver,
+                countOf(comments.deleteMany(QueryArguments.parseWhere(request.getWhere()))));
     }
 
     @Override
     public void setPostVisibility(PostVisibility request, StreamObserver<Count> responseObserver) {
         if (request.getPost().isEmpty() || request.getAuthor().isEmpty()) {
-            throw Status.INVALID_ARGUMENT.withDescription(ErrorMessages.INVALID_DATA).asRuntimeException();
+            throw Status.INVALID_ARGUMENT
+                    .withDescription(ErrorMessages.INVALID_DATA)
+                    .asRuntimeException();
         }
-        int changed = visibility.setPostVisibility(
-                WhereTranslator.toUuid(request.getPost()),
-                request.getDraft(),
-                WhereTranslator.toUuid(request.getAuthor()));
+        int changed =
+                visibility.setPostVisibility(
+                        WhereTranslator.toUuid(request.getPost()),
+                        request.getDraft(),
+                        WhereTranslator.toUuid(request.getAuthor()));
         reply(responseObserver, countOf(changed));
     }
 

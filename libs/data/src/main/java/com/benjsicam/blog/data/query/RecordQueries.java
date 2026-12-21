@@ -44,7 +44,11 @@ public class RecordQueries<T> {
     private final WhereTranslator translator;
     private final Function<T, UUID> idOf;
 
-    public RecordQueries(EntityManager entityManager, Class<T> entityClass, EntityFields fields, Function<T, UUID> idOf) {
+    public RecordQueries(
+            EntityManager entityManager,
+            Class<T> entityClass,
+            EntityFields fields,
+            Function<T, UUID> idOf) {
         this.entityManager = entityManager;
         this.entityClass = entityClass;
         this.fields = fields;
@@ -90,7 +94,8 @@ public class RecordQueries<T> {
             if (cursor.isEmpty()) {
                 return Connection.of(List.of(), cursorId, true, false);
             }
-            List<T> records = new ArrayList<>(find(arguments.where(), reversed, cursor.get(), take + 1));
+            List<T> records =
+                    new ArrayList<>(find(arguments.where(), reversed, cursor.get(), take + 1));
             boolean hasPreviousPage = records.size() > take;
             List<T> page = new ArrayList<>(first(records, take));
             Collections.reverse(page);
@@ -106,7 +111,8 @@ public class RecordQueries<T> {
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
         CriteriaQuery<T> query = cb.createQuery(entityClass);
         Root<T> root = query.from(entityClass);
-        query.where(translator.toPredicate(where, root, cb)).orderBy(cb.asc(root.get(EntityFields.ID)));
+        query.where(translator.toPredicate(where, root, cb))
+                .orderBy(cb.asc(root.get(EntityFields.ID)));
         return entityManager.createQuery(query).setMaxResults(1).getResultList().stream()
                 .findFirst();
     }
@@ -138,7 +144,8 @@ public class RecordQueries<T> {
         return entityManager.createQuery(delete).executeUpdate();
     }
 
-    private List<T> find(@Nullable JsonNode where, List<SortField> order, @Nullable Tuple cursor, int limit) {
+    private List<T> find(
+            @Nullable JsonNode where, List<SortField> order, @Nullable Tuple cursor, int limit) {
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
         CriteriaQuery<T> query = cb.createQuery(entityClass);
         Root<T> root = query.from(entityClass);
@@ -177,7 +184,12 @@ public class RecordQueries<T> {
             for (int previous = 0; previous < index; previous++) {
                 terms.add(same(cb, root.get(order.get(previous).field()), cursor.get(previous)));
             }
-            terms.add(beyond(cb, root.get(order.get(index).field()), order.get(index).ascending(), cursor.get(index)));
+            terms.add(
+                    beyond(
+                            cb,
+                            root.get(order.get(index).field()),
+                            order.get(index).ascending(),
+                            cursor.get(index)));
             alternatives.add(cb.and(terms.toArray(new Predicate[0])));
         }
         return cb.or(alternatives.toArray(new Predicate[0]));
@@ -189,11 +201,15 @@ public class RecordQueries<T> {
 
     // The sort fields are comparable: strings, numbers, booleans, UUIDs and timestamps
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static Predicate beyond(CriteriaBuilder cb, Path<Object> path, boolean ascending, @Nullable Object value) {
+    private static Predicate beyond(
+            CriteriaBuilder cb, Path<Object> path, boolean ascending, @Nullable Object value) {
         Expression<Comparable> field = (Expression) path;
         if (ascending) {
-            // Nulls come last: after a value come the greater values, then the nulls; nothing comes after a null
-            return value == null ? cb.disjunction() : cb.or(cb.greaterThan(field, (Comparable) value), cb.isNull(path));
+            // Nulls come last: after a value come the greater values, then the nulls; nothing comes
+            // after a null
+            return value == null
+                    ? cb.disjunction()
+                    : cb.or(cb.greaterThan(field, (Comparable) value), cb.isNull(path));
         }
         // Nulls come first: after a null come all the values; after a value, the smaller ones
         return value == null ? cb.isNotNull(path) : cb.lessThan(field, (Comparable) value);

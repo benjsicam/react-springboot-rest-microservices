@@ -22,5 +22,6 @@ public record SearchProperties(
      * @param username overrides the user of the url
      * @param password overrides the password of the url
      */
-    public record OpenSearch(@DefaultValue("http://localhost:9200") String url, String username, String password) {}
+    public record OpenSearch(
+            @DefaultValue("http://localhost:9200") String url, String username, String password) {}
 }

@@ -12,7 +12,12 @@ import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
 
 /** An ISO 8601 date and time with an offset, such as {@code 2026-12-21T08:00:00Z}, as the microservices read them. */
-@Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.RECORD_COMPONENT, ElementType.TYPE_USE})
+@Target({
+    ElementType.FIELD,
+    ElementType.PARAMETER,
+    ElementType.RECORD_COMPONENT,
+    ElementType.TYPE_USE
+})
 @Retention(RetentionPolicy.RUNTIME)
 @Constraint(validatedBy = DateTime.Validator.class)
 public @interface DateTime {

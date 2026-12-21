@@ -1,11 +1,11 @@
 package com.benjsicam.blog.users;
 
 import com.benjsicam.blog.data.cache.EntityCache;
+import com.benjsicam.blog.data.jpa.Timestamps;
 import com.benjsicam.blog.data.search.SearchSource;
 import com.benjsicam.blog.data.store.RecordStore;
 import com.benjsicam.blog.proto.search.RecordType;
 import com.benjsicam.blog.proto.search.SearchDocument;
-import com.benjsicam.blog.data.jpa.Timestamps;
 import com.benjsicam.blog.proto.user.User;
 import jakarta.persistence.EntityManager;
 import java.util.List;
@@ -19,7 +19,9 @@ class UsersConfiguration {
 
     @Bean
     RecordStore<UserEntity, User> userStore(
-            EntityManager entityManager, EntityCache cache, PlatformTransactionManager transactionManager) {
+            EntityManager entityManager,
+            EntityCache cache,
+            PlatformTransactionManager transactionManager) {
         return new RecordStore<>(
                 UserEntity.class,
                 "user",
@@ -46,11 +48,12 @@ class UsersConfiguration {
             public List<SearchDocument> load(List<UUID> ids) {
                 return users.findAllById(ids).stream()
                         .map(user -> {
-                            SearchDocument.Builder document = SearchDocument.newBuilder()
-                                    .setType(RecordType.RECORD_TYPE_USER)
-                                    .setId(user.getId().toString())
-                                    .setCreatedAt(Timestamps.format(user.getCreatedAt()))
-                                    .setDraft(false);
+                            SearchDocument.Builder document =
+                                    SearchDocument.newBuilder()
+                                            .setType(RecordType.RECORD_TYPE_USER)
+                                            .setId(user.getId().toString())
+                                            .setCreatedAt(Timestamps.format(user.getCreatedAt()))
+                                            .setDraft(false);
                             if (user.getName() != null) {
                                 document.setName(user.getName());
                             }

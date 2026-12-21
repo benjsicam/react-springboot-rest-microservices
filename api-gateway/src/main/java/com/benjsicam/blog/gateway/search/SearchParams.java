@@ -14,33 +14,48 @@ import org.hibernate.validator.constraints.UUID;
 public record SearchParams(
         @Parameter(
                         required = true,
-                        description = "Words to find, with typos forgiven and the last word completed; \"an exact"
-                                + " phrase\", -excluded, either | or, prefix*. 1 to " + SearchParams.Q_MAX_LENGTH
-                                + " characters.",
+                        description =
+                                "Words to find, with typos forgiven and the last word completed; \"an exact"
+                                        + " phrase\", -excluded, either | or, prefix*. 1 to "
+                                        + SearchParams.Q_MAX_LENGTH
+                                        + " characters.",
                         schema = @Schema(minLength = 1, maxLength = SearchParams.Q_MAX_LENGTH))
-                @NotNull
-                @Size(min = 1, max = SearchParams.Q_MAX_LENGTH)
-                String q,
-        @Parameter(description = "Only records of these types (every type by default)") List<SearchType> type,
-        @Parameter(description = "Only posts and comments by this user", schema = @Schema(format = "uuid")) @UUID
+                @NotNull @Size(min = 1, max = SearchParams.Q_MAX_LENGTH) String q,
+        @Parameter(description = "Only records of these types (every type by default)")
+                List<SearchType> type,
+        @Parameter(
+                        description = "Only posts and comments by this user",
+                        schema = @Schema(format = "uuid"))
+                @UUID
                 String author,
-        @Parameter(description = "Only records created at or after this time", schema = @Schema(format = "date-time"))
+        @Parameter(
+                        description = "Only records created at or after this time",
+                        schema = @Schema(format = "date-time"))
                 @DateTime
                 String from,
-        @Parameter(description = "Only records created before this time", schema = @Schema(format = "date-time"))
+        @Parameter(
+                        description = "Only records created before this time",
+                        schema = @Schema(format = "date-time"))
                 @DateTime
                 String to,
         @Parameter(
-                        description = "relevance: the best matches first, then the newest; newest: the newest first",
+                        description =
+                                "relevance: the best matches first, then the newest; newest: the newest first",
                         schema = @Schema(allOf = SearchSortOrder.class, defaultValue = "relevance"))
                 SearchSortOrder sort,
         @Parameter(
                         description = "The page size, between 1 and " + SearchParams.MAX_PAGE_SIZE,
-                        schema = @Schema(type = "integer", minimum = "1", maximum = "50", defaultValue = "20"))
-                @Min(1)
-                @Max(SearchParams.MAX_PAGE_SIZE)
-                Integer first,
-        @Parameter(description = "The page after this cursor (a previous page's pageInfo.endCursor)") String after) {
+                        schema =
+                                @Schema(
+                                        type = "integer",
+                                        minimum = "1",
+                                        maximum = "50",
+                                        defaultValue = "20"))
+                @Min(1) @Max(SearchParams.MAX_PAGE_SIZE) Integer first,
+        @Parameter(
+                        description =
+                                "The page after this cursor (a previous page's pageInfo.endCursor)")
+                String after) {
 
     /** The longest query. */
     public static final int Q_MAX_LENGTH = 200;

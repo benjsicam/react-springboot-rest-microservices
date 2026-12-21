@@ -43,8 +43,7 @@ class RecordQueriesIT {
         }
     }
 
-    @Autowired
-    private EntityManager entityManager;
+    @Autowired private EntityManager entityManager;
 
     private RecordQueries<Note> queries;
     private List<Note> notes;
@@ -74,17 +73,19 @@ class RecordQueriesIT {
         assertThat(ids(page)).containsExactlyElementsOf(sortedIds().subList(0, 3));
         assertThat(page.pageInfo().hasNextPage()).isTrue();
         assertThat(page.pageInfo().hasPreviousPage()).isFalse();
-        assertThat(page.pageInfo().startCursor()).isEqualTo(Cursors.encode(sortedIds().getFirst().toString()));
+        assertThat(page.pageInfo().startCursor())
+                .isEqualTo(Cursors.encode(sortedIds().getFirst().toString()));
     }
 
     @Test
     void walksEveryPageForwardAndBackwardInTheSameOrder() {
-        for (String orderBy : List.of(
-                "{\"rank\":\"asc\"}",
-                "{\"rank\":\"desc\"}",
-                "[{\"title\":\"asc\"},{\"body\":\"desc\"}]",
-                "[{\"published\":\"desc\"},{\"rank\":\"asc\"}]",
-                "{\"id\":\"desc\"}")) {
+        for (String orderBy :
+                List.of(
+                        "{\"rank\":\"asc\"}",
+                        "{\"rank\":\"desc\"}",
+                        "[{\"title\":\"asc\"},{\"body\":\"desc\"}]",
+                        "[{\"published\":\"desc\"},{\"rank\":\"asc\"}]",
+                        "{\"id\":\"desc\"}")) {
             List<UUID> all = ids(queries.findPage(arguments(null, orderBy, 100, null, null)));
             assertThat(all).hasSize(notes.size());
 
@@ -116,8 +117,10 @@ class RecordQueriesIT {
 
     @Test
     void sortsNullsLastGoingUpAndFirstGoingDown() {
-        List<Integer> up = ranks(queries.findPage(arguments(null, "{\"rank\":\"asc\"}", 10, null, null)));
-        List<Integer> down = ranks(queries.findPage(arguments(null, "{\"rank\":\"desc\"}", 10, null, null)));
+        List<Integer> up =
+                ranks(queries.findPage(arguments(null, "{\"rank\":\"asc\"}", 10, null, null)));
+        List<Integer> down =
+                ranks(queries.findPage(arguments(null, "{\"rank\":\"desc\"}", 10, null, null)));
 
         assertThat(up).containsExactly(1, 2, 3, 3, 5, null, null);
         assertThat(down).containsExactly(null, null, 5, 3, 3, 2, 1);
@@ -142,7 +145,8 @@ class RecordQueriesIT {
         assertThatThrownBy(() -> queries.findPage(arguments(null, null, 2, null, "not a cursor")))
                 .isInstanceOf(InvalidQueryException.class)
                 .hasMessage("Invalid cursor.");
-        assertThatThrownBy(() -> queries.findPage(arguments(null, null, 2, null, Cursors.encode("abc"))))
+        assertThatThrownBy(() ->
+                        queries.findPage(arguments(null, null, 2, null, Cursors.encode("abc"))))
                 .isInstanceOf(InvalidQueryException.class)
                 .hasMessage("Invalid cursor.");
     }
@@ -156,12 +160,15 @@ class RecordQueriesIT {
                 .containsExactly("beta", "zeta");
         assertThat(titles("{\"title\":{\"contains\":\"ET\"}}")).isEmpty();
         assertThat(titles("{\"title\":{\"startsWith\":\"E\"}}")).containsExactly("Epsilon");
-        assertThat(titles("{\"title\":{\"endsWith\":\"ta\"}}")).containsExactly("beta", "delta", "zeta");
-        assertThat(titles("{\"title\":{\"in\":[\"beta\",\"zeta\"]}}")).containsExactly("beta", "zeta");
+        assertThat(titles("{\"title\":{\"endsWith\":\"ta\"}}"))
+                .containsExactly("beta", "delta", "zeta");
+        assertThat(titles("{\"title\":{\"in\":[\"beta\",\"zeta\"]}}"))
+                .containsExactly("beta", "zeta");
         assertThat(titles("{\"title\":{\"in\":[]}}")).isEmpty();
         assertThat(titles("{\"title\":{\"notIn\":[]}}")).hasSize(7);
         assertThat(titles("{\"title\":{\"notIn\":[\"Alpha\"]}}")).hasSize(5);
-        assertThat(titles("{\"title\":{\"gte\":\"beta\",\"lte\":\"delta\"}}")).containsExactly("beta", "delta");
+        assertThat(titles("{\"title\":{\"gte\":\"beta\",\"lte\":\"delta\"}}"))
+                .containsExactly("beta", "delta");
         assertThat(titles("{\"title\":{\"not\":{\"startsWith\":\"A\"}}}")).hasSize(5);
         assertThat(titles("{\"title\":{\"not\":\"Alpha\"}}")).hasSize(5);
     }
@@ -185,12 +192,20 @@ class RecordQueriesIT {
     @Test
     void filtersNumbersBooleansIdsAndDates() {
         assertThat(titles("{\"rank\":3}")).containsExactly("Alpha", "delta");
-        assertThat(titles("{\"rank\":{\"gt\":2,\"lte\":5}}")).containsExactly("Alpha", "delta", "Alpha");
+        assertThat(titles("{\"rank\":{\"gt\":2,\"lte\":5}}"))
+                .containsExactly("Alpha", "delta", "Alpha");
         assertThat(titles("{\"rank\":{\"in\":[1,2]}}")).containsExactly("Gamma", "Epsilon");
         assertThat(titles("{\"published\":true}")).hasSize(4);
         assertThat(titles("{\"published\":{\"not\":true}}")).containsExactly("beta", "zeta");
-        assertThat(titles("{\"author\":\"" + BOB + "\"}")).containsExactly("beta", "Epsilon", "Alpha");
-        assertThat(titles("{\"author\":{\"in\":[\"" + BOB + "\"],\"not\":{\"equals\":\"" + ALICE + "\"}}}"))
+        assertThat(titles("{\"author\":\"" + BOB + "\"}"))
+                .containsExactly("beta", "Epsilon", "Alpha");
+        assertThat(
+                        titles(
+                                "{\"author\":{\"in\":[\""
+                                        + BOB
+                                        + "\"],\"not\":{\"equals\":\""
+                                        + ALICE
+                                        + "\"}}}"))
                 .hasSize(3);
         assertThat(titles("{\"createdAt\":{\"lt\":\"2000-01-01T00:00:00.000Z\"}}")).isEmpty();
         assertThat(titles("{\"createdAt\":{\"gte\":\"2000-01-01T00:00:00+08:00\"}}")).hasSize(7);
@@ -200,7 +215,8 @@ class RecordQueriesIT {
     void combinesFilters() {
         assertThat(titles("{\"AND\":[{\"published\":true},{\"author\":\"" + BOB + "\"}]}"))
                 .containsExactly("Epsilon", "Alpha");
-        assertThat(titles("{\"OR\":[{\"title\":\"beta\"},{\"rank\":1}]}")).containsExactly("beta", "Gamma");
+        assertThat(titles("{\"OR\":[{\"title\":\"beta\"},{\"rank\":1}]}"))
+                .containsExactly("beta", "Gamma");
         assertThat(titles("{\"OR\":{\"title\":\"beta\"}}")).containsExactly("beta");
         assertThat(titles("{\"OR\":[]}")).isEmpty();
         assertThat(titles("{\"AND\":[]}")).hasSize(7);
@@ -211,26 +227,28 @@ class RecordQueriesIT {
 
     @Test
     void refusesUnknownFieldsOperatorsAndValues() {
-        for (String where : List.of(
-                "{\"password\":\"x\"}",
-                "{\"title\":{\"like\":\"x\"}}",
-                "{\"title\":1}",
-                "{\"rank\":\"1\"}",
-                "{\"rank\":1.5}",
-                "{\"rank\":{\"contains\":\"1\"}}",
-                "{\"rank\":{\"mode\":\"insensitive\"}}",
-                "{\"title\":{\"mode\":\"loud\"}}",
-                "{\"published\":{\"gt\":false}}",
-                "{\"published\":\"yes\"}",
-                "{\"createdAt\":{\"lt\":\"yesterday\"}}",
-                "{\"title\":{\"in\":\"Alpha\"}}",
-                "{\"AND\":[1]}")) {
+        for (String where :
+                List.of(
+                        "{\"password\":\"x\"}",
+                        "{\"title\":{\"like\":\"x\"}}",
+                        "{\"title\":1}",
+                        "{\"rank\":\"1\"}",
+                        "{\"rank\":1.5}",
+                        "{\"rank\":{\"contains\":\"1\"}}",
+                        "{\"rank\":{\"mode\":\"insensitive\"}}",
+                        "{\"title\":{\"mode\":\"loud\"}}",
+                        "{\"published\":{\"gt\":false}}",
+                        "{\"published\":\"yes\"}",
+                        "{\"createdAt\":{\"lt\":\"yesterday\"}}",
+                        "{\"title\":{\"in\":\"Alpha\"}}",
+                        "{\"AND\":[1]}")) {
             assertThatThrownBy(() -> queries.count(json(where)))
                     .as(where)
                     .isInstanceOf(InvalidQueryException.class)
                     .hasMessage("Invalid query.");
         }
-        assertThatThrownBy(() -> queries.findPage(arguments(null, "{\"secret\":\"asc\"}", 1, null, null)))
+        assertThatThrownBy(() ->
+                        queries.findPage(arguments(null, "{\"secret\":\"asc\"}", 1, null, null)))
                 .isInstanceOf(InvalidQueryException.class);
         assertThatThrownBy(() -> queries.select(Set.of("title", "secret")))
                 .isInstanceOf(InvalidQueryException.class);
@@ -238,9 +256,13 @@ class RecordQueriesIT {
 
     @Test
     void refusesFiltersNestedTooDeep() {
-        String where = "{\"NOT\":".repeat(WhereTranslator.MAX_DEPTH + 2) + "{}" + "}".repeat(WhereTranslator.MAX_DEPTH + 2);
+        String where =
+                "{\"NOT\":".repeat(WhereTranslator.MAX_DEPTH + 2)
+                        + "{}"
+                        + "}".repeat(WhereTranslator.MAX_DEPTH + 2);
 
-        assertThatThrownBy(() -> queries.count(json(where))).isInstanceOf(InvalidQueryException.class);
+        assertThatThrownBy(() -> queries.count(json(where)))
+                .isInstanceOf(InvalidQueryException.class);
     }
 
     @Test
@@ -272,7 +294,10 @@ class RecordQueriesIT {
     }
 
     private List<UUID> sortedIds() {
-        return notes.stream().map(Note::getId).sorted(Comparator.comparing(UUID::toString)).toList();
+        return notes.stream()
+                .map(Note::getId)
+                .sorted(Comparator.comparing(UUID::toString))
+                .toList();
     }
 
     private static List<UUID> ids(Connection<Note> page) {
@@ -283,7 +308,8 @@ class RecordQueriesIT {
         return page.edges().stream().map(edge -> edge.node().getRank()).toList();
     }
 
-    private static QueryArguments arguments(String where, String orderBy, int take, String before, String after) {
+    private static QueryArguments arguments(
+            String where, String orderBy, int take, String before, String after) {
         return new QueryArguments(
                 Set.of(),
                 QueryArguments.parseWhere(where),

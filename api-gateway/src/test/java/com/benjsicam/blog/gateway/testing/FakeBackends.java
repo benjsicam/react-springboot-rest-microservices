@@ -67,7 +67,8 @@ public class FakeBackends {
             public <Q, R> ServerCall.Listener<Q> interceptCall(
                     ServerCall<Q, R> call, Metadata headers, ServerCallHandler<Q, R> next) {
                 String user = headers.get(GrpcMetadataKeys.USER);
-                return Contexts.interceptCall(Context.current().withValue(USER, user), call, headers, next);
+                return Contexts.interceptCall(
+                        Context.current().withValue(USER, user), call, headers, next);
             }
         };
     }
@@ -103,7 +104,8 @@ public class FakeBackends {
     }
 
     /** Answers a unary call with what a supplier gives, or the status of the error it throws. */
-    static <T> void answer(StreamObserver<T> observer, CallHooks hooks, String method, Supplier<T> response) {
+    static <T> void answer(
+            StreamObserver<T> observer, CallHooks hooks, String method, Supplier<T> response) {
         try {
             hooks.before(method);
             observer.onNext(response.get());
@@ -132,13 +134,22 @@ public class FakeBackends {
         @Override
         public void findMany(Query request, StreamObserver<FindUsersPayload> observer) {
             table.record("findMany", request);
-            answer(observer, hooks, "findMany", () -> {
-                FakeTable.Page<User> page = table.findMany(request);
-                FindUsersPayload.Builder payload = FindUsersPayload.newBuilder().setPageInfo(page.pageInfo());
-                page.nodes().forEach(node -> payload.addEdges(
-                        UserEdge.newBuilder().setNode(node).setCursor(node.getId())));
-                return payload.build();
-            });
+            answer(
+                    observer,
+                    hooks,
+                    "findMany",
+                    () -> {
+                        FakeTable.Page<User> page = table.findMany(request);
+                        FindUsersPayload.Builder payload =
+                                FindUsersPayload.newBuilder().setPageInfo(page.pageInfo());
+                        page.nodes()
+                                .forEach(node ->
+                                        payload.addEdges(
+                                                UserEdge.newBuilder()
+                                                        .setNode(node)
+                                                        .setCursor(node.getId())));
+                        return payload.build();
+                    });
         }
 
         @Override
@@ -162,34 +173,49 @@ public class FakeBackends {
         @Override
         public void create(CreateUserInput request, StreamObserver<User> observer) {
             table.record("create", request);
-            answer(observer, hooks, "create", () -> {
-                requireNewEmail(request.getEmail(), null);
-                return table.create(request);
-            });
+            answer(
+                    observer,
+                    hooks,
+                    "create",
+                    () -> {
+                        requireNewEmail(request.getEmail(), null);
+                        return table.create(request);
+                    });
         }
 
         @Override
         public void update(UpdateUserInput request, StreamObserver<User> observer) {
             table.record("update", request);
-            answer(observer, hooks, "update", () -> {
-                if (request.getData().hasEmail()) {
-                    requireNewEmail(request.getData().getEmail(), request.getId());
-                }
-                return table.update(request.getId(), request.getData(), request.getUpdateMask());
-            });
+            answer(
+                    observer,
+                    hooks,
+                    "update",
+                    () -> {
+                        if (request.getData().hasEmail()) {
+                            requireNewEmail(request.getData().getEmail(), request.getId());
+                        }
+                        return table.update(
+                                request.getId(), request.getData(), request.getUpdateMask());
+                    });
         }
 
         @Override
         public void deleteMany(Query request, StreamObserver<Count> observer) {
             table.record("deleteMany", request);
-            answer(observer, hooks, "deleteMany", () -> FakeBackends.count(table.deleteMany(request)));
+            answer(
+                    observer,
+                    hooks,
+                    "deleteMany",
+                    () -> FakeBackends.count(table.deleteMany(request)));
         }
 
         /** As the users service, whose emails are unique. */
         private void requireNewEmail(String email, String id) {
-            boolean taken = table.rows().stream()
-                    .anyMatch(row -> email.equals(row.path("email").asString(""))
-                            && !row.path("id").asString("").equals(id));
+            boolean taken =
+                    table.rows().stream()
+                            .anyMatch(row ->
+                                    email.equals(row.path("email").asString(""))
+                                            && !row.path("id").asString("").equals(id));
             if (taken) {
                 throw Status.ALREADY_EXISTS
                         .withDescription("Email already taken")
@@ -211,13 +237,22 @@ public class FakeBackends {
         @Override
         public void findMany(Query request, StreamObserver<FindPostsPayload> observer) {
             table.record("findMany", request);
-            answer(observer, hooks, "findMany", () -> {
-                FakeTable.Page<Post> page = table.findMany(request);
-                FindPostsPayload.Builder payload = FindPostsPayload.newBuilder().setPageInfo(page.pageInfo());
-                page.nodes().forEach(node -> payload.addEdges(
-                        PostEdge.newBuilder().setNode(node).setCursor(node.getId())));
-                return payload.build();
-            });
+            answer(
+                    observer,
+                    hooks,
+                    "findMany",
+                    () -> {
+                        FakeTable.Page<Post> page = table.findMany(request);
+                        FindPostsPayload.Builder payload =
+                                FindPostsPayload.newBuilder().setPageInfo(page.pageInfo());
+                        page.nodes()
+                                .forEach(node ->
+                                        payload.addEdges(
+                                                PostEdge.newBuilder()
+                                                        .setNode(node)
+                                                        .setCursor(node.getId())));
+                        return payload.build();
+                    });
         }
 
         @Override
@@ -247,14 +282,23 @@ public class FakeBackends {
         @Override
         public void update(UpdatePostInput request, StreamObserver<Post> observer) {
             table.record("update", request);
-            answer(observer, hooks, "update", () ->
-                    table.update(request.getId(), request.getData(), request.getUpdateMask()));
+            answer(
+                    observer,
+                    hooks,
+                    "update",
+                    () ->
+                            table.update(
+                                    request.getId(), request.getData(), request.getUpdateMask()));
         }
 
         @Override
         public void deleteMany(Query request, StreamObserver<Count> observer) {
             table.record("deleteMany", request);
-            answer(observer, hooks, "deleteMany", () -> FakeBackends.count(table.deleteMany(request)));
+            answer(
+                    observer,
+                    hooks,
+                    "deleteMany",
+                    () -> FakeBackends.count(table.deleteMany(request)));
         }
     }
 
@@ -271,13 +315,22 @@ public class FakeBackends {
         @Override
         public void findMany(Query request, StreamObserver<FindCommentsPayload> observer) {
             table.record("findMany", request);
-            answer(observer, hooks, "findMany", () -> {
-                FakeTable.Page<Comment> page = table.findMany(request);
-                FindCommentsPayload.Builder payload = FindCommentsPayload.newBuilder().setPageInfo(page.pageInfo());
-                page.nodes().forEach(node -> payload.addEdges(
-                        CommentEdge.newBuilder().setNode(node).setCursor(node.getId())));
-                return payload.build();
-            });
+            answer(
+                    observer,
+                    hooks,
+                    "findMany",
+                    () -> {
+                        FakeTable.Page<Comment> page = table.findMany(request);
+                        FindCommentsPayload.Builder payload =
+                                FindCommentsPayload.newBuilder().setPageInfo(page.pageInfo());
+                        page.nodes()
+                                .forEach(node ->
+                                        payload.addEdges(
+                                                CommentEdge.newBuilder()
+                                                        .setNode(node)
+                                                        .setCursor(node.getId())));
+                        return payload.build();
+                    });
         }
 
         @Override
@@ -307,35 +360,50 @@ public class FakeBackends {
         @Override
         public void update(UpdateCommentInput request, StreamObserver<Comment> observer) {
             table.record("update", request);
-            answer(observer, hooks, "update", () ->
-                    table.update(request.getId(), request.getData(), request.getUpdateMask()));
+            answer(
+                    observer,
+                    hooks,
+                    "update",
+                    () ->
+                            table.update(
+                                    request.getId(), request.getData(), request.getUpdateMask()));
         }
 
         @Override
         public void deleteMany(Query request, StreamObserver<Count> observer) {
             table.record("deleteMany", request);
-            answer(observer, hooks, "deleteMany", () -> FakeBackends.count(table.deleteMany(request)));
+            answer(
+                    observer,
+                    hooks,
+                    "deleteMany",
+                    () -> FakeBackends.count(table.deleteMany(request)));
         }
 
         /** Records, on every comment of the post, whether it is a draft and who wrote it. */
         @Override
         public void setPostVisibility(PostVisibility request, StreamObserver<Count> observer) {
             table.record("setPostVisibility", request);
-            answer(observer, hooks, "setPostVisibility", () -> {
-                // As the comments service, which refuses a post or author left empty
-                if (request.getPost().isEmpty() || request.getAuthor().isEmpty()) {
-                    throw Status.INVALID_ARGUMENT.withDescription("Invalid data.").asRuntimeException();
-                }
-                int count = 0;
-                for (var row : table.rows()) {
-                    if (request.getPost().equals(row.path("post").asString(""))) {
-                        row.put("postDraft", request.getDraft());
-                        row.put("postAuthor", request.getAuthor());
-                        count++;
-                    }
-                }
-                return FakeBackends.count(count);
-            });
+            answer(
+                    observer,
+                    hooks,
+                    "setPostVisibility",
+                    () -> {
+                        // As the comments service, which refuses a post or author left empty
+                        if (request.getPost().isEmpty() || request.getAuthor().isEmpty()) {
+                            throw Status.INVALID_ARGUMENT
+                                    .withDescription("Invalid data.")
+                                    .asRuntimeException();
+                        }
+                        int count = 0;
+                        for (var row : table.rows()) {
+                            if (request.getPost().equals(row.path("post").asString(""))) {
+                                row.put("postDraft", request.getDraft());
+                                row.put("postAuthor", request.getAuthor());
+                                count++;
+                            }
+                        }
+                        return FakeBackends.count(count);
+                    });
         }
     }
 
@@ -351,10 +419,14 @@ public class FakeBackends {
 
         @Override
         public void send(SendMailInput request, StreamObserver<SendMailPayload> observer) {
-            answer(observer, hooks, "send", () -> {
-                sent.add(request);
-                return SendMailPayload.newBuilder().setIsSent(true).build();
-            });
+            answer(
+                    observer,
+                    hooks,
+                    "send",
+                    () -> {
+                        sent.add(request);
+                        return SendMailPayload.newBuilder().setIsSent(true).build();
+                    });
         }
     }
 
@@ -388,9 +460,13 @@ public class FakeBackends {
         }
 
         @Override
-        public void check(HealthCheckRequest request, StreamObserver<HealthCheckResponse> observer) {
-            answer(observer, hooks, "check", () ->
-                    HealthCheckResponse.newBuilder().setStatus(status).build());
+        public void check(
+                HealthCheckRequest request, StreamObserver<HealthCheckResponse> observer) {
+            answer(
+                    observer,
+                    hooks,
+                    "check",
+                    () -> HealthCheckResponse.newBuilder().setStatus(status).build());
         }
     }
 }

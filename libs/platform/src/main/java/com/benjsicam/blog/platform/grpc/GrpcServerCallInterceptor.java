@@ -56,21 +56,25 @@ public class GrpcServerCallInterceptor implements ServerInterceptor {
         String method = call.getMethodDescriptor().getFullMethodName();
         LoggingServerCall<ReqT, RespT> loggingCall =
                 new LoggingServerCall<>(call, method, quietMethods.contains(method));
-        Context context = Context.current()
-                .withValues(
-                        GrpcMetadataKeys.REQUEST_ID_CONTEXT,
-                        requestId,
-                        GrpcMetadataKeys.USER_CONTEXT,
-                        user == null ? "" : user);
+        Context context =
+                Context.current()
+                        .withValues(
+                                GrpcMetadataKeys.REQUEST_ID_CONTEXT,
+                                requestId,
+                                GrpcMetadataKeys.USER_CONTEXT,
+                                user == null ? "" : user);
 
-        ServerCall.Listener<ReqT> listener = withRequestId(requestId, () -> {
-            try {
-                return Contexts.interceptCall(context, loggingCall, headers, next);
-            } catch (RuntimeException error) {
-                loggingCall.fail(error);
-                return new ServerCall.Listener<ReqT>() {};
-            }
-        });
+        ServerCall.Listener<ReqT> listener =
+                withRequestId(
+                        requestId,
+                        () -> {
+                            try {
+                                return Contexts.interceptCall(context, loggingCall, headers, next);
+                            } catch (RuntimeException error) {
+                                loggingCall.fail(error);
+                                return new ServerCall.Listener<ReqT>() {};
+                            }
+                        });
         return new RequestIdListener<>(listener, loggingCall, requestId);
     }
 
@@ -91,7 +95,10 @@ public class GrpcServerCallInterceptor implements ServerInterceptor {
         private final String requestId;
         private boolean tagged;
 
-        RequestIdListener(ServerCall.Listener<ReqT> delegate, LoggingServerCall<ReqT, RespT> call, String requestId) {
+        RequestIdListener(
+                ServerCall.Listener<ReqT> delegate,
+                LoggingServerCall<ReqT, RespT> call,
+                String requestId) {
             super(delegate);
             this.call = call;
             this.requestId = requestId;
@@ -125,7 +132,8 @@ public class GrpcServerCallInterceptor implements ServerInterceptor {
         private void run(Runnable callback) {
             MDC.put(RequestIds.MDC_KEY, requestId);
             try {
-                // The span of the call is current in its callbacks (not before), when the service traces its calls
+                // The span of the call is current in its callbacks (not before), when the service
+                // traces its calls
                 if (!tagged) {
                     tagged = true;
                     spanTagger.accept(requestId);
@@ -194,7 +202,12 @@ public class GrpcServerCallInterceptor implements ServerInterceptor {
                         .addKeyValue("code", code)
                         .addKeyValue("durationMs", durationMs)
                         .addKeyValue("reason", status.getDescription())
-                        .log("RPC {} failed: {} in {} ms ({})", method, code, durationMs, status.getDescription());
+                        .log(
+                                "RPC {} failed: {} in {} ms ({})",
+                                method,
+                                code,
+                                durationMs,
+                                status.getDescription());
             } else {
                 log.atError()
                         .setCause(status.getCause())

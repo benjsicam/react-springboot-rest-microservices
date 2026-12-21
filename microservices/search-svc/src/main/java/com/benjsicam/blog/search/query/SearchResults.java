@@ -25,9 +25,13 @@ public final class SearchResults {
 
     public static SearchPayload of(SearchQuery query, SearchResponse<HitSource> response) {
         List<Hit<HitSource>> hits = response.hits().hits();
-        SearchPayload.Builder payload = SearchPayload.newBuilder()
-                .setTotalCount(response.hits().total() == null ? 0 : response.hits().total().value())
-                .setHasNextPage(hits.size() > query.size());
+        SearchPayload.Builder payload =
+                SearchPayload.newBuilder()
+                        .setTotalCount(
+                                response.hits().total() == null
+                                        ? 0
+                                        : response.hits().total().value())
+                        .setHasNextPage(hits.size() > query.size());
         for (Hit<HitSource> hit : hits.subList(0, Math.min(hits.size(), query.size()))) {
             payload.addHits(hit(query, hit));
         }
@@ -35,16 +39,20 @@ public final class SearchResults {
     }
 
     private static SearchHit hit(SearchQuery query, Hit<HitSource> hit) {
-        SearchHit.Builder result = SearchHit.newBuilder()
-                .setType(IndexedDocument.recordType(hit.source().type()))
-                .setId(hit.source().id())
-                .setScore(hit.score() == null ? 0 : hit.score().floatValue())
-                .setCursor(SearchCursors.encode(query.sort(), hit.sort()));
+        SearchHit.Builder result =
+                SearchHit.newBuilder()
+                        .setType(IndexedDocument.recordType(hit.source().type()))
+                        .setId(hit.source().id())
+                        .setScore(hit.score() == null ? 0 : hit.score().floatValue())
+                        .setCursor(SearchCursors.encode(query.sort(), hit.sort()));
         Map<String, List<String>> highlights = hit.highlight();
         for (String field : HIGHLIGHTED) {
             List<String> fragments = highlights.get(field);
             if (fragments != null && !fragments.isEmpty()) {
-                result.addHighlights(Highlight.newBuilder().setField(field).addAllParts(parts(fragments.getFirst())));
+                result.addHighlights(
+                        Highlight.newBuilder()
+                                .setField(field)
+                                .addAllParts(parts(fragments.getFirst())));
             }
         }
         return result.build();

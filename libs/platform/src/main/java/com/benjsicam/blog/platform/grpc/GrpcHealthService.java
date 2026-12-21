@@ -39,20 +39,23 @@ public class GrpcHealthService extends HealthGrpc.HealthImplBase {
      * @param checks what the service needs to serve
      * @param services the gRPC services of the server, read on the first check (they include this one)
      */
-    public GrpcHealthService(List<ReadinessCheck> checks, Supplier<List<BindableService>> services) {
+    public GrpcHealthService(
+            List<ReadinessCheck> checks, Supplier<List<BindableService>> services) {
         this.checks = List.copyOf(checks);
         this.services = services;
     }
 
     @Override
-    public void check(HealthCheckRequest request, StreamObserver<HealthCheckResponse> responseObserver) {
+    public void check(
+            HealthCheckRequest request, StreamObserver<HealthCheckResponse> responseObserver) {
         responseObserver.onNext(response(statusOf(request.getService())));
         responseObserver.onCompleted();
     }
 
     /** Answers once, with the status a check would give, as grpc_health_probe and kubelet only check. */
     @Override
-    public void watch(HealthCheckRequest request, StreamObserver<HealthCheckResponse> responseObserver) {
+    public void watch(
+            HealthCheckRequest request, StreamObserver<HealthCheckResponse> responseObserver) {
         check(request, responseObserver);
     }
 

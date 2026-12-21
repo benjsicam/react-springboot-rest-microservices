@@ -41,13 +41,15 @@ public class DataAutoConfiguration {
      */
     @Bean
     LettuceClientOptionsBuilderCustomizer rejectCommandsWhileDisconnected() {
-        return builder -> builder.disconnectedBehavior(ClientOptions.DisconnectedBehavior.REJECT_COMMANDS);
+        return builder ->
+                builder.disconnectedBehavior(ClientOptions.DisconnectedBehavior.REJECT_COMMANDS);
     }
 
     @Bean
     @ConditionalOnBean(StringRedisTemplate.class)
     @ConditionalOnMissingBean
-    EntityCache entityCache(StringRedisTemplate redis, DataProperties properties, Environment environment) {
+    EntityCache entityCache(
+            StringRedisTemplate redis, DataProperties properties, Environment environment) {
         String service = environment.getProperty("spring.application.name", "service");
         return new EntityCache(redis, service, properties.cacheTtl());
     }

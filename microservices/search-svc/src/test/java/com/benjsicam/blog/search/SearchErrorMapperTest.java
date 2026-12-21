@@ -16,8 +16,9 @@ class SearchErrorMapperTest {
 
     @Test
     void answersUnavailableWhenOpenSearchIs() {
-        Status status = mapper.map(new SearchUnavailableException(new IllegalStateException("down")))
-                .orElseThrow();
+        Status status =
+                mapper.map(new SearchUnavailableException(new IllegalStateException("down")))
+                        .orElseThrow();
 
         assertThat(status.getCode()).isEqualTo(Status.Code.UNAVAILABLE);
         assertThat(status.getDescription()).isEqualTo("Search is unavailable.");
@@ -30,7 +31,9 @@ class SearchErrorMapperTest {
 
         assertThat(SearchUnavailableException.unavailable(refused)).isSameAs(refused);
         for (int status : new int[] {404, 429, 500}) {
-            assertThat(SearchUnavailableException.unavailable(new OpenSearchStatusException(status, "x")))
+            assertThat(
+                            SearchUnavailableException.unavailable(
+                                    new OpenSearchStatusException(status, "x")))
                     .isInstanceOf(SearchUnavailableException.class);
         }
         SearchUnavailableException unavailable = new SearchUnavailableException(refused);
@@ -40,11 +43,13 @@ class SearchErrorMapperTest {
 
     @Test
     void indexesRecordsWithoutTheMarksOfAHighlight() {
-        IndexedDocument document = IndexedDocument.from(SearchDocument.newBuilder()
-                .setType(RecordType.RECORD_TYPE_COMMENT)
-                .setId("1")
-                .setText("a \uE000fake\uE001 match")
-                .build());
+        IndexedDocument document =
+                IndexedDocument.from(
+                        SearchDocument.newBuilder()
+                                .setType(RecordType.RECORD_TYPE_COMMENT)
+                                .setId("1")
+                                .setText("a \uE000fake\uE001 match")
+                                .build());
 
         assertThat(document.type()).isEqualTo("comment");
         assertThat(document.key()).isEqualTo("comment:1");
@@ -52,6 +57,7 @@ class SearchErrorMapperTest {
         assertThat(document.author()).isNull();
         assertThat(document.title()).isNull();
         assertThat(IndexedDocument.typeName(RecordType.RECORD_TYPE_UNSPECIFIED)).isNull();
-        assertThat(IndexedDocument.recordType("other")).isEqualTo(RecordType.RECORD_TYPE_UNSPECIFIED);
+        assertThat(IndexedDocument.recordType("other"))
+                .isEqualTo(RecordType.RECORD_TYPE_UNSPECIFIED);
     }
 }

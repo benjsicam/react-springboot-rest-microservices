@@ -1,13 +1,13 @@
 package com.benjsicam.blog.gateway.search;
 
-import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.benjsicam.blog.gateway.comments.CommentDto;
 import com.benjsicam.blog.gateway.posts.PostDto;
 import com.benjsicam.blog.gateway.users.PublicUserDto;
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.benjsicam.blog.proto.search.Highlight;
 import com.benjsicam.blog.proto.search.HighlightPart;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.media.Schema.RequiredMode;
 import java.util.List;
@@ -16,9 +16,13 @@ import java.util.List;
 @JsonInclude(Include.NON_NULL)
 public record SearchResultDto(
         @Schema(requiredMode = RequiredMode.REQUIRED) SearchType type,
-        @Schema(requiredMode = RequiredMode.REQUIRED, description = "How well the record matches the query")
+        @Schema(
+                        requiredMode = RequiredMode.REQUIRED,
+                        description = "How well the record matches the query")
                 float score,
-        @Schema(requiredMode = RequiredMode.REQUIRED, description = "The after of the results that follow this one")
+        @Schema(
+                        requiredMode = RequiredMode.REQUIRED,
+                        description = "The after of the results that follow this one")
                 String cursor,
         @Schema(requiredMode = RequiredMode.REQUIRED) List<HighlightDto> highlights,
         @JsonPropertyDescription("The post, with its author, when type is post") PostDto post,
@@ -28,10 +32,13 @@ public record SearchResultDto(
 
     @Schema(
             name = "Highlight",
-            description = "The text of a field around what the query matched: a title or name whole, a body or comment"
-                    + " cut to about 160 characters")
+            description =
+                    "The text of a field around what the query matched: a title or name whole, a body or comment"
+                            + " cut to about 160 characters")
     public record HighlightDto(
-            @Schema(requiredMode = RequiredMode.REQUIRED, allowableValues = {"title", "body", "text", "name"})
+            @Schema(
+                            requiredMode = RequiredMode.REQUIRED,
+                            allowableValues = {"title", "body", "text", "name"})
                     String field,
             @Schema(requiredMode = RequiredMode.REQUIRED) List<HighlightPartDto> parts) {
 
@@ -42,10 +49,14 @@ public record SearchResultDto(
         }
     }
 
-    @Schema(name = "HighlightPart", description = "A part of a field's text, which the query matched or not")
+    @Schema(
+            name = "HighlightPart",
+            description = "A part of a field's text, which the query matched or not")
     public record HighlightPartDto(
             @Schema(requiredMode = RequiredMode.REQUIRED) String text,
-            @Schema(requiredMode = RequiredMode.REQUIRED, description = "Whether the query matched this part")
+            @Schema(
+                            requiredMode = RequiredMode.REQUIRED,
+                            description = "Whether the query matched this part")
                     boolean match) {
 
         static HighlightPartDto from(HighlightPart part) {

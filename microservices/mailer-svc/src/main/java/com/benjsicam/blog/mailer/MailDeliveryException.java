@@ -18,7 +18,9 @@ public class MailDeliveryException extends RuntimeException {
 
     private static String describe(Throwable failure, String to) {
         List<String> causes = new ArrayList<>();
-        for (Throwable cause = failure; cause != null && causes.size() < 10; cause = cause.getCause()) {
+        for (Throwable cause = failure;
+                cause != null && causes.size() < 10;
+                cause = cause.getCause()) {
             String message = Addresses.redact(cause.getMessage(), to);
             causes.add(cause.getClass().getName() + (message == null ? "" : ": " + message));
         }

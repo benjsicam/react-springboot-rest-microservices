@@ -29,6 +29,8 @@ public class SearchUnavailableException extends RuntimeException {
                 && answer.status() < 500) {
             return answer;
         }
-        return error instanceof SearchUnavailableException ? error : new SearchUnavailableException(error);
+        return error instanceof SearchUnavailableException
+                ? error
+                : new SearchUnavailableException(error);
     }
 }

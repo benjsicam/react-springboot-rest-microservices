@@ -20,7 +20,11 @@ public class AuthService {
     private final TokenVersions tokenVersions;
     private final Clock clock;
 
-    public AuthService(AuthTokens tokens, RefreshSessions refreshSessions, TokenVersions tokenVersions, Clock clock) {
+    public AuthService(
+            AuthTokens tokens,
+            RefreshSessions refreshSessions,
+            TokenVersions tokenVersions,
+            Clock clock) {
         this.tokens = tokens;
         this.refreshSessions = refreshSessions;
         this.tokenVersions = tokenVersions;
@@ -72,12 +76,15 @@ public class AuthService {
     public Optional<SessionTokens> rotateSession(RefreshClaims claims) {
         String nextTokenId = UUID.randomUUID().toString();
         IssuedToken refreshToken =
-                tokens.issueRefreshToken(claims.userId(), claims.session(), nextTokenId, claims.version());
-        if (!refreshSessions.rotate(claims.session(), claims.tokenId(), nextTokenId, ttlOf(refreshToken))) {
+                tokens.issueRefreshToken(
+                        claims.userId(), claims.session(), nextTokenId, claims.version());
+        if (!refreshSessions.rotate(
+                claims.session(), claims.tokenId(), nextTokenId, ttlOf(refreshToken))) {
             return Optional.empty();
         }
         return Optional.of(
-                new SessionTokens(tokens.issueAccessToken(claims.userId(), claims.version()), refreshToken));
+                new SessionTokens(
+                        tokens.issueAccessToken(claims.userId(), claims.version()), refreshToken));
     }
 
     /** Ends the session of a refresh token, so that a copy of it stops working; nothing for a token that is not valid. */

@@ -46,10 +46,11 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 public class SecurityConfiguration {
 
     /** Swagger UI, outside production, needs inline scripts: the API itself answers JSON only. */
-    private static final String CONTENT_SECURITY_POLICY = "default-src 'self';base-uri 'self';"
-            + "font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;"
-            + "object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';"
-            + "upgrade-insecure-requests";
+    private static final String CONTENT_SECURITY_POLICY =
+            "default-src 'self';base-uri 'self';"
+                    + "font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;"
+                    + "object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';"
+                    + "upgrade-insecure-requests";
 
     @Bean
     SecurityFilterChain api(
@@ -64,43 +65,63 @@ public class SecurityConfiguration {
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)
                 .requestCache(AbstractHttpConfigurer::disable)
-                .sessionManagement(sessions -> sessions.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .sessionManagement(
+                        sessions -> sessions.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .headers(headers -> {
                     headers.frameOptions(frameOptions -> frameOptions.sameOrigin())
-                            .httpStrictTransportSecurity(hsts -> hsts.requestMatcher(AnyRequestMatcher.INSTANCE)
-                                    .maxAgeInSeconds(Duration.ofDays(365).toSeconds())
-                                    .includeSubDomains(true))
+                            .httpStrictTransportSecurity(hsts ->
+                                    hsts.requestMatcher(AnyRequestMatcher.INSTANCE)
+                                            .maxAgeInSeconds(Duration.ofDays(365).toSeconds())
+                                            .includeSubDomains(true))
                             .referrerPolicy(referrer -> referrer.policy(ReferrerPolicy.NO_REFERRER))
-                            .crossOriginOpenerPolicy(coop -> coop.policy(CrossOriginOpenerPolicy.SAME_ORIGIN))
-                            .crossOriginResourcePolicy(corp -> corp.policy(CrossOriginResourcePolicy.SAME_ORIGIN))
+                            .crossOriginOpenerPolicy(
+                                    coop -> coop.policy(CrossOriginOpenerPolicy.SAME_ORIGIN))
+                            .crossOriginResourcePolicy(
+                                    corp -> corp.policy(CrossOriginResourcePolicy.SAME_ORIGIN))
                             .addHeaderWriter(new StaticHeadersWriter("Origin-Agent-Cluster", "?1"))
-                            .addHeaderWriter(new StaticHeadersWriter("X-DNS-Prefetch-Control", "off"))
-                            .addHeaderWriter(new StaticHeadersWriter("X-Download-Options", "noopen"))
-                            .addHeaderWriter(new StaticHeadersWriter("X-Permitted-Cross-Domain-Policies", "none"));
+                            .addHeaderWriter(
+                                    new StaticHeadersWriter("X-DNS-Prefetch-Control", "off"))
+                            .addHeaderWriter(
+                                    new StaticHeadersWriter("X-Download-Options", "noopen"))
+                            .addHeaderWriter(
+                                    new StaticHeadersWriter(
+                                            "X-Permitted-Cross-Domain-Policies", "none"));
                     if (properties.secureCookies()) {
-                        headers.contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY));
+                        headers.contentSecurityPolicy(
+                                csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY));
                     }
                 })
-                .exceptionHandling(exceptions -> exceptions
-                        .authenticationEntryPoint((request, response, exception) ->
-                                errors.resolveException(request, response, null, ApiError.unauthenticated()))
-                        .accessDeniedHandler((request, response, exception) -> errors.resolveException(
-                                request, response, null, new ApiError(ErrorCode.FORBIDDEN, "Forbidden"))))
+                .exceptionHandling(exceptions ->
+                        exceptions
+                                .authenticationEntryPoint((request, response, exception) ->
+                                        errors.resolveException(
+                                                request,
+                                                response,
+                                                null,
+                                                ApiError.unauthenticated()))
+                                .accessDeniedHandler((request, response, exception) ->
+                                        errors.resolveException(
+                                                request,
+                                                response,
+                                                null,
+                                                new ApiError(ErrorCode.FORBIDDEN, "Forbidden"))))
                 .addFilterAt(corsFilter(properties.corsOrigins()), CorsFilter.class)
                 .addFilterAfter(new CsrfCheckFilter(errors), CorsFilter.class)
                 .addFilterAfter(new BodySizeLimitFilter(errors), CsrfCheckFilter.class)
                 .addFilterBefore(
-                        new AccessTokenFilter(auth, users, withoutUser(), errors), AnonymousAuthenticationFilter.class)
-                .authorizeHttpRequests(requests -> requests.requestMatchers("/me", "/me/**", "/users", "/users/**")
-                        .authenticated()
-                        .requestMatchers(HttpMethod.POST, "/posts", "/comments")
-                        .authenticated()
-                        .requestMatchers(HttpMethod.PATCH, "/posts/*", "/comments/*")
-                        .authenticated()
-                        .requestMatchers(HttpMethod.DELETE, "/posts/*", "/comments/*")
-                        .authenticated()
-                        .anyRequest()
-                        .permitAll());
+                        new AccessTokenFilter(auth, users, withoutUser(), errors),
+                        AnonymousAuthenticationFilter.class)
+                .authorizeHttpRequests(requests ->
+                        requests.requestMatchers("/me", "/me/**", "/users", "/users/**")
+                                .authenticated()
+                                .requestMatchers(HttpMethod.POST, "/posts", "/comments")
+                                .authenticated()
+                                .requestMatchers(HttpMethod.PATCH, "/posts/*", "/comments/*")
+                                .authenticated()
+                                .requestMatchers(HttpMethod.DELETE, "/posts/*", "/comments/*")
+                                .authenticated()
+                                .anyRequest()
+                                .permitAll());
         return http.build();
     }
 
@@ -130,14 +151,16 @@ public class SecurityConfiguration {
      */
     static CorsFilter corsFilter(List<String> origins) {
         CorsConfiguration cors = new CorsConfiguration();
-        cors.setAllowedOrigins(origins.stream()
-                .map(String::trim)
-                .map(origin -> origin.replaceAll("/+$", ""))
-                .filter(StringUtils::hasText)
-                .toList());
+        cors.setAllowedOrigins(
+                origins.stream()
+                        .map(String::trim)
+                        .map(origin -> origin.replaceAll("/+$", ""))
+                        .filter(StringUtils::hasText)
+                        .toList());
         cors.setAllowCredentials(true);
         cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE"));
-        cors.setAllowedHeaders(List.of("content-type", CsrfCheckFilter.HEADER, "x-request-id", "last-event-id"));
+        cors.setAllowedHeaders(
+                List.of("content-type", CsrfCheckFilter.HEADER, "x-request-id", "last-event-id"));
         cors.setExposedHeaders(List.of("x-request-id", "retry-after"));
         cors.setMaxAge(Duration.ofMinutes(10));
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

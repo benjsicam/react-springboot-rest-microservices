@@ -19,26 +19,29 @@ public class SearchFeedGrpcService extends SearchFeedServiceGrpc.SearchFeedServi
     }
 
     @Override
-    public void listChanges(ListChangesInput request, StreamObserver<ListChangesPayload> responseObserver) {
-        ListChangesPayload payload = ListChangesPayload.newBuilder()
-                .addAllChanges(feed.listChanges(request.getPageSize()))
-                .build();
+    public void listChanges(
+            ListChangesInput request, StreamObserver<ListChangesPayload> responseObserver) {
+        ListChangesPayload payload =
+                ListChangesPayload.newBuilder()
+                        .addAllChanges(feed.listChanges(request.getPageSize()))
+                        .build();
         responseObserver.onNext(payload);
         responseObserver.onCompleted();
     }
 
     @Override
-    public void ackChanges(AckChangesInput request, StreamObserver<AckChangesPayload> responseObserver) {
+    public void ackChanges(
+            AckChangesInput request, StreamObserver<AckChangesPayload> responseObserver) {
         feed.ackChanges(request.getSequencesList());
         responseObserver.onNext(AckChangesPayload.getDefaultInstance());
         responseObserver.onCompleted();
     }
 
     @Override
-    public void queueReindex(QueueReindexInput request, StreamObserver<QueueReindexPayload> responseObserver) {
-        responseObserver.onNext(QueueReindexPayload.newBuilder()
-                .setLastSequence(feed.queueReindex())
-                .build());
+    public void queueReindex(
+            QueueReindexInput request, StreamObserver<QueueReindexPayload> responseObserver) {
+        responseObserver.onNext(
+                QueueReindexPayload.newBuilder().setLastSequence(feed.queueReindex()).build());
         responseObserver.onCompleted();
     }
 }

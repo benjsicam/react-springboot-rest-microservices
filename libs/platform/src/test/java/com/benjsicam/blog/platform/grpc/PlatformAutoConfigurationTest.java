@@ -11,9 +11,12 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 class PlatformAutoConfigurationTest {
 
-    private final ApplicationContextRunner runner = new ApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(
-                    GrpcServerPlatformAutoConfiguration.class, GrpcClientPlatformAutoConfiguration.class));
+    private final ApplicationContextRunner runner =
+            new ApplicationContextRunner()
+                    .withConfiguration(
+                            AutoConfigurations.of(
+                                    GrpcServerPlatformAutoConfiguration.class,
+                                    GrpcClientPlatformAutoConfiguration.class));
 
     @Test
     void setsUpTheServerAndClientSides() {
@@ -24,9 +27,10 @@ class PlatformAutoConfigurationTest {
                     assertThat(context).hasSingleBean(GrpcHealthService.class);
                     assertThat(context).hasSingleBean(GrpcClientCallInterceptor.class);
                     assertThat(context).doesNotHaveBean(GrpcServerExecutorProvider.class);
-                    assertThat(context.getBean(GrpcErrorTranslator.class)
-                                    .toStatus(new IllegalStateException())
-                                    .getCode())
+                    assertThat(
+                                    context.getBean(GrpcErrorTranslator.class)
+                                            .toStatus(new IllegalStateException())
+                                            .getCode())
                             .isEqualTo(Status.Code.ABORTED);
                     assertThat(context.getBean(GrpcHealthService.class).statusOf(""))
                             .isEqualTo(io.grpc.health.v1.HealthCheckResponse.ServingStatus.SERVING);
@@ -35,16 +39,18 @@ class PlatformAutoConfigurationTest {
 
     @Test
     void servesCallsOnVirtualThreadsWhenTheyAreOn() {
-        runner.withPropertyValues("spring.threads.virtual.enabled=true").run(context -> {
-            GrpcServerExecutorProvider provider = context.getBean(GrpcServerExecutorProvider.class);
-            boolean[] virtual = new boolean[1];
-            Thread thread = Thread.ofVirtual().unstarted(() -> {});
-            assertThat(thread.isVirtual()).isTrue();
-            java.util.concurrent.ExecutorService executor =
-                    (java.util.concurrent.ExecutorService) provider.getExecutor();
-            executor.submit(() -> virtual[0] = Thread.currentThread().isVirtual()).get();
-            executor.shutdown();
-            assertThat(virtual[0]).isTrue();
-        });
+        runner.withPropertyValues("spring.threads.virtual.enabled=true")
+                .run(context -> {
+                    GrpcServerExecutorProvider provider =
+                            context.getBean(GrpcServerExecutorProvider.class);
+                    boolean[] virtual = new boolean[1];
+                    Thread thread = Thread.ofVirtual().unstarted(() -> {});
+                    assertThat(thread.isVirtual()).isTrue();
+                    java.util.concurrent.ExecutorService executor =
+                            (java.util.concurrent.ExecutorService) provider.getExecutor();
+                    executor.submit(() -> virtual[0] = Thread.currentThread().isVirtual()).get();
+                    executor.shutdown();
+                    assertThat(virtual[0]).isTrue();
+                });
     }
 }

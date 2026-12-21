@@ -20,24 +20,29 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 
 class DataAutoConfigurationTest {
 
-    private final ApplicationContextRunner runner = new ApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(DataAutoConfiguration.class));
+    private final ApplicationContextRunner runner =
+            new ApplicationContextRunner()
+                    .withConfiguration(AutoConfigurations.of(DataAutoConfiguration.class));
 
     @Test
     void setsUpWhatTheServiceHas() {
         runner.withBean(StringRedisTemplate.class, () -> mock(StringRedisTemplate.class))
                 .withBean(JdbcClient.class, () -> mock(JdbcClient.class))
-                .withBean(SearchSource.class, () -> new SearchSource() {
-                    @Override
-                    public String table() {
-                        return "posts";
-                    }
+                .withBean(
+                        SearchSource.class,
+                        () ->
+                                new SearchSource() {
+                                    @Override
+                                    public String table() {
+                                        return "posts";
+                                    }
 
-                    @Override
-                    public List<com.benjsicam.blog.proto.search.SearchDocument> load(List<java.util.UUID> ids) {
-                        return List.of();
-                    }
-                })
+                                    @Override
+                                    public List<com.benjsicam.blog.proto.search.SearchDocument>
+                                            load(List<java.util.UUID> ids) {
+                                        return List.of();
+                                    }
+                                })
                 .withPropertyValues("blog.data.schema=blog", "blog.data.cache-ttl=10s")
                 .run(context -> {
                     assertThat(context).hasSingleBean(DataErrorMapper.class);

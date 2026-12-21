@@ -26,7 +26,8 @@ public interface ApiEnum {
     /** The values of an enum, comma-separated, for error messages. */
     static String values(Class<?> type) {
         return Arrays.stream(type.getEnumConstants())
-                .map(constant -> constant instanceof ApiEnum apiEnum ? apiEnum.value() : constant.toString())
+                .map(constant ->
+                        constant instanceof ApiEnum apiEnum ? apiEnum.value() : constant.toString())
                 .collect(Collectors.joining(", "));
     }
 }

@@ -33,8 +33,10 @@ class AuthE2eIT extends E2eTestBase {
 
     private static void expectClearedCookies(Api.Response response) {
         assertThat(response.setCookies()).hasSize(2);
-        assertThat(response.setCookie("access-token")).startsWith("access-token=; Path=/; Max-Age=0;");
-        assertThat(response.setCookie("refresh-token")).startsWith("refresh-token=; Path=/; Max-Age=0;");
+        assertThat(response.setCookie("access-token"))
+                .startsWith("access-token=; Path=/; Max-Age=0;");
+        assertThat(response.setCookie("refresh-token"))
+                .startsWith("refresh-token=; Path=/; Max-Age=0;");
     }
 
     @Nested
@@ -47,7 +49,8 @@ class AuthE2eIT extends E2eTestBase {
             assertThat(created.status()).isEqualTo(201);
             JsonNode user = created.json();
             assertThat(user.propertyNames())
-                    .containsExactly("id", "name", "email", "age", "createdAt", "updatedAt", "version");
+                    .containsExactly(
+                            "id", "name", "email", "age", "createdAt", "updatedAt", "version");
             assertThat(user.path("name").asString()).isEqualTo("Jane");
             assertThat(user.path("email").asString()).isEqualTo(JANE);
             assertThat(user.path("age").asInt()).isEqualTo(30);
@@ -57,12 +60,16 @@ class AuthE2eIT extends E2eTestBase {
 
             assertThat(login.status()).isEqualTo(200);
             assertThat(login.json()).isEqualTo(user);
-            // Not readable by scripts, never sent cross-site, and (see the production tests) HTTPS only in production
+            // Not readable by scripts, never sent cross-site, and (see the production tests) HTTPS
+            // only in production
             assertThat(login.setCookie("access-token"))
-                    .matches("^access-token=[\\w.-]+; Path=/; Max-Age=1800; Expires=[^;]+ GMT; HttpOnly; SameSite=Strict$");
+                    .matches(
+                            "^access-token=[\\w.-]+; Path=/; Max-Age=1800; Expires=[^;]+ GMT; HttpOnly; SameSite=Strict$");
             assertThat(login.setCookie("refresh-token"))
-                    .matches("^refresh-token=[\\w.-]+; Path=/; Max-Age=172800; Expires=[^;]+ GMT; HttpOnly; SameSite=Strict$");
-            assertThat(users.table.rows().getFirst().path("password").asString()).isNotEqualTo(PASSWORD);
+                    .matches(
+                            "^refresh-token=[\\w.-]+; Path=/; Max-Age=172800; Expires=[^;]+ GMT; HttpOnly; SameSite=Strict$");
+            assertThat(users.table.rows().getFirst().path("password").asString())
+                    .isNotEqualTo(PASSWORD);
 
             Api.Response me = api.get("/me");
 
@@ -74,9 +81,11 @@ class AuthE2eIT extends E2eTestBase {
 
             assertThat(logout.status()).isEqualTo(204);
             assertThat(logout.setCookie("access-token"))
-                    .matches("^access-token=; Path=/; Max-Age=0; Expires=[^;]+ GMT; HttpOnly; SameSite=Strict$");
+                    .matches(
+                            "^access-token=; Path=/; Max-Age=0; Expires=[^;]+ GMT; HttpOnly; SameSite=Strict$");
             assertThat(logout.setCookie("refresh-token"))
-                    .matches("^refresh-token=; Path=/; Max-Age=0; Expires=[^;]+ GMT; HttpOnly; SameSite=Strict$");
+                    .matches(
+                            "^refresh-token=; Path=/; Max-Age=0; Expires=[^;]+ GMT; HttpOnly; SameSite=Strict$");
         }
 
         @Test
@@ -175,7 +184,8 @@ class AuthE2eIT extends E2eTestBase {
                     PASSWORD);
         }
 
-        private void expectOtherSessionsSignedOut(String path, Map<String, String> body, String email, String password) {
+        private void expectOtherSessionsSignedOut(
+                String path, Map<String, String> body, String email, String password) {
             Api other = browser();
             signupAndLogin(other, JANE);
             login(api, JANE, PASSWORD);
@@ -219,16 +229,24 @@ class AuthE2eIT extends E2eTestBase {
             JsonNode user = signupAndLogin(JANE);
             String id = user.path("id").asString();
             String accessToken = Tokens.sign(ACCESS_SECRET, id, Map.of("user", id));
-            String refreshToken = Tokens.sign(
-                    REFRESH_SECRET, id, Map.of("user", JANE, "fam", "legacy", "jti", "legacy-token"));
-            redis.opsForValue().set("gateway:refresh:legacy", "legacy-token", Duration.ofMinutes(1));
+            String refreshToken =
+                    Tokens.sign(
+                            REFRESH_SECRET,
+                            id,
+                            Map.of("user", JANE, "fam", "legacy", "jti", "legacy-token"));
+            redis.opsForValue()
+                    .set("gateway:refresh:legacy", "legacy-token", Duration.ofMinutes(1));
 
-            Api.Response me = browser().request("GET", "/me")
-                    .header("cookie", "access-token=" + accessToken)
-                    .send();
-            Api.Response refreshed = browser().request("POST", "/auth/refresh")
-                    .header("cookie", "refresh-token=" + refreshToken)
-                    .send();
+            Api.Response me =
+                    browser()
+                            .request("GET", "/me")
+                            .header("cookie", "access-token=" + accessToken)
+                            .send();
+            Api.Response refreshed =
+                    browser()
+                            .request("POST", "/auth/refresh")
+                            .header("cookie", "refresh-token=" + refreshToken)
+                            .send();
 
             assertThat(me.json().path("id").asString()).isEqualTo(id);
             assertThat(refreshed.status()).isEqualTo(200);
@@ -237,31 +255,42 @@ class AuthE2eIT extends E2eTestBase {
         @Test
         void refusesARefreshTokenWithoutASession() {
             JsonNode user = signupAndLogin(JANE);
-            String legacy = Tokens.sign(REFRESH_SECRET, user.path("id").asString(), Map.of("user", JANE));
+            String legacy =
+                    Tokens.sign(REFRESH_SECRET, user.path("id").asString(), Map.of("user", JANE));
 
-            expectUnauthorized(browser().request("POST", "/auth/refresh")
-                    .header("cookie", "refresh-token=" + legacy)
-                    .send());
+            expectUnauthorized(
+                    browser()
+                            .request("POST", "/auth/refresh")
+                            .header("cookie", "refresh-token=" + legacy)
+                            .send());
         }
 
         @Test
         void refusesATokenSignedWithAnotherSecret() {
             JsonNode user = signupAndLogin(JANE);
             String id = user.path("id").asString();
-            String forged = Tokens.sign("another-secret-that-is-long-enough-0123456789", id, Map.of("user", id));
+            String forged =
+                    Tokens.sign(
+                            "another-secret-that-is-long-enough-0123456789",
+                            id,
+                            Map.of("user", id));
 
-            expectUnauthorized(browser().request("GET", "/me")
-                    .header("cookie", "access-token=" + forged)
-                    .send());
+            expectUnauthorized(
+                    browser()
+                            .request("GET", "/me")
+                            .header("cookie", "access-token=" + forged)
+                            .send());
         }
 
         @Test
         void refusesARefreshTokenAsAnAccessToken() {
             signupAndLogin(JANE);
 
-            expectUnauthorized(browser().request("GET", "/me")
-                    .header("cookie", "access-token=" + api.cookies().get("refresh-token"))
-                    .send());
+            expectUnauthorized(
+                    browser()
+                            .request("GET", "/me")
+                            .header("cookie", "access-token=" + api.cookies().get("refresh-token"))
+                            .send());
         }
 
         @Test
@@ -296,20 +325,25 @@ class AuthE2eIT extends E2eTestBase {
         void rejectsADuplicateEmail() {
             signupAndLogin(JANE);
 
-            expectError(signup(api, JANE, "another password"), 400, "BAD_USER_INPUT", "Email taken");
+            expectError(
+                    signup(api, JANE, "another password"), 400, "BAD_USER_INPUT", "Email taken");
         }
 
         @Test
         void rejectsTheSecondOfTwoSignupsThatRacedForOneEmail() {
-            // As if both had found the email free: the users service's unique index refuses the second
-            users.hooks.failOnce("create", Status.ALREADY_EXISTS.withDescription("Record already exists."));
+            // As if both had found the email free: the users service's unique index refuses the
+            // second
+            users.hooks.failOnce(
+                    "create", Status.ALREADY_EXISTS.withDescription("Record already exists."));
 
             expectError(signup(api, JANE, PASSWORD), 400, "BAD_USER_INPUT", "Email taken");
         }
 
         @Test
         void refusesAnInvalidEmail() {
-            expectRefused(Map.of("name", "Jane", "email", "jane", "password", PASSWORD), "email must be a well-formed email address");
+            expectRefused(
+                    Map.of("name", "Jane", "email", "jane", "password", PASSWORD),
+                    "email must be a well-formed email address");
         }
 
         @Test
@@ -334,7 +368,8 @@ class AuthE2eIT extends E2eTestBase {
         @Test
         void refusesAnAgeThatIsNotANumber() {
             expectRefused(
-                    Map.of("name", "Jane", "email", JANE, "password", PASSWORD, "age", "30"), "age must be an integer");
+                    Map.of("name", "Jane", "email", JANE, "password", PASSWORD, "age", "30"),
+                    "age must be an integer");
         }
 
         private void expectRefused(Map<String, Object> body, String message) {
@@ -345,7 +380,10 @@ class AuthE2eIT extends E2eTestBase {
         @Test
         void refusesAPasswordUnder8Characters() {
             expectError(
-                    signup(api, JANE, "short"), 400, "BAD_USER_INPUT", "Password must be at least 8 characters.");
+                    signup(api, JANE, "short"),
+                    400,
+                    "BAD_USER_INPUT",
+                    "Password must be at least 8 characters.");
         }
 
         @Test
@@ -369,7 +407,8 @@ class AuthE2eIT extends E2eTestBase {
     class RateLimits {
 
         private Api.Response loginFrom(String email, String password, String address) {
-            return browser().request("POST", "/auth/login")
+            return browser()
+                    .request("POST", "/auth/login")
                     .header("x-forwarded-for", address)
                     .json(Map.of("email", email, "password", password))
                     .send();
@@ -379,8 +418,9 @@ class AuthE2eIT extends E2eTestBase {
             assertThat(response.status()).isEqualTo(429);
             assertThat(Integer.parseInt(response.header("retry-after"))).isPositive();
             assertThat(response.text())
-                    .isEqualTo("{\"statusCode\":429,\"code\":\"TOO_MANY_REQUESTS\",\"message\":\"Too many attempts."
-                            + " Try again later.\"}");
+                    .isEqualTo(
+                            "{\"statusCode\":429,\"code\":\"TOO_MANY_REQUESTS\",\"message\":\"Too many attempts."
+                                    + " Try again later.\"}");
             assertThat(response.setCookies()).isEmpty();
         }
 
@@ -393,8 +433,14 @@ class AuthE2eIT extends E2eTestBase {
         void limitsFailedLoginsOnAnAccountAlikeFromOneAddress(String email) {
             signupAndLogin(JANE);
 
-            for (int attempt = 0; attempt < RateLimit.LOGIN_FAILURES_PER_ACCOUNT_AND_IP.limit(); attempt++) {
-                assertThat(loginFrom(email, "wrong password", "10.0.0.1").json().path("message").asString())
+            for (int attempt = 0;
+                    attempt < RateLimit.LOGIN_FAILURES_PER_ACCOUNT_AND_IP.limit();
+                    attempt++) {
+                assertThat(
+                                loginFrom(email, "wrong password", "10.0.0.1")
+                                        .json()
+                                        .path("message")
+                                        .asString())
                         .isEqualTo("Unable to login");
             }
 
@@ -402,7 +448,8 @@ class AuthE2eIT extends E2eTestBase {
             expectLimited(loginFrom(email.toUpperCase(), PASSWORD, "10.0.0.1"));
 
             // Someone else's wrong passwords do not lock the owner out
-            assertThat(loginFrom(email, PASSWORD, "10.0.0.2").status()).isEqualTo(email.equals(JANE) ? 200 : 400);
+            assertThat(loginFrom(email, PASSWORD, "10.0.0.2").status())
+                    .isEqualTo(email.equals(JANE) ? 200 : 400);
         }
 
         @Test
@@ -410,9 +457,16 @@ class AuthE2eIT extends E2eTestBase {
             signupAndLogin(JANE);
             RateLimit limit = RateLimit.LOGIN_FAILURES_PER_ACCOUNT;
             redis.opsForValue()
-                    .set(key(limit, RateLimiter.accountKey(JANE)), String.valueOf(limit.limit() - 1), limit.window());
+                    .set(
+                            key(limit, RateLimiter.accountKey(JANE)),
+                            String.valueOf(limit.limit() - 1),
+                            limit.window());
 
-            assertThat(loginFrom(JANE, "wrong password", "10.0.3.1").json().path("message").asString())
+            assertThat(
+                            loginFrom(JANE, "wrong password", "10.0.3.1")
+                                    .json()
+                                    .path("message")
+                                    .asString())
                     .isEqualTo("Unable to login");
 
             expectLimited(loginFrom(JANE, PASSWORD, "10.0.3.2"));
@@ -422,11 +476,17 @@ class AuthE2eIT extends E2eTestBase {
         void doesNotCountLoginsThatWorkAgainstTheAccount() {
             signupAndLogin(JANE);
 
-            for (int attempt = 0; attempt <= RateLimit.LOGIN_FAILURES_PER_ACCOUNT_AND_IP.limit(); attempt++) {
+            for (int attempt = 0;
+                    attempt <= RateLimit.LOGIN_FAILURES_PER_ACCOUNT_AND_IP.limit();
+                    attempt++) {
                 assertThat(loginFrom(JANE, PASSWORD, "10.0.4.1").status()).isEqualTo(200);
             }
 
-            assertThat(loginFrom(JANE, "wrong password", "10.0.4.1").json().path("message").asString())
+            assertThat(
+                            loginFrom(JANE, "wrong password", "10.0.4.1")
+                                    .json()
+                                    .path("message")
+                                    .asString())
                     .isEqualTo("Unable to login");
         }
 
@@ -435,12 +495,20 @@ class AuthE2eIT extends E2eTestBase {
             signupAndLogin(JANE);
             int limit = RateLimit.LOGIN_FAILURES_PER_ACCOUNT_AND_IP.limit();
 
-            List<Api.Response> attempts = parallel(limit + 5, i -> loginFrom(JANE, "wrong password", "10.0.8.1"));
+            List<Api.Response> attempts =
+                    parallel(limit + 5, i -> loginFrom(JANE, "wrong password", "10.0.8.1"));
 
-            assertThat(attempts.stream().filter(response -> response.status() != 429)).hasSize(limit);
-            attempts.stream().filter(response -> response.status() == 429).forEach(this::expectLimited);
-            assertThat(redis.opsForValue()
-                            .get(key(RateLimit.LOGIN_FAILURES_PER_ACCOUNT_AND_IP, RateLimiter.accountKey(JANE) + ":10.0.8.1")))
+            assertThat(attempts.stream().filter(response -> response.status() != 429))
+                    .hasSize(limit);
+            attempts.stream()
+                    .filter(response -> response.status() == 429)
+                    .forEach(this::expectLimited);
+            assertThat(
+                            redis.opsForValue()
+                                    .get(
+                                            key(
+                                                    RateLimit.LOGIN_FAILURES_PER_ACCOUNT_AND_IP,
+                                                    RateLimiter.accountKey(JANE) + ":10.0.8.1")))
                     .isEqualTo(String.valueOf(limit));
         }
 
@@ -451,28 +519,41 @@ class AuthE2eIT extends E2eTestBase {
             String key = key(limit, RateLimiter.accountKey(JANE));
             redis.opsForValue().set(key, String.valueOf(limit.limit() - 3), limit.window());
 
-            List<Api.Response> attempts = parallel(10, i -> loginFrom(JANE, "wrong password", "10.0.7." + (i + 1)));
+            List<Api.Response> attempts =
+                    parallel(10, i -> loginFrom(JANE, "wrong password", "10.0.7." + (i + 1)));
 
             assertThat(attempts.stream().filter(response -> response.status() != 429)).hasSize(3);
             assertThat(redis.opsForValue().get(key)).isEqualTo(String.valueOf(limit.limit()));
         }
 
-        private List<Api.Response> parallel(int count, java.util.function.IntFunction<Api.Response> call) {
+        private List<Api.Response> parallel(
+                int count, java.util.function.IntFunction<Api.Response> call) {
             List<CompletableFuture<Api.Response>> futures = new ArrayList<>();
-            IntStream.range(0, count).forEach(i -> futures.add(CompletableFuture.supplyAsync(() -> call.apply(i))));
+            IntStream.range(0, count)
+                    .forEach(i -> futures.add(CompletableFuture.supplyAsync(() -> call.apply(i))));
             return futures.stream().map(CompletableFuture::join).toList();
         }
 
         @Test
         void doesNotCountALoginThatAServiceErrorEndedAgainstTheAccount() {
-            users.hooks.fail("findFirst", Status.UNAVAILABLE.withDescription("No connection established"));
+            users.hooks.fail(
+                    "findFirst", Status.UNAVAILABLE.withDescription("No connection established"));
 
             assertThat(loginFrom(JANE, "wrong password", "10.0.8.2").status()).isEqualTo(500);
 
-            assertThat(redis.opsForValue().get(key(RateLimit.LOGIN_FAILURES_PER_ACCOUNT, RateLimiter.accountKey(JANE))))
+            assertThat(
+                            redis.opsForValue()
+                                    .get(
+                                            key(
+                                                    RateLimit.LOGIN_FAILURES_PER_ACCOUNT,
+                                                    RateLimiter.accountKey(JANE))))
                     .isEqualTo("0");
-            assertThat(redis.opsForValue()
-                            .get(key(RateLimit.LOGIN_FAILURES_PER_ACCOUNT_AND_IP, RateLimiter.accountKey(JANE) + ":10.0.8.2")))
+            assertThat(
+                            redis.opsForValue()
+                                    .get(
+                                            key(
+                                                    RateLimit.LOGIN_FAILURES_PER_ACCOUNT_AND_IP,
+                                                    RateLimiter.accountKey(JANE) + ":10.0.8.2")))
                     .isEqualTo("0");
         }
 
@@ -481,27 +562,43 @@ class AuthE2eIT extends E2eTestBase {
             signupAndLogin(JANE);
 
             for (int round = 0; round < 2; round++) {
-                for (int attempt = 0; attempt < RateLimit.LOGIN_FAILURES_PER_ACCOUNT_AND_IP.limit() - 1; attempt++) {
+                for (int attempt = 0;
+                        attempt < RateLimit.LOGIN_FAILURES_PER_ACCOUNT_AND_IP.limit() - 1;
+                        attempt++) {
                     loginFrom(JANE, "wrong password", "10.0.9.9");
                 }
                 assertThat(loginFrom(JANE, PASSWORD, "10.0.9.9").status()).isEqualTo(200);
             }
 
-            assertThat(redis.opsForValue().get(key(RateLimit.LOGIN_FAILURES_PER_ACCOUNT, RateLimiter.accountKey(JANE))))
+            assertThat(
+                            redis.opsForValue()
+                                    .get(
+                                            key(
+                                                    RateLimit.LOGIN_FAILURES_PER_ACCOUNT,
+                                                    RateLimiter.accountKey(JANE))))
                     .isNull();
         }
 
         @Test
         void limitsLoginAttemptsPerClientAddress() {
             RateLimit limit = RateLimit.LOGIN_PER_IP;
-            redis.opsForValue().set(key(limit, "10.0.2.1"), String.valueOf(limit.limit() - 1), limit.window());
+            redis.opsForValue()
+                    .set(key(limit, "10.0.2.1"), String.valueOf(limit.limit() - 1), limit.window());
 
-            assertThat(loginFrom("user@example.com", "wrong password", "10.0.2.1").json().path("message").asString())
+            assertThat(
+                            loginFrom("user@example.com", "wrong password", "10.0.2.1")
+                                    .json()
+                                    .path("message")
+                                    .asString())
                     .isEqualTo("Unable to login");
 
             expectLimited(loginFrom("another@example.com", "wrong password", "10.0.2.1"));
 
-            assertThat(loginFrom("another@example.com", "wrong password", "10.0.2.2").json().path("message").asString())
+            assertThat(
+                            loginFrom("another@example.com", "wrong password", "10.0.2.2")
+                                    .json()
+                                    .path("message")
+                                    .asString())
                     .isEqualTo("Unable to login");
         }
 
@@ -517,7 +614,8 @@ class AuthE2eIT extends E2eTestBase {
         }
 
         private Api.Response signupFrom(String email) {
-            return browser().request("POST", "/auth/signup")
+            return browser()
+                    .request("POST", "/auth/signup")
                     .header("x-forwarded-for", "10.0.3.1")
                     .json(Map.of("name", "Jane", "email", email, "password", PASSWORD))
                     .send();
@@ -527,9 +625,13 @@ class AuthE2eIT extends E2eTestBase {
         void limitsTokenRefreshesPerClientAddress() {
             signupAndLogin(JANE);
             RateLimit limit = RateLimit.REFRESH_PER_IP;
-            redis.opsForValue().set(key(limit, "10.0.4.1"), String.valueOf(limit.limit()), limit.window());
+            redis.opsForValue()
+                    .set(key(limit, "10.0.4.1"), String.valueOf(limit.limit()), limit.window());
 
-            expectLimited(api.request("POST", "/auth/refresh").header("x-forwarded-for", "10.0.4.1").send());
+            expectLimited(
+                    api.request("POST", "/auth/refresh")
+                            .header("x-forwarded-for", "10.0.4.1")
+                            .send());
         }
 
         @Test
@@ -537,7 +639,13 @@ class AuthE2eIT extends E2eTestBase {
             signupAndLogin(JANE);
             int half = RateLimit.PASSWORD_CHECK_PER_ACCOUNT.limit() / 2;
             Map<String, String> passwordChange =
-                    Map.of("currentPassword", "wrong", "newPassword", "new password 1", "confirmPassword", "new password 1");
+                    Map.of(
+                            "currentPassword",
+                            "wrong",
+                            "newPassword",
+                            "new password 1",
+                            "confirmPassword",
+                            "new password 1");
 
             for (int attempt = 0; attempt < half; attempt++) {
                 api.request("PUT", "/me/email")
@@ -551,16 +659,24 @@ class AuthE2eIT extends E2eTestBase {
             }
 
             // Even with the right password
-            expectLimited(api.put(
-                    "/me/password",
-                    Map.of("currentPassword", PASSWORD, "newPassword", "new password 1", "confirmPassword", "new password 1")));
+            expectLimited(
+                    api.put(
+                            "/me/password",
+                            Map.of(
+                                    "currentPassword",
+                                    PASSWORD,
+                                    "newPassword",
+                                    "new password 1",
+                                    "confirmPassword",
+                                    "new password 1")));
         }
 
         @Test
         void countsTheAddressTheTrustedProxyForwarded() {
             loginFrom(JANE, "wrong password", "203.0.113.7, 10.0.5.1");
 
-            assertThat(redis.opsForValue().get(key(RateLimit.LOGIN_PER_IP, "10.0.5.1"))).isEqualTo("1");
+            assertThat(redis.opsForValue().get(key(RateLimit.LOGIN_PER_IP, "10.0.5.1")))
+                    .isEqualTo("1");
         }
     }
 }

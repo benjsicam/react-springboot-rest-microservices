@@ -26,18 +26,23 @@ import org.springframework.grpc.server.GlobalServerInterceptor;
  * a virtual thread for each call.
  */
 @AutoConfiguration(
-        beforeName = "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration",
-        afterName = "org.springframework.boot.micrometer.tracing.autoconfigure.MicrometerTracingAutoConfiguration")
-@ConditionalOnClass(name = "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration")
+        beforeName =
+                "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration",
+        afterName =
+                "org.springframework.boot.micrometer.tracing.autoconfigure.MicrometerTracingAutoConfiguration")
+@ConditionalOnClass(
+        name = "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration")
 public class GrpcServerPlatformAutoConfiguration {
 
     /** The calls that probes and search-svc make every few seconds: logged at debug level when they succeed. */
-    public static final Set<String> QUIET_METHODS = Set.of(
-            HealthGrpc.getCheckMethod().getFullMethodName(),
-            HealthGrpc.getWatchMethod().getFullMethodName(),
-            "search.SearchFeedService/listChanges");
+    public static final Set<String> QUIET_METHODS =
+            Set.of(
+                    HealthGrpc.getCheckMethod().getFullMethodName(),
+                    HealthGrpc.getWatchMethod().getFullMethodName(),
+                    "search.SearchFeedService/listChanges");
 
-    // After the observation interceptor (order 0), so that the call's span is current when the request id tags it
+    // After the observation interceptor (order 0), so that the call's span is current when the
+    // request id tags it
     private static final int CALL_INTERCEPTOR_ORDER = 10;
 
     @Bean

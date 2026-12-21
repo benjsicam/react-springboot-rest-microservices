@@ -59,14 +59,11 @@ class RecordStoreIT {
         }
     }
 
-    @Autowired
-    private EntityManager entityManager;
+    @Autowired private EntityManager entityManager;
 
-    @Autowired
-    private PlatformTransactionManager transactionManager;
+    @Autowired private PlatformTransactionManager transactionManager;
 
-    @Autowired
-    private JdbcClient jdbc;
+    @Autowired private JdbcClient jdbc;
 
     private StringRedisTemplate redis;
     private RecordStore<Note, Post> store;
@@ -74,8 +71,10 @@ class RecordStoreIT {
     @BeforeAll
     static void startRedis() {
         REDIS.start();
-        connections = new LettuceConnectionFactory(
-                new RedisStandaloneConfiguration(REDIS.getHost(), REDIS.getFirstMappedPort()));
+        connections =
+                new LettuceConnectionFactory(
+                        new RedisStandaloneConfiguration(
+                                REDIS.getHost(), REDIS.getFirstMappedPort()));
         connections.afterPropertiesSet();
         connections.start();
     }
@@ -92,17 +91,18 @@ class RecordStoreIT {
         redis = new StringRedisTemplate(connections);
         redis.afterPropertiesSet();
         EntityCache cache = new EntityCache(redis, "notes-svc", Duration.ofMinutes(5));
-        store = new RecordStore<>(
-                Note.class,
-                "note",
-                Note.FIELDS,
-                Note::getId,
-                entityManager,
-                cache,
-                transactionManager,
-                Post.getDefaultInstance(),
-                RecordStoreIT::toPost,
-                Post::getId);
+        store =
+                new RecordStore<>(
+                        Note.class,
+                        "note",
+                        Note.FIELDS,
+                        Note::getId,
+                        entityManager,
+                        cache,
+                        transactionManager,
+                        Post.getDefaultInstance(),
+                        RecordStoreIT::toPost,
+                        Post::getId);
     }
 
     @Test
@@ -113,7 +113,8 @@ class RecordStoreIT {
         assertThat(created.getVersion()).isZero();
         assertThat(created.getCreatedAt()).endsWith("Z").hasSize(24);
         assertThat(store.findUnique(created.getId())).contains(created);
-        assertThat(redis.opsForValue().get("notes-svc:note:v1:" + created.getId())).contains("Hello");
+        assertThat(redis.opsForValue().get("notes-svc:note:v1:" + created.getId()))
+                .contains("Hello");
         assertThat(store.findUnique("0190a000-0000-7000-8000-000000000009")).isEmpty();
         assertThat(store.count(QueryArguments.parseWhere("{\"title\":\"Hello\"}"))).isEqualTo(1);
         assertThatThrownBy(() -> store.findUnique("nope")).isInstanceOf(InvalidDataException.class);
@@ -122,17 +123,23 @@ class RecordStoreIT {
     @Test
     void answersWithTheSelectedFieldsAndTheId() {
         Post created = store.create(new Note("Hello", "World", 1, true, null));
-        QueryArguments selectTitle = QueryArguments.from(Query.newBuilder()
-                .addSelect("title")
-                .setWhere("{\"title\":\"Hello\"}")
-                .build());
+        QueryArguments selectTitle =
+                QueryArguments.from(
+                        Query.newBuilder()
+                                .addSelect("title")
+                                .setWhere("{\"title\":\"Hello\"}")
+                                .build());
 
         Post first = store.findFirst(selectTitle).orElseThrow();
         Post page = store.findMany(selectTitle).edges().getFirst().node();
 
-        assertThat(first).isEqualTo(Post.newBuilder().setId(created.getId()).setTitle("Hello").build());
+        assertThat(first)
+                .isEqualTo(Post.newBuilder().setId(created.getId()).setTitle("Hello").build());
         assertThat(page).isEqualTo(first);
-        assertThat(store.findFirst(QueryArguments.from(Query.newBuilder().setWhere("{\"title\":\"x\"}").build())))
+        assertThat(
+                        store.findFirst(
+                                QueryArguments.from(
+                                        Query.newBuilder().setWhere("{\"title\":\"x\"}").build())))
                 .isEmpty();
         assertThat(store.findFirst(QueryArguments.from(Query.getDefaultInstance())))
                 .map(Post::getBody)
@@ -145,9 +152,18 @@ class RecordStoreIT {
         for (String title : List.of("C", "A", "B")) {
             ids.add(store.create(new Note(title, null, null, null, null)).getId());
         }
-        QueryArguments lookup = QueryArguments.from(Query.newBuilder()
-                .setWhere("{\"id\":{\"in\":[\"" + ids.get(2) + "\",\"" + ids.get(0) + "\",\"" + ids.get(1) + "\"]}}")
-                .build());
+        QueryArguments lookup =
+                QueryArguments.from(
+                        Query.newBuilder()
+                                .setWhere(
+                                        "{\"id\":{\"in\":[\""
+                                                + ids.get(2)
+                                                + "\",\""
+                                                + ids.get(0)
+                                                + "\",\""
+                                                + ids.get(1)
+                                                + "\"]}}")
+                                .build());
 
         Connection<Post> first = store.findMany(lookup);
         Connection<Post> second = store.findMany(lookup);
@@ -178,7 +194,8 @@ class RecordStoreIT {
             store.create(new Note("Note " + index, null, index, null, null));
         }
 
-        assertThat(store.deleteMany(QueryArguments.parseWhere("{\"rank\":{\"gte\":1}}"))).isEqualTo(2);
+        assertThat(store.deleteMany(QueryArguments.parseWhere("{\"rank\":{\"gte\":1}}")))
+                .isEqualTo(2);
         assertThat(store.deleteMany(QueryArguments.parseWhere("{\"rank\":{\"gte\":1}}"))).isZero();
         assertThat(store.count(null)).isEqualTo(1);
         assertThatThrownBy(() -> store.deleteMany(null))
@@ -186,20 +203,23 @@ class RecordStoreIT {
                 .hasMessage("A where argument is required.");
         assertThatThrownBy(() -> store.deleteMany(QueryArguments.parseWhere("{}")))
                 .isInstanceOf(InvalidQueryException.class);
-        Long remaining = store.inTransaction(manager -> manager.createQuery("SELECT count(n) FROM Note n", Long.class)
-                .getSingleResult());
+        Long remaining =
+                store.inTransaction(manager ->
+                        manager.createQuery("SELECT count(n) FROM Note n", Long.class)
+                                .getSingleResult());
         assertThat(remaining).isEqualTo(1L);
         assertThat(store.cacheName()).isEqualTo("note");
         assertThat(store.cache()).isNotNull();
     }
 
     private static Post toPost(Note note, Set<String> select) {
-        Post.Builder post = Post.newBuilder()
-                .setId(note.getId().toString())
-                .setTitle(note.getTitle())
-                .setCreatedAt(Timestamps.format(note.getCreatedAt()))
-                .setUpdatedAt(Timestamps.format(note.getUpdatedAt()))
-                .setVersion(note.getVersion());
+        Post.Builder post =
+                Post.newBuilder()
+                        .setId(note.getId().toString())
+                        .setTitle(note.getTitle())
+                        .setCreatedAt(Timestamps.format(note.getCreatedAt()))
+                        .setUpdatedAt(Timestamps.format(note.getUpdatedAt()))
+                        .setVersion(note.getVersion());
         if (note.getBody() != null) {
             post.setBody(note.getBody());
         }

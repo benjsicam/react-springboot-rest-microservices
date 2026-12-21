@@ -24,13 +24,18 @@ public final class ValidationMessages {
         }
         String field = fieldError.getField();
         if (fieldError.isBindingFailure()) {
-            TypeMismatchException mismatch = fieldError.contains(TypeMismatchException.class)
-                    ? fieldError.unwrap(TypeMismatchException.class)
-                    : null;
+            TypeMismatchException mismatch =
+                    fieldError.contains(TypeMismatchException.class)
+                            ? fieldError.unwrap(TypeMismatchException.class)
+                            : null;
             Class<?> required = mismatch == null ? null : mismatch.getRequiredType();
             Class<?> target = targetOf(mismatch);
-            if (required != null && (required.isArray() || Collection.class.isAssignableFrom(required))) {
-                return "each value in " + field + " " + expected(target == required ? null : target);
+            if (required != null
+                    && (required.isArray() || Collection.class.isAssignableFrom(required))) {
+                return "each value in "
+                        + field
+                        + " "
+                        + expected(target == required ? null : target);
             }
             return field + " " + expected(target);
         }
@@ -44,13 +49,17 @@ public final class ValidationMessages {
     public static String of(JacksonException error, String prefix) {
         String path = path(error, prefix);
         if (error instanceof UnrecognizedPropertyException unknown) {
-            return "property " + join(path(error.getPath().subList(0, error.getPath().size() - 1), prefix),
+            return "property "
+                    + join(
+                            path(error.getPath().subList(0, error.getPath().size() - 1), prefix),
                             unknown.getPropertyName())
                     + " should not exist";
         }
         if (error instanceof InvalidFormatException || error instanceof MismatchedInputException) {
             Class<?> target = ((MismatchedInputException) error).getTargetType();
-            return (path.isEmpty() ? (prefix.isEmpty() ? "The body" : prefix) : path) + " " + expected(target);
+            return (path.isEmpty() ? (prefix.isEmpty() ? "The body" : prefix) : path)
+                    + " "
+                    + expected(target);
         }
         return prefix.isEmpty() ? "The body is not valid JSON." : ErrorMessages.invalidJson(prefix);
     }
@@ -63,7 +72,10 @@ public final class ValidationMessages {
         if (type.isEnum()) {
             return "must be one of the following values: " + ApiEnum.values(type);
         }
-        if (type == Integer.class || type == int.class || type == Long.class || type == long.class) {
+        if (type == Integer.class
+                || type == int.class
+                || type == Long.class
+                || type == long.class) {
             return "must be an integer";
         }
         if (type == Boolean.class || type == boolean.class) {
@@ -100,9 +112,10 @@ public final class ValidationMessages {
     private static String path(List<JacksonException.Reference> references, String prefix) {
         String path = prefix;
         for (JacksonException.Reference reference : references) {
-            String part = reference.getPropertyName() != null
-                    ? reference.getPropertyName()
-                    : String.valueOf(reference.getIndex());
+            String part =
+                    reference.getPropertyName() != null
+                            ? reference.getPropertyName()
+                            : String.valueOf(reference.getIndex());
             path = join(path, part);
         }
         return path;

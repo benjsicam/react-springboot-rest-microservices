@@ -46,9 +46,13 @@ public record SearchQuery(
     public static final int MAX_PAGE_SIZE = 50;
 
     private static final Pattern UUID =
-            Pattern.compile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", Pattern.CASE_INSENSITIVE);
-    private static final Pattern RFC_3339 = Pattern.compile(
-            "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$", Pattern.CASE_INSENSITIVE);
+            Pattern.compile(
+                    "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+                    Pattern.CASE_INSENSITIVE);
+    private static final Pattern RFC_3339 =
+            Pattern.compile(
+                    "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$",
+                    Pattern.CASE_INSENSITIVE);
 
     /** The order of the hits: the best matches first, or the newest records first. */
     public enum Sort {
@@ -100,10 +104,19 @@ public record SearchQuery(
         }
 
         Sort sort = input.getSort() == SearchSort.SEARCH_SORT_NEWEST ? Sort.NEWEST : Sort.RELEVANCE;
-        List<FieldValue> after = input.getAfter().isEmpty() ? null : SearchCursors.decode(input.getAfter(), sort);
+        List<FieldValue> after =
+                input.getAfter().isEmpty() ? null : SearchCursors.decode(input.getAfter(), sort);
 
         return new SearchQuery(
-                text, List.copyOf(types), author, from, to, sort, size, after, emptyToNull(input.getViewer()));
+                text,
+                List.copyOf(types),
+                author,
+                from,
+                to,
+                sort,
+                size,
+                after,
+                emptyToNull(input.getViewer()));
     }
 
     private static Instant parseTime(String value) {

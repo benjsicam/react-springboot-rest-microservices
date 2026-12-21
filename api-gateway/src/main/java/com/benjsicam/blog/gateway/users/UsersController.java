@@ -43,12 +43,16 @@ public class UsersController {
     @SignedIn
     @ApiErrors(400)
     public UsersPage getUsers(@Valid @ParameterObject UsersQuery query) {
-        String where = ListQueries.where(
-                ListQueries.search("name", query.q()),
-                jsonParams.object("where", query.where(), UserWhereInput.class));
+        String where =
+                ListQueries.where(
+                        ListQueries.search("name", query.q()),
+                        jsonParams.object("where", query.where(), UserWhereInput.class));
         String orderBy =
-                ListQueries.orderBy(jsonParams.list("orderBy", query.orderBy(), UserOrderByInput.class), Map.of());
-        ListQueries.Page page = new ListQueries.Page(query.first(), query.last(), query.before(), query.after());
+                ListQueries.orderBy(
+                        jsonParams.list("orderBy", query.orderBy(), UserOrderByInput.class),
+                        Map.of());
+        ListQueries.Page page =
+                new ListQueries.Page(query.first(), query.last(), query.before(), query.after());
         FindUsersPayload payload = users.findMany(ListQueries.findMany(where, orderBy, page));
         return new UsersPage(
                 payload.getEdgesList().stream()
@@ -63,9 +67,10 @@ public class UsersController {
     @SignedIn
     @ApiErrors(400)
     public CountDto getUserCount(@Valid @ParameterObject UserCountQuery query) {
-        String where = ListQueries.where(
-                ListQueries.search("name", query.q()),
-                jsonParams.object("where", query.where(), UserWhereInput.class));
+        String where =
+                ListQueries.where(
+                        ListQueries.search("name", query.q()),
+                        jsonParams.object("where", query.where(), UserWhereInput.class));
         return new CountDto(users.count(ListQueries.count(where)).getCount());
     }
 
@@ -75,7 +80,8 @@ public class UsersController {
             description = "Their public profile: an email is shown to its owner only, on GET /me.")
     @SignedIn
     @ApiErrors({400, 404})
-    public PublicUserDto getUser(@PathVariable @UUID(message = ErrorMessages.UUID_EXPECTED) String id) {
+    public PublicUserDto getUser(
+            @PathVariable @UUID(message = ErrorMessages.UUID_EXPECTED) String id) {
         return PublicUserDto.from(users.findUnique(Id.newBuilder().setId(id).build()));
     }
 }

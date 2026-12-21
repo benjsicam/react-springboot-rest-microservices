@@ -37,7 +37,9 @@ public class RecordLookups {
     private final CommentsServiceBlockingStub comments;
 
     public RecordLookups(
-            UsersServiceBlockingStub users, PostsServiceBlockingStub posts, CommentsServiceBlockingStub comments) {
+            UsersServiceBlockingStub users,
+            PostsServiceBlockingStub posts,
+            CommentsServiceBlockingStub comments) {
         this.users = users;
         this.posts = posts;
         this.comments = comments;
@@ -47,7 +49,10 @@ public class RecordLookups {
     public Map<String, User> existingUsers(Collection<String> ids) {
         return findExisting(
                 ids,
-                query -> users.findMany(query).getEdgesList().stream().map(UserEdge::getNode).toList(),
+                query ->
+                        users.findMany(query).getEdgesList().stream()
+                                .map(UserEdge::getNode)
+                                .toList(),
                 User::getId);
     }
 
@@ -55,7 +60,10 @@ public class RecordLookups {
     public Map<String, Post> existingPosts(Collection<String> ids) {
         return findExisting(
                 ids,
-                query -> posts.findMany(query).getEdgesList().stream().map(PostEdge::getNode).toList(),
+                query ->
+                        posts.findMany(query).getEdgesList().stream()
+                                .map(PostEdge::getNode)
+                                .toList(),
                 Post::getId);
     }
 
@@ -63,7 +71,10 @@ public class RecordLookups {
     public Map<String, Comment> existingComments(Collection<String> ids) {
         return findExisting(
                 ids,
-                query -> comments.findMany(query).getEdgesList().stream().map(CommentEdge::getNode).toList(),
+                query ->
+                        comments.findMany(query).getEdgesList().stream()
+                                .map(CommentEdge::getNode)
+                                .toList(),
                 Comment::getId);
     }
 
@@ -82,11 +93,13 @@ public class RecordLookups {
         List<String> unique = new ArrayList<>(new LinkedHashSet<>(ids));
         Map<String, T> found = new HashMap<>();
         for (int start = 0; start < unique.size(); start += MAX_IDS_PER_CALL) {
-            List<String> batch = unique.subList(start, Math.min(start + MAX_IDS_PER_CALL, unique.size()));
-            Query query = Query.newBuilder()
-                    .setWhere(Json.write(Map.of("id", Map.of("in", batch))))
-                    .setTake(batch.size())
-                    .build();
+            List<String> batch =
+                    unique.subList(start, Math.min(start + MAX_IDS_PER_CALL, unique.size()));
+            Query query =
+                    Query.newBuilder()
+                            .setWhere(Json.write(Map.of("id", Map.of("in", batch))))
+                            .setTake(batch.size())
+                            .build();
             for (T record : findMany.apply(query)) {
                 found.put(idOf.apply(record), record);
             }

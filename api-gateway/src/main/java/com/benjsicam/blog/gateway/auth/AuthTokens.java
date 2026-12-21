@@ -68,19 +68,22 @@ public class AuthTokens {
     public record RefreshClaims(String userId, String session, String tokenId, long version) {}
 
     public IssuedToken issueAccessToken(String userId, long version) {
-        JwtClaimsSet claims = claims(userId, settings.accessTokenTtl())
-                .claim(USER_CLAIM, userId)
-                .claim(VERSION_CLAIM, version)
-                .build();
+        JwtClaimsSet claims =
+                claims(userId, settings.accessTokenTtl())
+                        .claim(USER_CLAIM, userId)
+                        .claim(VERSION_CLAIM, version)
+                        .build();
         return sign(accessTokenEncoder, claims);
     }
 
-    public IssuedToken issueRefreshToken(String userId, String session, String tokenId, long version) {
-        JwtClaimsSet claims = claims(userId, settings.refreshTokenTtl())
-                .id(tokenId)
-                .claim(SESSION_CLAIM, session)
-                .claim(VERSION_CLAIM, version)
-                .build();
+    public IssuedToken issueRefreshToken(
+            String userId, String session, String tokenId, long version) {
+        JwtClaimsSet claims =
+                claims(userId, settings.refreshTokenTtl())
+                        .id(tokenId)
+                        .claim(SESSION_CLAIM, session)
+                        .claim(VERSION_CLAIM, version)
+                        .build();
         return sign(refreshTokenEncoder, claims);
     }
 
@@ -127,8 +130,11 @@ public class AuthTokens {
 
     private static SecretKey key(String variable, String secret) {
         if (secret == null || secret.getBytes(StandardCharsets.UTF_8).length < MIN_SECRET_BYTES) {
-            throw new IllegalStateException(variable + " must be set, to a secret of at least " + MIN_SECRET_BYTES
-                    + " bytes");
+            throw new IllegalStateException(
+                    variable
+                            + " must be set, to a secret of at least "
+                            + MIN_SECRET_BYTES
+                            + " bytes");
         }
         return new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
     }
@@ -142,12 +148,17 @@ public class AuthTokens {
                 NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
         JwtTimestampValidator timestamps = new JwtTimestampValidator(Duration.ZERO);
         timestamps.setClock(clock);
-        List<OAuth2TokenValidator<Jwt>> validators = List.of(
-                timestamps,
-                new JwtIssuerValidator(settings.issuer()),
-                new JwtClaimValidator<List<String>>(
-                        JwtClaimNames.AUD, audience -> audience != null && audience.contains(settings.audience())),
-                new JwtClaimValidator<String>(JwtClaimNames.SUB, subject -> subject != null && !subject.isBlank()));
+        List<OAuth2TokenValidator<Jwt>> validators =
+                List.of(
+                        timestamps,
+                        new JwtIssuerValidator(settings.issuer()),
+                        new JwtClaimValidator<List<String>>(
+                                JwtClaimNames.AUD,
+                                audience ->
+                                        audience != null && audience.contains(settings.audience())),
+                        new JwtClaimValidator<String>(
+                                JwtClaimNames.SUB,
+                                subject -> subject != null && !subject.isBlank()));
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(validators));
         return decoder;
     }

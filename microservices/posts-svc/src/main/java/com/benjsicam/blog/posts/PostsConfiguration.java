@@ -17,7 +17,9 @@ class PostsConfiguration {
 
     @Bean
     RecordStore<PostEntity, Post> postStore(
-            EntityManager entityManager, EntityCache cache, PlatformTransactionManager transactionManager) {
+            EntityManager entityManager,
+            EntityCache cache,
+            PlatformTransactionManager transactionManager) {
         return new RecordStore<>(
                 PostEntity.class,
                 "post",

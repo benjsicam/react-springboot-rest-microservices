@@ -24,9 +24,11 @@ public final class CallHooks {
 
     /** Makes the next call of a method fail with a status. */
     public void failOnce(String method, Status status) {
-        runOnce(method, () -> {
-            throw status.asRuntimeException();
-        });
+        runOnce(
+                method,
+                () -> {
+                    throw status.asRuntimeException();
+                });
     }
 
     /** Runs something (a change made meanwhile, a failure) before the next call of a method. */

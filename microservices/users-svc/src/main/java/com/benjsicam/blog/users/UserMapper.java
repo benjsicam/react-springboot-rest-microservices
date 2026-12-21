@@ -12,11 +12,12 @@ public final class UserMapper {
     private UserMapper() {}
 
     public static User toMessage(UserEntity user, Set<String> select) {
-        User.Builder message = User.newBuilder()
-                .setId(user.getId().toString())
-                .setCreatedAt(Timestamps.format(user.getCreatedAt()))
-                .setUpdatedAt(Timestamps.format(user.getUpdatedAt()))
-                .setVersion(user.getVersion());
+        User.Builder message =
+                User.newBuilder()
+                        .setId(user.getId().toString())
+                        .setCreatedAt(Timestamps.format(user.getCreatedAt()))
+                        .setUpdatedAt(Timestamps.format(user.getUpdatedAt()))
+                        .setVersion(user.getVersion());
         if (user.getName() != null) {
             message.setName(user.getName());
         }
@@ -26,7 +27,8 @@ public final class UserMapper {
         if (user.getAge() != null) {
             message.setAge(user.getAge());
         }
-        // Signing in and checking the current password select it, from the database: it is never cached
+        // Signing in and checking the current password select it, from the database: it is never
+        // cached
         if (select.contains(PASSWORD) && user.getPassword() != null) {
             message.setPassword(user.getPassword());
         }

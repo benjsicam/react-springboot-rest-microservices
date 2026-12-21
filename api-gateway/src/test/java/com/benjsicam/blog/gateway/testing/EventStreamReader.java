@@ -33,15 +33,16 @@ public final class EventStreamReader implements AutoCloseable {
     private EventStreamReader(HttpClient client, HttpResponse<Stream<String>> response) {
         this.client = client;
         this.response = response;
-        this.reading = CompletableFuture.runAsync(() -> {
-            try (Stream<String> body = response.body()) {
-                body.forEach(lines::add);
-            } catch (RuntimeException e) {
-                // Closed by the test
-            } finally {
-                lines.add(END);
-            }
-        });
+        this.reading =
+                CompletableFuture.runAsync(() -> {
+                    try (Stream<String> body = response.body()) {
+                        body.forEach(lines::add);
+                    } catch (RuntimeException e) {
+                        // Closed by the test
+                    } finally {
+                        lines.add(END);
+                    }
+                });
     }
 
     public static EventStreamReader open(String url) {
@@ -51,12 +52,14 @@ public final class EventStreamReader implements AutoCloseable {
     /** Opens a stream, once its response headers have come. */
     public static EventStreamReader open(String url, Map<String, String> headers) {
         HttpClient client = HttpClient.newHttpClient();
-        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(url))
-                .header("accept", "text/event-stream")
-                .timeout(Duration.ofSeconds(10));
+        HttpRequest.Builder request =
+                HttpRequest.newBuilder(URI.create(url))
+                        .header("accept", "text/event-stream")
+                        .timeout(Duration.ofSeconds(10));
         headers.forEach(request::header);
         try {
-            return new EventStreamReader(client, client.send(request.build(), BodyHandlers.ofLines()));
+            return new EventStreamReader(
+                    client, client.send(request.build(), BodyHandlers.ofLines()));
         } catch (IOException e) {
             client.close();
             throw new UncheckedIOException(e);
@@ -115,9 +118,11 @@ public final class EventStreamReader implements AutoCloseable {
     public Event next(Duration timeout) {
         long deadline = System.nanoTime() + timeout.toNanos();
         while (true) {
-            Map<String, String> fields = nextBlock(Duration.ofNanos(Math.max(0, deadline - System.nanoTime())));
+            Map<String, String> fields =
+                    nextBlock(Duration.ofNanos(Math.max(0, deadline - System.nanoTime())));
             if (fields.containsKey("event")) {
-                return new Event(fields.get("event"), Api.JSON.readTree(fields.get("data")), fields);
+                return new Event(
+                        fields.get("event"), Api.JSON.readTree(fields.get("data")), fields);
             }
         }
     }

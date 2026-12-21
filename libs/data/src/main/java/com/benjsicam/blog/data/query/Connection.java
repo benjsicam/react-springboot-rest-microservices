@@ -13,14 +13,18 @@ public record Connection<T>(List<Edge<T>> edges, PageInfo pageInfo) {
 
     /** The page of these records, in this order, each with the cursor of its id. */
     public static <T> Connection<T> of(
-            List<T> records, Function<T, String> idOf, boolean hasNextPage, boolean hasPreviousPage) {
+            List<T> records,
+            Function<T, String> idOf,
+            boolean hasNextPage,
+            boolean hasPreviousPage) {
         List<Edge<T>> edges = new ArrayList<>(records.size());
         for (T record : records) {
             edges.add(new Edge<>(record, Cursors.encode(idOf.apply(record))));
         }
         String startCursor = edges.isEmpty() ? "" : edges.getFirst().cursor();
         String endCursor = edges.isEmpty() ? "" : edges.getLast().cursor();
-        return new Connection<>(edges, new PageInfo(startCursor, endCursor, hasNextPage, hasPreviousPage));
+        return new Connection<>(
+                edges, new PageInfo(startCursor, endCursor, hasNextPage, hasPreviousPage));
     }
 
     /** The same page, with each record turned into another type. */

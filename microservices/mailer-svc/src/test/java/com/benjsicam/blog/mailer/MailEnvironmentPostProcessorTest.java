@@ -23,24 +23,28 @@ class MailEnvironmentPostProcessorTest {
         assertThat(environment.getProperty("spring.mail.host")).isEqualTo("localhost");
         assertThat(environment.getProperty("spring.mail.port")).isEqualTo("587");
         assertThat(environment.getProperty("spring.mail.protocol")).isEqualTo("smtp");
-        assertThat(environment.getProperty("spring.mail.properties.mail.smtp.starttls.enable")).isEqualTo("true");
+        assertThat(environment.getProperty("spring.mail.properties.mail.smtp.starttls.enable"))
+                .isEqualTo("true");
         assertThat(environment.getProperty("spring.mail.username")).isNull();
         assertThat(environment.getProperty("blog.mail.from")).isNull();
     }
 
     @Test
     void sendsOverTlsAndLogsInWhenToldTo() {
-        MockEnvironment environment = process(new MockEnvironment()
-                .withProperty("SMTP_HOST", "smtp.example.com")
-                .withProperty("SMTP_SECURE", "true")
-                .withProperty("SMTP_USER", "blog")
-                .withProperty("SMTP_PASS", "secret")
-                .withProperty("MAIL_FROM", "Blog <blog@example.com>"));
+        MockEnvironment environment =
+                process(
+                        new MockEnvironment()
+                                .withProperty("SMTP_HOST", "smtp.example.com")
+                                .withProperty("SMTP_SECURE", "true")
+                                .withProperty("SMTP_USER", "blog")
+                                .withProperty("SMTP_PASS", "secret")
+                                .withProperty("MAIL_FROM", "Blog <blog@example.com>"));
 
         assertThat(environment.getProperty("spring.mail.host")).isEqualTo("smtp.example.com");
         assertThat(environment.getProperty("spring.mail.port")).isEqualTo("465");
         assertThat(environment.getProperty("spring.mail.protocol")).isEqualTo("smtps");
-        assertThat(environment.getProperty("spring.mail.properties.mail.smtps.auth")).isEqualTo("true");
+        assertThat(environment.getProperty("spring.mail.properties.mail.smtps.auth"))
+                .isEqualTo("true");
         assertThat(environment.getProperty("spring.mail.username")).isEqualTo("blog");
         assertThat(environment.getProperty("spring.mail.password")).isEqualTo("secret");
         assertThat(environment.getProperty("blog.mail.from")).isEqualTo("Blog <blog@example.com>");

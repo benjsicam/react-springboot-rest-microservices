@@ -25,15 +25,22 @@ class PostsCommentsE2eIT extends E2eTestBase {
     private static final String RAFA = "rafa@example.com";
 
     private static JsonNode write(Api author, String title, boolean published) {
-        return author.post("/posts", Map.of("title", title, "body", "Body", "published", published)).json();
+        return author.post("/posts", Map.of("title", title, "body", "Body", "published", published))
+                .json();
     }
 
     private static JsonNode comment(Api author, JsonNode post, String text) {
-        return author.post("/comments", Map.of("text", text, "postId", post.path("id").asString())).json();
+        return author.post("/comments", Map.of("text", text, "postId", post.path("id").asString()))
+                .json();
     }
 
     private static List<String> fieldOf(Api.Response response, String field) {
-        return response.json().path("data").valueStream().map(item -> item.path(field).asString()).sorted().toList();
+        return response.json()
+                .path("data")
+                .valueStream()
+                .map(item -> item.path(field).asString())
+                .sorted()
+                .toList();
     }
 
     private static int count(Api client, String path) {
@@ -49,17 +56,26 @@ class PostsCommentsE2eIT extends E2eTestBase {
         JsonNode user = signupAndLogin(JANE);
         String userId = user.path("id").asString();
 
-        Api.Response created = api.request("POST", "/posts")
-                .query("expand", "author")
-                .json(Map.of("title", "Hello", "body", "World", "published", true))
-                .send();
+        Api.Response created =
+                api.request("POST", "/posts")
+                        .query("expand", "author")
+                        .json(Map.of("title", "Hello", "body", "World", "published", true))
+                        .send();
         JsonNode post = created.json();
         String postId = post.path("id").asString();
 
         assertThat(created.status()).isEqualTo(201);
         assertThat(post.propertyNames())
                 .containsExactly(
-                        "id", "title", "body", "published", "authorId", "author", "createdAt", "updatedAt", "version");
+                        "id",
+                        "title",
+                        "body",
+                        "published",
+                        "authorId",
+                        "author",
+                        "createdAt",
+                        "updatedAt",
+                        "version");
         assertThat(post.path("title").asString()).isEqualTo("Hello");
         assertThat(post.path("published").asBoolean()).isTrue();
         assertThat(post.path("authorId").asString()).isEqualTo(userId);
@@ -68,11 +84,12 @@ class PostsCommentsE2eIT extends E2eTestBase {
         publicAuthor.remove("email");
         assertThat(post.path("author")).isEqualTo(publicAuthor);
 
-        Api.Response commented = api.request("POST", "/comments")
-                .query("expand", "author")
-                .query("expand", "post")
-                .json(Map.of("text", "Nice", "postId", postId))
-                .send();
+        Api.Response commented =
+                api.request("POST", "/comments")
+                        .query("expand", "author")
+                        .query("expand", "post")
+                        .json(Map.of("text", "Nice", "postId", postId))
+                        .send();
         String commentId = commented.json().path("id").asString();
 
         assertThat(commented.status()).isEqualTo(201);
@@ -86,32 +103,65 @@ class PostsCommentsE2eIT extends E2eTestBase {
         assertThat(row.path("author").asString()).isEqualTo(userId);
 
         Api visitor = browser();
-        assertThat(visitor.get("/posts/" + postId).json().path("title").asString()).isEqualTo("Hello");
+        assertThat(visitor.get("/posts/" + postId).json().path("title").asString())
+                .isEqualTo("Hello");
         assertThat(visitor.get("/posts/" + postId).json().has("author")).isFalse();
-        assertThat(fieldOf(visitor.request("GET", "/posts/" + postId + "/comments").query("q", "nice").query("first", 1).send(), "text"))
+        assertThat(
+                        fieldOf(
+                                visitor.request("GET", "/posts/" + postId + "/comments")
+                                        .query("q", "nice")
+                                        .query("first", 1)
+                                        .send(),
+                                "text"))
                 .containsExactly("Nice");
-        assertThat(visitor.request("GET", "/posts").query("q", "hello").send().json().path("data")).hasSize(1);
-        assertThat(visitor.request("GET", "/posts/count").query("q", "hello").send().text()).isEqualTo("{\"count\":1}");
-        assertThat(api.request("GET", "/me/posts").query("q", "hello").send().json().path("data")).hasSize(1);
-        assertThat(visitor.request("GET", "/comments").query("q", "nice").send().json().path("data")).hasSize(1);
-        assertThat(visitor.request("GET", "/comments/count").query("q", "nice").send().text()).isEqualTo("{\"count\":1}");
-        assertThat(visitor.request("GET", "/comments/" + commentId).query("expand", "author").send().json()
-                        .path("author").path("name").asString())
+        assertThat(visitor.request("GET", "/posts").query("q", "hello").send().json().path("data"))
+                .hasSize(1);
+        assertThat(visitor.request("GET", "/posts/count").query("q", "hello").send().text())
+                .isEqualTo("{\"count\":1}");
+        assertThat(api.request("GET", "/me/posts").query("q", "hello").send().json().path("data"))
+                .hasSize(1);
+        assertThat(
+                        visitor.request("GET", "/comments")
+                                .query("q", "nice")
+                                .send()
+                                .json()
+                                .path("data"))
+                .hasSize(1);
+        assertThat(visitor.request("GET", "/comments/count").query("q", "nice").send().text())
+                .isEqualTo("{\"count\":1}");
+        assertThat(
+                        visitor.request("GET", "/comments/" + commentId)
+                                .query("expand", "author")
+                                .send()
+                                .json()
+                                .path("author")
+                                .path("name")
+                                .asString())
                 .isEqualTo("Jane");
 
-        // A client's where input is combined with the scoping condition, so it can't widen /me/posts to other authors
-        assertThat(api.request("GET", "/me/posts")
-                        .query("where", Map.of("authorId", Map.of("equals", UUID.randomUUID().toString())))
-                        .send()
-                        .json()
-                        .path("data"))
+        // A client's where input is combined with the scoping condition, so it can't widen
+        // /me/posts to other authors
+        assertThat(
+                        api.request("GET", "/me/posts")
+                                .query(
+                                        "where",
+                                        Map.of(
+                                                "authorId",
+                                                Map.of("equals", UUID.randomUUID().toString())))
+                                .send()
+                                .json()
+                                .path("data"))
                 .isEmpty();
 
         JsonNode updatedPost = api.patch("/posts/" + postId, Map.of("title", "Hello again")).json();
 
         assertThat(updatedPost.path("title").asString()).isEqualTo("Hello again");
         assertThat(updatedPost.path("version").asInt()).isEqualTo(1);
-        assertThat(api.patch("/comments/" + commentId, Map.of("text", "Very nice")).json().path("text").asString())
+        assertThat(
+                        api.patch("/comments/" + commentId, Map.of("text", "Very nice"))
+                                .json()
+                                .path("text")
+                                .asString())
                 .isEqualTo("Very nice");
 
         assertThat(api.delete("/comments/" + commentId).status()).isEqualTo(204);
@@ -129,10 +179,24 @@ class PostsCommentsE2eIT extends E2eTestBase {
         JsonNode post = write(owner, "Mine", true);
         JsonNode comment = comment(owner, post, "Mine");
 
-        expectError(other.patch("/posts/" + post.path("id").asString(), Map.of("title", "Theirs")), 403, "FORBIDDEN");
-        expectError(other.patch("/comments/" + comment.path("id").asString(), Map.of("text", "Theirs")), 403, "FORBIDDEN");
-        expectError(other.delete("/posts/" + post.path("id").asString()), 404, "NOT_FOUND", "Record not found.");
-        expectError(other.delete("/comments/" + comment.path("id").asString()), 404, "NOT_FOUND", "Record not found.");
+        expectError(
+                other.patch("/posts/" + post.path("id").asString(), Map.of("title", "Theirs")),
+                403,
+                "FORBIDDEN");
+        expectError(
+                other.patch("/comments/" + comment.path("id").asString(), Map.of("text", "Theirs")),
+                403,
+                "FORBIDDEN");
+        expectError(
+                other.delete("/posts/" + post.path("id").asString()),
+                404,
+                "NOT_FOUND",
+                "Record not found.");
+        expectError(
+                other.delete("/comments/" + comment.path("id").asString()),
+                404,
+                "NOT_FOUND",
+                "Record not found.");
         assertThat(posts.table.rows()).hasSize(1);
         assertThat(comments.table.rows()).hasSize(1);
     }
@@ -161,9 +225,11 @@ class PostsCommentsE2eIT extends E2eTestBase {
 
             assertThat(fieldOf(browser().get("/posts"), "title")).containsExactly("Published");
             assertThat(fieldOf(other.get("/posts"), "title")).containsExactly("Published");
-            assertThat(fieldOf(author.get("/posts"), "title")).containsExactly("Draft", "Published");
+            assertThat(fieldOf(author.get("/posts"), "title"))
+                    .containsExactly("Draft", "Published");
             assertThat(fieldOf(other.get(authorPosts), "title")).containsExactly("Published");
-            assertThat(fieldOf(author.get(authorPosts), "title")).containsExactly("Draft", "Published");
+            assertThat(fieldOf(author.get(authorPosts), "title"))
+                    .containsExactly("Draft", "Published");
             assertThat(count(browser(), "/posts/count")).isEqualTo(1);
             assertThat(count(author, "/posts/count")).isEqualTo(2);
 
@@ -176,7 +242,11 @@ class PostsCommentsE2eIT extends E2eTestBase {
         @Test
         void asksForARefreshRatherThanHidingDraftsWhenTheAccessTokenIsNoLongerValid() {
             for (String path : List.of("/posts", "/posts/" + UUID.randomUUID(), "/comments")) {
-                expectUnauthorized(browser().request("GET", path).header("cookie", "access-token=expired").send());
+                expectUnauthorized(
+                        browser()
+                                .request("GET", path)
+                                .header("cookie", "access-token=expired")
+                                .send());
             }
         }
 
@@ -184,7 +254,8 @@ class PostsCommentsE2eIT extends E2eTestBase {
         void refusesACommentOnAnotherUsersDraftOrOnNoPost() {
             JsonNode draft = write(author, "Draft", false);
 
-            for (String postId : List.of(draft.path("id").asString(), UUID.randomUUID().toString())) {
+            for (String postId :
+                    List.of(draft.path("id").asString(), UUID.randomUUID().toString())) {
                 expectError(
                         other.post("/comments", Map.of("text", "Peek", "postId", postId)),
                         400,
@@ -192,13 +263,21 @@ class PostsCommentsE2eIT extends E2eTestBase {
                         "Post not found.");
             }
 
-            assertThat(author.post("/comments", Map.of("text", "Note to self", "postId", draft.path("id").asString()))
-                            .status())
+            assertThat(
+                            author.post(
+                                            "/comments",
+                                            Map.of(
+                                                    "text",
+                                                    "Note to self",
+                                                    "postId",
+                                                    draft.path("id").asString()))
+                                    .status())
                     .isEqualTo(201);
             ObjectNode row = comments.table.rows().getFirst();
             assertThat(comments.table.rows()).hasSize(1);
             assertThat(row.path("postDraft").asBoolean()).isTrue();
-            assertThat(row.path("postAuthor").asString()).isEqualTo(authorUser.path("id").asString());
+            assertThat(row.path("postAuthor").asString())
+                    .isEqualTo(authorUser.path("id").asString());
         }
 
         @Test
@@ -207,16 +286,27 @@ class PostsCommentsE2eIT extends E2eTestBase {
             String postId = post.path("id").asString();
             JsonNode comment = comment(other, post, "Nice");
 
-            assertThat(author.patch("/posts/" + postId, Map.of("published", false)).status()).isEqualTo(200);
+            assertThat(author.patch("/posts/" + postId, Map.of("published", false)).status())
+                    .isEqualTo(200);
 
             List<Object> hidden = List.of(List.of(), List.of(), 0, 404);
             assertThat(visible(browser(), postId, comment)).isEqualTo(hidden);
             assertThat(visible(other, postId, comment)).isEqualTo(hidden);
-            assertThat(visible(author, postId, comment)).isEqualTo(List.of(List.of("Nice"), List.of("Nice"), 1, 200));
-            assertThat(fieldOf(other.get("/users/" + otherUser.path("id").asString() + "/comments"), "text")).isEmpty();
+            assertThat(visible(author, postId, comment))
+                    .isEqualTo(List.of(List.of("Nice"), List.of("Nice"), 1, 200));
+            assertThat(
+                            fieldOf(
+                                    other.get(
+                                            "/users/"
+                                                    + otherUser.path("id").asString()
+                                                    + "/comments"),
+                                    "text"))
+                    .isEmpty();
 
-            assertThat(author.patch("/posts/" + postId, Map.of("published", true)).status()).isEqualTo(200);
-            assertThat(visible(browser(), postId, comment)).isEqualTo(List.of(List.of("Nice"), List.of("Nice"), 1, 200));
+            assertThat(author.patch("/posts/" + postId, Map.of("published", true)).status())
+                    .isEqualTo(200);
+            assertThat(visible(browser(), postId, comment))
+                    .isEqualTo(List.of(List.of("Nice"), List.of("Nice"), 1, 200));
         }
 
         private List<Object> visible(Api client, String postId, JsonNode comment) {
@@ -234,11 +324,13 @@ class PostsCommentsE2eIT extends E2eTestBase {
             posts.hooks.failOnce("update", unavailable());
 
             expectError(
-                    author.patch("/posts/" + post.path("id").asString(), Map.of("published", false)),
+                    author.patch(
+                            "/posts/" + post.path("id").asString(), Map.of("published", false)),
                     500,
                     "INTERNAL_SERVER_ERROR");
-            assertThat(comments.table.calls("setPostVisibility").stream()
-                            .map(call -> ((PostVisibility) call.request()).getDraft()))
+            assertThat(
+                            comments.table.calls("setPostVisibility").stream()
+                                    .map(call -> ((PostVisibility) call.request()).getDraft()))
                     .containsExactly(true, false);
             assertThat(count(browser(), "/comments/count")).isEqualTo(1);
         }
@@ -247,24 +339,37 @@ class PostsCommentsE2eIT extends E2eTestBase {
         void takesBackANewCommentThatCannotBeHiddenOnAPostUnpublishedMeanwhile() {
             JsonNode post = write(author, "Published", true);
             // Unpublished between createComment's look at the post and the comment's creation
-            comments.hooks.runOnce("create", () -> posts.table.row(post.path("id").asString()).put("published", false));
+            comments.hooks.runOnce(
+                    "create",
+                    () -> posts.table.row(post.path("id").asString()).put("published", false));
             comments.hooks.failOnce("setPostVisibility", unavailable());
 
-            expectError(other.post("/comments", Map.of("text", "Too late", "postId", post.path("id").asString())), 500, "INTERNAL_SERVER_ERROR");
+            expectError(
+                    other.post(
+                            "/comments",
+                            Map.of("text", "Too late", "postId", post.path("id").asString())),
+                    500,
+                    "INTERNAL_SERVER_ERROR");
             assertThat(comments.table.rows()).isEmpty();
         }
 
         @Test
         void hidesANewCommentOnAPostUnpublishedMeanwhile() {
             JsonNode post = write(author, "Published", true);
-            comments.hooks.runOnce("create", () -> posts.table.row(post.path("id").asString()).put("published", false));
+            comments.hooks.runOnce(
+                    "create",
+                    () -> posts.table.row(post.path("id").asString()).put("published", false));
 
-            Api.Response created = other.post("/comments", Map.of("text", "Too late", "postId", post.path("id").asString()));
+            Api.Response created =
+                    other.post(
+                            "/comments",
+                            Map.of("text", "Too late", "postId", post.path("id").asString()));
 
             assertThat(created.status()).isEqualTo(201);
             ObjectNode row = comments.table.rows().getFirst();
             assertThat(row.path("postDraft").asBoolean()).isTrue();
-            assertThat(row.path("postAuthor").asString()).isEqualTo(authorUser.path("id").asString());
+            assertThat(row.path("postAuthor").asString())
+                    .isEqualTo(authorUser.path("id").asString());
             assertThat(count(browser(), "/comments/count")).isZero();
         }
 
@@ -273,12 +378,17 @@ class PostsCommentsE2eIT extends E2eTestBase {
             JsonNode post = write(author, "Published", true);
             String postId = post.path("id").asString();
             comment(other, post, "Nice");
-            comments.hooks.runOnce("setPostVisibility", () -> {
-                comments.table.rows().forEach(row -> row.put("postDraft", true));
-                throw unavailable().asRuntimeException();
-            });
+            comments.hooks.runOnce(
+                    "setPostVisibility",
+                    () -> {
+                        comments.table.rows().forEach(row -> row.put("postDraft", true));
+                        throw unavailable().asRuntimeException();
+                    });
 
-            expectError(author.patch("/posts/" + postId, Map.of("published", false)), 500, "INTERNAL_SERVER_ERROR");
+            expectError(
+                    author.patch("/posts/" + postId, Map.of("published", false)),
+                    500,
+                    "INTERNAL_SERVER_ERROR");
             assertThat(posts.table.row(postId).path("published").asBoolean()).isTrue();
             assertThat(count(browser(), "/comments/count")).isEqualTo(1);
         }
@@ -287,18 +397,31 @@ class PostsCommentsE2eIT extends E2eTestBase {
         void hidesACommentCreatedWhileItsPostWasBeingUnpublished() {
             JsonNode post = write(author, "Published", true);
             String postId = post.path("id").asString();
-            // Created between the hiding of the post's comments and the post's change, by someone who found it
+            // Created between the hiding of the post's comments and the post's change, by someone
+            // who found it
             // published
-            posts.hooks.runOnce("update", () -> comments.table.insert(Map.of(
-                    "id", UUID.randomUUID().toString(),
-                    "text", "Meanwhile",
-                    "post", postId,
-                    "author", otherUser.path("id").asString(),
-                    "postDraft", false,
-                    "postAuthor", authorUser.path("id").asString(),
-                    "version", 0)));
+            posts.hooks.runOnce(
+                    "update",
+                    () ->
+                            comments.table.insert(
+                                    Map.of(
+                                            "id",
+                                            UUID.randomUUID().toString(),
+                                            "text",
+                                            "Meanwhile",
+                                            "post",
+                                            postId,
+                                            "author",
+                                            otherUser.path("id").asString(),
+                                            "postDraft",
+                                            false,
+                                            "postAuthor",
+                                            authorUser.path("id").asString(),
+                                            "version",
+                                            0)));
 
-            assertThat(author.patch("/posts/" + postId, Map.of("published", false)).status()).isEqualTo(200);
+            assertThat(author.patch("/posts/" + postId, Map.of("published", false)).status())
+                    .isEqualTo(200);
             assertThat(count(browser(), "/comments/count")).isZero();
         }
 
@@ -308,7 +431,9 @@ class PostsCommentsE2eIT extends E2eTestBase {
             comments.hooks.runOnce("create", () -> posts.table.rows().clear());
 
             expectError(
-                    other.post("/comments", Map.of("text", "Too late", "postId", post.path("id").asString())),
+                    other.post(
+                            "/comments",
+                            Map.of("text", "Too late", "postId", post.path("id").asString())),
                     400,
                     "BAD_USER_INPUT",
                     "Post not found.");
@@ -321,16 +446,31 @@ class PostsCommentsE2eIT extends E2eTestBase {
             posts.hooks.runOnce("findUnique", () -> {});
             posts.hooks.failOnce("findUnique", unavailable());
 
-            expectError(other.post("/comments", Map.of("text", "Unsure", "postId", post.path("id").asString())), 500, "INTERNAL_SERVER_ERROR");
+            expectError(
+                    other.post(
+                            "/comments",
+                            Map.of("text", "Unsure", "postId", post.path("id").asString())),
+                    500,
+                    "INTERNAL_SERVER_ERROR");
             assertThat(comments.table.rows()).isEmpty();
         }
 
         @Test
         void showsANewCommentOnADraftPublishedMeanwhile() {
             JsonNode draft = write(author, "Draft", false);
-            comments.hooks.runOnce("create", () -> posts.table.row(draft.path("id").asString()).put("published", true));
+            comments.hooks.runOnce(
+                    "create",
+                    () -> posts.table.row(draft.path("id").asString()).put("published", true));
 
-            assertThat(author.post("/comments", Map.of("text", "First", "postId", draft.path("id").asString())).status())
+            assertThat(
+                            author.post(
+                                            "/comments",
+                                            Map.of(
+                                                    "text",
+                                                    "First",
+                                                    "postId",
+                                                    draft.path("id").asString()))
+                                    .status())
                     .isEqualTo(201);
             assertThat(count(browser(), "/comments/count")).isEqualTo(1);
         }
@@ -338,10 +478,20 @@ class PostsCommentsE2eIT extends E2eTestBase {
         @Test
         void keepsANewCommentHiddenOnAPostPublishedMeanwhileWhenItCannotBeShown() {
             JsonNode draft = write(author, "Draft", false);
-            comments.hooks.runOnce("create", () -> posts.table.row(draft.path("id").asString()).put("published", true));
+            comments.hooks.runOnce(
+                    "create",
+                    () -> posts.table.row(draft.path("id").asString()).put("published", true));
             comments.hooks.failOnce("setPostVisibility", unavailable());
 
-            assertThat(author.post("/comments", Map.of("text", "First", "postId", draft.path("id").asString())).status())
+            assertThat(
+                            author.post(
+                                            "/comments",
+                                            Map.of(
+                                                    "text",
+                                                    "First",
+                                                    "postId",
+                                                    draft.path("id").asString()))
+                                    .status())
                     .isEqualTo(201);
             assertThat(comments.table.rows()).hasSize(1);
         }
@@ -351,7 +501,11 @@ class PostsCommentsE2eIT extends E2eTestBase {
             JsonNode post = write(author, "Published", true);
             comment(other, post, "Nice");
 
-            assertThat(other.patch("/posts/" + post.path("id").asString(), Map.of("published", false)).status())
+            assertThat(
+                            other.patch(
+                                            "/posts/" + post.path("id").asString(),
+                                            Map.of("published", false))
+                                    .status())
                     .isEqualTo(403);
             assertThat(comments.table.calls("setPostVisibility")).isEmpty();
             assertThat(count(browser(), "/comments/count")).isEqualTo(1);
@@ -359,10 +513,15 @@ class PostsCommentsE2eIT extends E2eTestBase {
 
         @Test
         void deletesTheCommentsOfADeletedPost() {
-            JsonNode post = author.post("/posts", Map.of("title", "Short lived", "body", "", "published", true)).json();
+            JsonNode post =
+                    author.post(
+                                    "/posts",
+                                    Map.of("title", "Short lived", "body", "", "published", true))
+                            .json();
             comment(other, post, "Gone soon");
 
-            assertThat(author.delete("/posts/" + post.path("id").asString()).status()).isEqualTo(204);
+            assertThat(author.delete("/posts/" + post.path("id").asString()).status())
+                    .isEqualTo(204);
             assertThat(comments.table.rows()).isEmpty();
         }
 
@@ -378,9 +537,12 @@ class PostsCommentsE2eIT extends E2eTestBase {
 
             assertThat(deleted.status()).isEqualTo(204);
             assertThat(deleted.setCookie("access-token")).startsWith("access-token=;");
-            assertThat(posts.table.rows().stream().map(row -> row.path("title").asString())).containsExactly("Theirs");
-            assertThat(comments.table.rows().stream().map(row -> row.path("text").asString())).containsExactly("Kept");
-            assertThat(users.table.rows().stream().map(row -> row.path("email").asString())).containsExactly(RAFA);
+            assertThat(posts.table.rows().stream().map(row -> row.path("title").asString()))
+                    .containsExactly("Theirs");
+            assertThat(comments.table.rows().stream().map(row -> row.path("text").asString()))
+                    .containsExactly("Kept");
+            assertThat(users.table.rows().stream().map(row -> row.path("email").asString()))
+                    .containsExactly(RAFA);
         }
     }
 
@@ -404,7 +566,9 @@ class PostsCommentsE2eIT extends E2eTestBase {
         @Test
         void refusesAPostWithATitleThatIsTooLong() {
             expectError(
-                    api.post("/posts", Map.of("title", "a".repeat(201), "body", "Body", "published", true)),
+                    api.post(
+                            "/posts",
+                            Map.of("title", "a".repeat(201), "body", "Body", "published", true)),
                     400,
                     "BAD_REQUEST",
                     List.of("title size must be between 1 and 200"));
@@ -413,7 +577,9 @@ class PostsCommentsE2eIT extends E2eTestBase {
         @Test
         void refusesAPostWithABodyThatIsTooLong() {
             expectError(
-                    api.post("/posts", Map.of("title", "Title", "body", "a".repeat(20001), "published", true)),
+                    api.post(
+                            "/posts",
+                            Map.of("title", "Title", "body", "a".repeat(20001), "published", true)),
                     400,
                     "BAD_REQUEST",
                     List.of("body size must be between 0 and 20000"));
@@ -431,7 +597,9 @@ class PostsCommentsE2eIT extends E2eTestBase {
         @Test
         void refusesAnEmptyComment() {
             expectError(
-                    api.post("/comments", Map.of("text", "", "postId", UUID.randomUUID().toString())),
+                    api.post(
+                            "/comments",
+                            Map.of("text", "", "postId", UUID.randomUUID().toString())),
                     400,
                     "BAD_REQUEST",
                     List.of("text size must be between 1 and 2000"));
@@ -440,7 +608,13 @@ class PostsCommentsE2eIT extends E2eTestBase {
         @Test
         void refusesACommentThatIsTooLong() {
             expectError(
-                    api.post("/comments", Map.of("text", "a".repeat(2001), "postId", UUID.randomUUID().toString())),
+                    api.post(
+                            "/comments",
+                            Map.of(
+                                    "text",
+                                    "a".repeat(2001),
+                                    "postId",
+                                    UUID.randomUUID().toString())),
                     400,
                     "BAD_REQUEST",
                     List.of("text size must be between 1 and 2000"));
@@ -458,8 +632,17 @@ class PostsCommentsE2eIT extends E2eTestBase {
         @Test
         void refusesAPasswordOver72BytesRatherThanCuttingItShort() {
             // 37 characters, but 74 bytes
-            Api.Response response = browser().post(
-                    "/auth/signup", Map.of("name", "Jane", "email", "jane2@example.com", "password", "é".repeat(37)));
+            Api.Response response =
+                    browser()
+                            .post(
+                                    "/auth/signup",
+                                    Map.of(
+                                            "name",
+                                            "Jane",
+                                            "email",
+                                            "jane2@example.com",
+                                            "password",
+                                            "é".repeat(37)));
 
             expectError(response, 400, "BAD_USER_INPUT", "Password must be at most 72 bytes.");
             assertThat(users.table.rows()).hasSize(1);
@@ -468,7 +651,16 @@ class PostsCommentsE2eIT extends E2eTestBase {
         @Test
         void refusesASignupWithANameThatIsTooLong() {
             expectError(
-                    browser().post("/auth/signup", Map.of("name", "a".repeat(101), "email", "jane2@example.com", "password", PASSWORD)),
+                    browser()
+                            .post(
+                                    "/auth/signup",
+                                    Map.of(
+                                            "name",
+                                            "a".repeat(101),
+                                            "email",
+                                            "jane2@example.com",
+                                            "password",
+                                            PASSWORD)),
                     400,
                     "BAD_REQUEST",
                     List.of("name size must be between 0 and 100"));
@@ -477,9 +669,18 @@ class PostsCommentsE2eIT extends E2eTestBase {
         @Test
         void refusesASignupWithAnAgeOver150() {
             expectError(
-                    browser().post(
-                            "/auth/signup",
-                            Map.of("name", "Jane", "email", "jane2@example.com", "password", PASSWORD, "age", 151)),
+                    browser()
+                            .post(
+                                    "/auth/signup",
+                                    Map.of(
+                                            "name",
+                                            "Jane",
+                                            "email",
+                                            "jane2@example.com",
+                                            "password",
+                                            PASSWORD,
+                                            "age",
+                                            151)),
                     400,
                     "BAD_REQUEST",
                     List.of("age must be less than or equal to 150"));
@@ -492,28 +693,52 @@ class PostsCommentsE2eIT extends E2eTestBase {
         String postId = UUID.randomUUID().toString();
 
         api.request("GET", "/posts")
-                .query("where", Map.of("OR", List.of(
-                        Map.of("authorId", Map.of("equals", authorId)),
-                        Map.of("NOT", List.of(Map.of("published", Map.of("equals", false)))))))
+                .query(
+                        "where",
+                        Map.of(
+                                "OR",
+                                List.of(
+                                        Map.of("authorId", Map.of("equals", authorId)),
+                                        Map.of(
+                                                "NOT",
+                                                List.of(
+                                                        Map.of(
+                                                                "published",
+                                                                Map.of("equals", false)))))))
                 .query("orderBy", "[{\"authorId\":\"asc\",\"title\":\"desc\"}]")
                 .send();
         api.request("GET", "/comments/count")
-                .query("where", Map.of("AND", List.of(
-                        Map.of("postId", Map.of("in", List.of(postId))),
-                        Map.of("authorId", Map.of("not", Map.of("equals", authorId))))))
+                .query(
+                        "where",
+                        Map.of(
+                                "AND",
+                                List.of(
+                                        Map.of("postId", Map.of("in", List.of(postId))),
+                                        Map.of(
+                                                "authorId",
+                                                Map.of("not", Map.of("equals", authorId))))))
                 .send();
 
         Query postsQuery = (Query) posts.table.calls().getFirst().request();
         // Within what an anonymous reader may see: the published posts
         assertThat(json(postsQuery.getWhere()))
-                .isEqualTo(json("{\"AND\":[{\"published\":true},{\"OR\":[{\"author\":{\"equals\":\"" + authorId
-                        + "\"}},{\"NOT\":[{\"published\":{\"equals\":false}}]}]}]}"));
-        assertThat(postsQuery.getOrderBy()).isEqualTo("[{\"author\":\"asc\"},{\"title\":\"desc\"}]");
+                .isEqualTo(
+                        json(
+                                "{\"AND\":[{\"published\":true},{\"OR\":[{\"author\":{\"equals\":\""
+                                        + authorId
+                                        + "\"}},{\"NOT\":[{\"published\":{\"equals\":false}}]}]}]}"));
+        assertThat(postsQuery.getOrderBy())
+                .isEqualTo("[{\"author\":\"asc\"},{\"title\":\"desc\"}]");
         // Within what an anonymous reader may see: the comments on published posts
         Query commentsQuery = (Query) comments.table.calls().getFirst().request();
         assertThat(json(commentsQuery.getWhere()))
-                .isEqualTo(json("{\"AND\":[{\"postDraft\":false},{\"AND\":[{\"post\":{\"in\":[\"" + postId
-                        + "\"]}},{\"author\":{\"not\":{\"equals\":\"" + authorId + "\"}}}]}]}"));
+                .isEqualTo(
+                        json(
+                                "{\"AND\":[{\"postDraft\":false},{\"AND\":[{\"post\":{\"in\":[\""
+                                        + postId
+                                        + "\"]}},{\"author\":{\"not\":{\"equals\":\""
+                                        + authorId
+                                        + "\"}}}]}]}"));
     }
 
     @Nested
@@ -533,36 +758,91 @@ class PostsCommentsE2eIT extends E2eTestBase {
         @BeforeEach
         void seedRecords() {
             for (int i = 0; i < 3; i++) {
-                seed(users.table, Map.of("id", userIds.get(i), "name", "User " + (i + 1), "email", "user" + (i + 1) + "@example.com"));
+                seed(
+                        users.table,
+                        Map.of(
+                                "id",
+                                userIds.get(i),
+                                "name",
+                                "User " + (i + 1),
+                                "email",
+                                "user" + (i + 1) + "@example.com"));
             }
             for (int i = 0; i < 6; i++) {
-                seed(posts.table, Map.of("id", postIds.get(i), "title", "Post " + (i + 1), "body", "Body", "published", true,
-                        "author", userIds.get((i + 1) % 3)));
-                seed(comments.table, Map.of("id", commentIds.get(i), "text", "Comment " + (i + 1), "post", postIds.get(i),
-                        "author", userIds.get((i + 1) % 2)));
+                seed(
+                        posts.table,
+                        Map.of(
+                                "id",
+                                postIds.get(i),
+                                "title",
+                                "Post " + (i + 1),
+                                "body",
+                                "Body",
+                                "published",
+                                true,
+                                "author",
+                                userIds.get((i + 1) % 3)));
+                seed(
+                        comments.table,
+                        Map.of(
+                                "id",
+                                commentIds.get(i),
+                                "text",
+                                "Comment " + (i + 1),
+                                "post",
+                                postIds.get(i),
+                                "author",
+                                userIds.get((i + 1) % 2)));
             }
         }
 
         @Test
         void loadsTheAuthorsOfAPageOfPostsWithOneCallToTheUsersService() {
-            JsonNode data = api.request("GET", "/posts").query("expand", "author").send().json().path("data");
+            JsonNode data =
+                    api.request("GET", "/posts")
+                            .query("expand", "author")
+                            .send()
+                            .json()
+                            .path("data");
 
-            assertThat(data.valueStream().map(post -> post.path("title").asString() + " by " + post.path("author").path("name").asString()))
+            assertThat(
+                            data.valueStream()
+                                    .map(post ->
+                                            post.path("title").asString()
+                                                    + " by "
+                                                    + post.path("author").path("name").asString()))
                     .containsExactly(
-                            "Post 1 by User 2", "Post 2 by User 3", "Post 3 by User 1",
-                            "Post 4 by User 2", "Post 5 by User 3", "Post 6 by User 1");
+                            "Post 1 by User 2",
+                            "Post 2 by User 3",
+                            "Post 3 by User 1",
+                            "Post 4 by User 2",
+                            "Post 5 by User 3",
+                            "Post 6 by User 1");
             assertThat(users.table.calls("findUnique")).isEmpty();
             List<FakeTable.Call> lookups = users.table.calls("findMany");
             assertThat(lookups).hasSize(1);
             Query lookup = (Query) lookups.getFirst().request();
             assertThat(lookup.getWhere())
-                    .isEqualTo("{\"id\":{\"in\":[\"" + userIds.get(1) + "\",\"" + userIds.get(2) + "\",\"" + userIds.get(0) + "\"]}}");
+                    .isEqualTo(
+                            "{\"id\":{\"in\":[\""
+                                    + userIds.get(1)
+                                    + "\",\""
+                                    + userIds.get(2)
+                                    + "\",\""
+                                    + userIds.get(0)
+                                    + "\"]}}");
             assertThat(lookup.getTake()).isEqualTo(3);
         }
 
         @Test
         void loadsThePostsAndAuthorsOfAPageOfCommentsWithOneCallToEachService() {
-            JsonNode first = api.request("GET", "/comments").query("expand", "author,post").send().json().path("data").get(0);
+            JsonNode first =
+                    api.request("GET", "/comments")
+                            .query("expand", "author,post")
+                            .send()
+                            .json()
+                            .path("data")
+                            .get(0);
 
             assertThat(first.path("id").asString()).isEqualTo(commentIds.getFirst());
             assertThat(first.path("post").path("title").asString()).isEqualTo("Post 1");
@@ -578,19 +858,44 @@ class PostsCommentsE2eIT extends E2eTestBase {
             JsonNode first = api.get("/comments").json().path("data").get(0);
 
             assertThat(first)
-                    .isEqualTo(json("{\"id\":\"" + commentIds.getFirst() + "\",\"text\":\"Comment 1\",\"authorId\":\""
-                            + userIds.get(1) + "\",\"postId\":\"" + postIds.getFirst() + "\",\"createdAt\":\"" + now
-                            + "\",\"updatedAt\":\"" + now + "\",\"version\":0}"));
+                    .isEqualTo(
+                            json(
+                                    "{\"id\":\""
+                                            + commentIds.getFirst()
+                                            + "\",\"text\":\"Comment 1\",\"authorId\":\""
+                                            + userIds.get(1)
+                                            + "\",\"postId\":\""
+                                            + postIds.getFirst()
+                                            + "\",\"createdAt\":\""
+                                            + now
+                                            + "\",\"updatedAt\":\""
+                                            + now
+                                            + "\",\"version\":0}"));
             assertThat(users.table.calls()).isEmpty();
             assertThat(posts.table.calls("findMany")).isEmpty();
         }
 
         @Test
         void failsARequestWhoseRelatedRecordDoesNotExist() {
-            seed(posts.table, Map.of("id", UUID.randomUUID().toString(), "title", "Orphan", "body", "Body", "published", true,
-                    "author", UUID.randomUUID().toString()));
+            seed(
+                    posts.table,
+                    Map.of(
+                            "id",
+                            UUID.randomUUID().toString(),
+                            "title",
+                            "Orphan",
+                            "body",
+                            "Body",
+                            "published",
+                            true,
+                            "author",
+                            UUID.randomUUID().toString()));
 
-            expectError(api.request("GET", "/posts").query("expand", "author").send(), 404, "NOT_FOUND", "Record not found.");
+            expectError(
+                    api.request("GET", "/posts").query("expand", "author").send(),
+                    404,
+                    "NOT_FOUND",
+                    "Record not found.");
             // Every author in one batch, the missing one included
             assertThat(users.table.calls("findMany")).hasSize(1);
         }

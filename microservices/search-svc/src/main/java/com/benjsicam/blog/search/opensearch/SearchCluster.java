@@ -29,8 +29,8 @@ import org.opensearch.client.opensearch.core.SearchResponse;
 import org.opensearch.client.opensearch.core.bulk.BulkOperation;
 import org.opensearch.client.opensearch.core.bulk.BulkResponseItem;
 import org.opensearch.client.opensearch.indices.IndexSettings;
-import org.opensearch.client.opensearch.indices.update_aliases.Action;
 import org.opensearch.client.opensearch.indices.get_mapping.IndexMappingRecord;
+import org.opensearch.client.opensearch.indices.update_aliases.Action;
 import org.opensearch.client.transport.httpclient5.ResponseException;
 import tools.jackson.databind.JsonNode;
 
@@ -84,9 +84,11 @@ public class SearchCluster implements AutoCloseable {
         List<BulkOperation> operations = actions.stream().map(SearchCluster::operation).toList();
         BulkResponse response;
         try {
-            // require_alias: if the index is gone, writing must fail rather than create an index without its mappings
-            BulkRequest request = BulkRequest.of(
-                    bulk -> bulk.index(alias).requireAlias(true).operations(operations));
+            // require_alias: if the index is gone, writing must fail rather than create an index
+            // without its mappings
+            BulkRequest request =
+                    BulkRequest.of(
+                            bulk -> bulk.index(alias).requireAlias(true).operations(operations));
             response = request("bulk", alias, () -> client.bulk(request));
         } catch (RuntimeException error) {
             throw SearchUnavailableException.unavailable(error);
@@ -95,41 +97,52 @@ public class SearchCluster implements AutoCloseable {
         List<String> failed = new ArrayList<>();
         Map<String, Integer> failures = new LinkedHashMap<>();
         for (BulkResponseItem item : response.items()) {
-            // 409: an older version, which changes nothing; 404 not_found: a delete of a document never indexed
-            boolean ignored = item.status() < 300
-                    || item.status() == 409
-                    || (item.status() == 404 && "not_found".equals(item.result()));
+            // 409: an older version, which changes nothing; 404 not_found: a delete of a document
+            // never indexed
+            boolean ignored =
+                    item.status() < 300
+                            || item.status() == 409
+                            || (item.status() == 404 && "not_found".equals(item.result()));
             if (!ignored) {
-                String type = item.error() != null ? item.error().type() : String.valueOf(item.status());
+                String type =
+                        item.error() != null ? item.error().type() : String.valueOf(item.status());
                 failed.add(item.id());
                 failures.merge(type, 1, Integer::sum);
             }
         }
 
-        // require_alias refuses each action when the index is gone: the index is to be created again, not the actions
+        // require_alias refuses each action when the index is gone: the index is to be created
+        // again, not the actions
         // retried one by one
         if (failures.containsKey("index_not_found_exception")) {
-            throw new SearchUnavailableException(new OpenSearchStatusException(404, "index_not_found_exception"));
+            throw new SearchUnavailableException(
+                    new OpenSearchStatusException(404, "index_not_found_exception"));
         }
         return new BulkResult(failed, failures);
     }
 
     private static BulkOperation operation(BulkAction action) {
         if (action.isDelete()) {
-            return BulkOperation.of(operation -> operation.delete(
-                    delete -> delete.id(action.id()).version(action.version()).versionType(VersionType.External)));
+            return BulkOperation.of(operation ->
+                    operation.delete(delete ->
+                            delete.id(action.id())
+                                    .version(action.version())
+                                    .versionType(VersionType.External)));
         }
-        return BulkOperation.of(operation -> operation.index(index -> index.id(action.id())
-                .version(action.version())
-                .versionType(VersionType.External)
-                .document(action.document())));
+        return BulkOperation.of(operation ->
+                operation.index(index ->
+                        index.id(action.id())
+                                .version(action.version())
+                                .versionType(VersionType.External)
+                                .document(action.document())));
     }
 
     /** Whether an index exists. */
     public boolean exists(String index) {
-        return request("indices.exists", index, () -> client.indices()
-                        .exists(exists -> exists.index(index))
-                        .value());
+        return request(
+                "indices.exists",
+                index,
+                () -> client.indices().exists(exists -> exists.index(index)).value());
     }
 
     /**
@@ -138,11 +151,19 @@ public class SearchCluster implements AutoCloseable {
      */
     public void create(String index, JsonNode definition) {
         JsonpMapper mapper = client._transport().jsonpMapper();
-        IndexSettings settings = read(mapper, IndexSettings._DESERIALIZER, definition.get("settings"));
+        IndexSettings settings =
+                read(mapper, IndexSettings._DESERIALIZER, definition.get("settings"));
         TypeMapping mappings = read(mapper, TypeMapping._DESERIALIZER, definition.get("mappings"));
         try {
-            request("indices.create", index, () -> client.indices()
-                    .create(create -> create.index(index).settings(settings).mappings(mappings)));
+            request(
+                    "indices.create",
+                    index,
+                    () ->
+                            client.indices()
+                                    .create(create ->
+                                            create.index(index)
+                                                    .settings(settings)
+                                                    .mappings(mappings)));
         } catch (OpenSearchStatusException error) {
             if (!"resource_already_exists_exception".equals(error.type())) {
                 throw error;
@@ -150,17 +171,22 @@ public class SearchCluster implements AutoCloseable {
         }
     }
 
-    private static <T> T read(JsonpMapper mapper, JsonpDeserializer<T> deserializer, JsonNode json) {
-        try (JsonParser parser = mapper.jsonProvider().createParser(new StringReader(json.toString()))) {
+    private static <T> T read(
+            JsonpMapper mapper, JsonpDeserializer<T> deserializer, JsonNode json) {
+        try (JsonParser parser =
+                mapper.jsonProvider().createParser(new StringReader(json.toString()))) {
             return deserializer.deserialize(parser, mapper);
         }
     }
 
     /** Whether an index has every record: whether {@link #markFilled} marked it. */
     public boolean filled(String index) {
-        IndexMappingRecord record = request(
-                        "indices.get_mapping", index, () -> client.indices().getMapping(get -> get.index(index)))
-                .get(index);
+        IndexMappingRecord record =
+                request(
+                                "indices.get_mapping",
+                                index,
+                                () -> client.indices().getMapping(get -> get.index(index)))
+                        .get(index);
         if (record == null || record.mappings() == null) {
             return false;
         }
@@ -173,17 +199,25 @@ public class SearchCluster implements AutoCloseable {
      * until then, each start fills it again.
      */
     public void markFilled(String index) {
-        request("indices.put_mapping", index, () -> client.indices()
-                .putMapping(put -> put.index(index).meta("filled", JsonData.of(true))));
+        request(
+                "indices.put_mapping",
+                index,
+                () ->
+                        client.indices()
+                                .putMapping(
+                                        put -> put.index(index).meta("filled", JsonData.of(true))));
     }
 
     /** The indices an alias points to: none when it does not exist. */
     public List<String> aliased(String alias) {
         try {
-            return List.copyOf(request("indices.get_alias", alias, () -> client.indices()
-                            .getAlias(get -> get.name(alias)))
-                    .result()
-                    .keySet());
+            return List.copyOf(
+                    request(
+                                    "indices.get_alias",
+                                    alias,
+                                    () -> client.indices().getAlias(get -> get.name(alias)))
+                            .result()
+                            .keySet());
         } catch (OpenSearchStatusException error) {
             if (error.status() == 404) {
                 return List.of();
@@ -200,22 +234,32 @@ public class SearchCluster implements AutoCloseable {
         List<Action> actions = new ArrayList<>();
         for (String old : from) {
             if (!old.equals(index)) {
-                actions.add(Action.of(action -> action.remove(remove -> remove.index(old).alias(alias))));
+                actions.add(
+                        Action.of(
+                                action -> action.remove(remove -> remove.index(old).alias(alias))));
             }
         }
         actions.add(Action.of(action -> action.add(add -> add.index(index).alias(alias))));
-        request("indices.update_aliases", "_aliases", () -> client.indices()
-                .updateAliases(update -> update.actions(actions)));
+        request(
+                "indices.update_aliases",
+                "_aliases",
+                () -> client.indices().updateAliases(update -> update.actions(actions)));
     }
 
     /** Deletes an index. */
     public void delete(String index) {
-        request("indices.delete", index, () -> client.indices().delete(delete -> delete.index(index)));
+        request(
+                "indices.delete",
+                index,
+                () -> client.indices().delete(delete -> delete.index(index)));
     }
 
     /** Makes what was indexed searchable now, rather than within the index's refresh interval: for tests. */
     public void refresh(String target) {
-        request("indices.refresh", target, () -> client.indices().refresh(refresh -> refresh.index(target)));
+        request(
+                "indices.refresh",
+                target,
+                () -> client.indices().refresh(refresh -> refresh.index(target)));
     }
 
     /** Checks that the cluster answers, for the health service. */
@@ -243,13 +287,15 @@ public class SearchCluster implements AutoCloseable {
      * cluster that cannot be reached a {@link SearchUnavailableException}.
      */
     <T> T request(String operation, String target, Call<T> call) {
-        Observation observation = Observation.createNotStarted(
-                        "opensearch.client.requests", () -> new SenderContext<>((carrier, key, value) -> {}),
-                        observations)
-                .contextualName(operation + " " + target)
-                .lowCardinalityKeyValue("db.system.name", "opensearch")
-                .lowCardinalityKeyValue("db.operation.name", operation)
-                .lowCardinalityKeyValue("db.collection.name", target);
+        Observation observation =
+                Observation.createNotStarted(
+                                "opensearch.client.requests",
+                                () -> new SenderContext<>((carrier, key, value) -> {}),
+                                observations)
+                        .contextualName(operation + " " + target)
+                        .lowCardinalityKeyValue("db.system.name", "opensearch")
+                        .lowCardinalityKeyValue("db.operation.name", operation)
+                        .lowCardinalityKeyValue("db.collection.name", target);
         return observation.observe(() -> send(observation, call));
     }
 
@@ -271,8 +317,10 @@ public class SearchCluster implements AutoCloseable {
                 }
             }
 
-            boolean retry = failure instanceof SearchUnavailableException
-                    || RETRY_STATUSES.contains(((OpenSearchStatusException) failure).status());
+            boolean retry =
+                    failure instanceof SearchUnavailableException
+                            || RETRY_STATUSES.contains(
+                                    ((OpenSearchStatusException) failure).status());
             if (!retry || attempt == MAX_RETRIES) {
                 throw failure;
             }
@@ -280,7 +328,8 @@ public class SearchCluster implements AutoCloseable {
         }
     }
 
-    private static OpenSearchStatusException answer(Observation observation, int status, String type) {
+    private static OpenSearchStatusException answer(
+            Observation observation, int status, String type) {
         observation.highCardinalityKeyValue("http.response.status_code", String.valueOf(status));
         return new OpenSearchStatusException(status, type);
     }
@@ -300,7 +349,8 @@ public class SearchCluster implements AutoCloseable {
      * 502 and 503): the reason phrase of its status.
      */
     private static String typeOf(ResponseException error) {
-        String reason = EnglishReasonPhraseCatalog.INSTANCE.getReason(error.status(), Locale.ENGLISH);
+        String reason =
+                EnglishReasonPhraseCatalog.INSTANCE.getReason(error.status(), Locale.ENGLISH);
         return reason != null ? reason : String.valueOf(error.status());
     }
 

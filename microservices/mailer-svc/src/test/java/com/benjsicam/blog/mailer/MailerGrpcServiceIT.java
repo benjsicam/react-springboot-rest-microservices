@@ -42,8 +42,7 @@ class MailerGrpcServiceIT {
     @RegisterExtension
     static final GreenMailExtension SMTP = new GreenMailExtension(ServerSetupTest.SMTP);
 
-    @Autowired
-    private GrpcChannelFactory channels;
+    @Autowired private GrpcChannelFactory channels;
 
     private MailerServiceGrpc.MailerServiceBlockingStub mailer;
 
@@ -53,26 +52,33 @@ class MailerGrpcServiceIT {
     }
 
     private static SendMailInput.Builder mail(String template, String to, String data) {
-        return SendMailInput.newBuilder().setTemplate(template).setTo(to).setData(ByteString.copyFromUtf8(data));
+        return SendMailInput.newBuilder()
+                .setTemplate(template)
+                .setTo(to)
+                .setData(ByteString.copyFromUtf8(data));
     }
 
     @Test
     void sendsAMailAsHtmlWithAPlainTextAlternative() throws Exception {
-        boolean sent = mailer.send(mail(
-                                "password-reset",
-                                "jane@example.com",
-                                """
-                                {"name": "Jane", "resetUrl": "https://blog.example.com/reset?token=abc",
-                                 "expiresInMinutes": 30.0, "subject": "ignored", "extra": 1}
-                                """)
-                        .build())
-                .getIsSent();
+        boolean sent =
+                mailer.send(
+                                mail(
+                                                "password-reset",
+                                                "jane@example.com",
+                                                """
+                                                {"name": "Jane", "resetUrl": "https://blog.example.com/reset?token=abc",
+                                                 "expiresInMinutes": 30.0, "subject": "ignored", "extra": 1}
+                                                """)
+                                        .build())
+                        .getIsSent();
 
         assertThat(sent).isTrue();
         MimeMessage message = SMTP.getReceivedMessages()[0];
         assertThat(message.getSubject()).isEqualTo("Reset your password");
-        assertThat(message.getFrom()).containsExactly(new InternetAddress("\"Test Blog\" <blog@example.com>"));
-        assertThat(message.getAllRecipients()).containsExactly(new InternetAddress("jane@example.com"));
+        assertThat(message.getFrom())
+                .containsExactly(new InternetAddress("\"Test Blog\" <blog@example.com>"));
+        assertThat(message.getAllRecipients())
+                .containsExactly(new InternetAddress("jane@example.com"));
         assertThat(part(message, "text/plain"))
                 .isEqualTo(
                         """
@@ -92,19 +98,21 @@ class MailerGrpcServiceIT {
                 .contains("<p>Hi Jane,</p>")
                 .contains("href=\"https://blog.example.com/reset?token=abc\"")
                 .contains("The link works once, for 30 minutes.")
-                .contains("This is an automatic message from REST Blog. Replies to it are not read.");
+                .contains(
+                        "This is an automatic message from REST Blog. Replies to it are not read.");
     }
 
     @Test
     void sendsEveryTemplate() throws Exception {
-        Map<String, String> data = Map.of(
-                "welcome", "{\"name\": \"Jane\"}",
-                "password-changed", "{\"name\": \"Jane\"}",
-                "email-changed", "{\"name\": \"Jane\"}",
-                "email-changed-previous", "{\"name\": \"Jane\"}",
-                "profile-updated", "{\"name\": \"Jane\", \"changes\": [\"name\", \"age\"]}",
-                "new-comment",
-                        "{\"postAuthor\": \"Jane\", \"commentAuthor\": \"Bob\", \"post\": \"My post\", \"comment\": \"Nice\"}");
+        Map<String, String> data =
+                Map.of(
+                        "welcome", "{\"name\": \"Jane\"}",
+                        "password-changed", "{\"name\": \"Jane\"}",
+                        "email-changed", "{\"name\": \"Jane\"}",
+                        "email-changed-previous", "{\"name\": \"Jane\"}",
+                        "profile-updated", "{\"name\": \"Jane\", \"changes\": [\"name\", \"age\"]}",
+                        "new-comment",
+                                "{\"postAuthor\": \"Jane\", \"commentAuthor\": \"Bob\", \"post\": \"My post\", \"comment\": \"Nice\"}");
 
         for (Map.Entry<String, String> template : data.entrySet()) {
             mailer.send(mail(template.getKey(), "jane@example.com", template.getValue()).build());
@@ -129,14 +137,15 @@ class MailerGrpcServiceIT {
 
     @Test
     void escapesWhatUsersTypedAndKeepsItOnItsOwnLines() throws Exception {
-        mailer.send(mail(
-                        "new-comment",
-                        "jane@example.com",
-                        """
-                        {"postAuthor": "Jane\\n\\nDoe", "commentAuthor": "<b>Bob</b>", "post": "A \\"post\\"",
-                         "comment": "First line\\n\\nP.S. <script>alert(1)</script>"}
-                        """)
-                .build());
+        mailer.send(
+                mail(
+                                "new-comment",
+                                "jane@example.com",
+                                """
+                                {"postAuthor": "Jane\\n\\nDoe", "commentAuthor": "<b>Bob</b>", "post": "A \\"post\\"",
+                                 "comment": "First line\\n\\nP.S. <script>alert(1)</script>"}
+                                """)
+                        .build());
 
         MimeMessage message = SMTP.getReceivedMessages()[0];
         assertThat(part(message, "text/plain"))
@@ -151,7 +160,8 @@ class MailerGrpcServiceIT {
                         > P.S. <script>alert(1)</script>
                         """);
         assertThat(part(message, "text/html"))
-                .contains("&lt;b&gt;Bob&lt;/b&gt; commented on your post &quot;A &quot;post&quot;&quot;:")
+                .contains(
+                        "&lt;b&gt;Bob&lt;/b&gt; commented on your post &quot;A &quot;post&quot;&quot;:")
                 .contains("&lt;script&gt;alert(1)&lt;/script&gt;")
                 .doesNotContain("<script>");
     }
@@ -160,35 +170,53 @@ class MailerGrpcServiceIT {
     void refusesMailsThatAreNotValid() {
         assertInvalid(mail("unknown", "jane@example.com", "{}"), "Unknown template.");
         assertInvalid(mail("../welcome", "jane@example.com", "{}"), "Unknown template.");
-        for (String to : List.of(
-                "jane@example.com, bob@example.com",
-                "Jane <jane@example.com>",
-                "jane@example.com\r\nBcc: bob@example.com",
-                "jane",
-                "a".repeat(250) + "@example.com")) {
-            assertInvalid(mail("welcome", to, "{\"name\": \"Jane\"}"), "The recipient must be one email address.");
+        for (String to :
+                List.of(
+                        "jane@example.com, bob@example.com",
+                        "Jane <jane@example.com>",
+                        "jane@example.com\r\nBcc: bob@example.com",
+                        "jane",
+                        "a".repeat(250) + "@example.com")) {
+            assertInvalid(
+                    mail("welcome", to, "{\"name\": \"Jane\"}"),
+                    "The recipient must be one email address.");
         }
-        assertInvalid(mail("welcome", "jane@example.com", "not json"), "The template data is not JSON.");
-        assertInvalid(mail("welcome", "jane@example.com", ""), "The template data is not JSON.");
-        assertInvalid(mail("welcome", "jane@example.com", "{} {}"), "The template data is not JSON.");
-        assertInvalid(mail("welcome", "jane@example.com", "[]"), "The template data must be a JSON object.");
-        assertInvalid(mail("welcome", "jane@example.com", "null"), "The template data must be a JSON object.");
-        assertInvalid(mail("welcome", "jane@example.com", "{\"name\": \"  \"}"), "The template data has no valid name.");
         assertInvalid(
-                mail("password-reset", "jane@example.com", "{\"name\": \"Jane\", \"resetUrl\": \"javascript:alert(1)\", \"expiresInMinutes\": 30}"),
+                mail("welcome", "jane@example.com", "not json"), "The template data is not JSON.");
+        assertInvalid(mail("welcome", "jane@example.com", ""), "The template data is not JSON.");
+        assertInvalid(
+                mail("welcome", "jane@example.com", "{} {}"), "The template data is not JSON.");
+        assertInvalid(
+                mail("welcome", "jane@example.com", "[]"),
+                "The template data must be a JSON object.");
+        assertInvalid(
+                mail("welcome", "jane@example.com", "null"),
+                "The template data must be a JSON object.");
+        assertInvalid(
+                mail("welcome", "jane@example.com", "{\"name\": \"  \"}"),
+                "The template data has no valid name.");
+        assertInvalid(
+                mail(
+                        "password-reset",
+                        "jane@example.com",
+                        "{\"name\": \"Jane\", \"resetUrl\": \"javascript:alert(1)\", \"expiresInMinutes\": 30}"),
                 "The template data has no valid resetUrl.");
         for (String minutes : List.of("0", "1.5", "\"30\"")) {
             assertInvalid(
                     mail(
                             "password-reset",
                             "jane@example.com",
-                            "{\"name\": \"Jane\", \"resetUrl\": \"https://a.example\", \"expiresInMinutes\": " + minutes
+                            "{\"name\": \"Jane\", \"resetUrl\": \"https://a.example\", \"expiresInMinutes\": "
+                                    + minutes
                                     + "}"),
                     "The template data has no valid expiresInMinutes.");
         }
         for (String changes : List.of("[]", "[\"\"]", "\"name\"")) {
             assertInvalid(
-                    mail("profile-updated", "jane@example.com", "{\"name\": \"Jane\", \"changes\": " + changes + "}"),
+                    mail(
+                            "profile-updated",
+                            "jane@example.com",
+                            "{\"name\": \"Jane\", \"changes\": " + changes + "}"),
                     "The template data has no valid changes.");
         }
         assertThat(SMTP.getReceivedMessages()).isEmpty();
@@ -196,20 +224,29 @@ class MailerGrpcServiceIT {
 
     @Test
     void isReadyWithoutAskingTheMailServer() {
-        HealthGrpc.HealthBlockingStub health = HealthGrpc.newBlockingStub(channels.createChannel("health"));
+        HealthGrpc.HealthBlockingStub health =
+                HealthGrpc.newBlockingStub(channels.createChannel("health"));
 
         for (String service : List.of("", "liveness", "mailer.MailerService")) {
-            assertThat(health.check(HealthCheckRequest.newBuilder().setService(service).build()).getStatus())
+            assertThat(
+                            health.check(
+                                            HealthCheckRequest.newBuilder()
+                                                    .setService(service)
+                                                    .build())
+                                    .getStatus())
                     .isEqualTo(ServingStatus.SERVING);
         }
     }
 
     private void assertInvalid(SendMailInput.Builder input, String message) {
         assertThatThrownBy(() -> mailer.send(input.build()))
-                .isInstanceOfSatisfying(StatusRuntimeException.class, error -> {
-                    assertThat(error.getStatus().getCode()).isEqualTo(Status.Code.INVALID_ARGUMENT);
-                    assertThat(error.getStatus().getDescription()).isEqualTo(message);
-                });
+                .isInstanceOfSatisfying(
+                        StatusRuntimeException.class,
+                        error -> {
+                            assertThat(error.getStatus().getCode())
+                                    .isEqualTo(Status.Code.INVALID_ARGUMENT);
+                            assertThat(error.getStatus().getDescription()).isEqualTo(message);
+                        });
     }
 
     /** The content of the first part of a type, as text. */

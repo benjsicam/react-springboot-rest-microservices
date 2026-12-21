@@ -34,13 +34,16 @@ public class PlatformEnvironmentPostProcessor implements EnvironmentPostProcesso
     /** The service.namespace of every service of the application, which groups them in a trace viewer. */
     public static final String SERVICE_NAMESPACE = "react-springboot-rest-microservices";
 
-    private static final String RESOURCE_ATTRIBUTES = "management.opentelemetry.resource-attributes.";
+    private static final String RESOURCE_ATTRIBUTES =
+            "management.opentelemetry.resource-attributes.";
 
     @Override
-    public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
+    public void postProcessEnvironment(
+            ConfigurableEnvironment environment, SpringApplication application) {
         Map<String, Object> defaults = new HashMap<>();
 
-        // The services serve on virtual threads: they block on databases and other services while they serve
+        // The services serve on virtual threads: they block on databases and other services while
+        // they serve
         defaults.put("spring.threads.virtual.enabled", "true");
         // The microservices answer grpc.health.v1 themselves (see GrpcHealthService)
         defaults.put("spring.grpc.server.health.enabled", "false");
@@ -48,7 +51,8 @@ public class PlatformEnvironmentPostProcessor implements EnvironmentPostProcesso
         defaults.put("spring.grpc.server.address", text(environment, "GRPC_HOST", "0.0.0.0"));
         defaults.put("spring.grpc.server.port", text(environment, "GRPC_PORT", "50051"));
 
-        String format = environment.getProperty("LOG_FORMAT", "json").trim().toLowerCase(Locale.ROOT);
+        String format =
+                environment.getProperty("LOG_FORMAT", "json").trim().toLowerCase(Locale.ROOT);
         if (!"pretty".equals(format)) {
             defaults.put("logging.structured.format.console", "ecs");
         }
@@ -57,17 +61,24 @@ public class PlatformEnvironmentPostProcessor implements EnvironmentPostProcesso
             defaults.put("logging.level.root", toLogLevel(level));
         }
 
-        // Every trace that starts is kept, unless OTEL_TRACES_SAMPLER_ARG says otherwise: the ratio applies where a
+        // Every trace that starts is kept, unless OTEL_TRACES_SAMPLER_ARG says otherwise: the ratio
+        // applies where a
         // trace starts, at the gateway, and the microservices follow their caller's decision
         defaults.put("management.tracing.sampling.probability", "1.0");
-        // Only spans go over OTLP: logs go to stdout, and no metrics are pushed (the collector takes traces only)
+        // Only spans go over OTLP: logs go to stdout, and no metrics are pushed (the collector
+        // takes traces only)
         defaults.put("management.otlp.metrics.export.enabled", "false");
         defaults.put("management.logging.export.otlp.enabled", "false");
         defaults.put(RESOURCE_ATTRIBUTES + "service.namespace", SERVICE_NAMESPACE);
-        defaults.put(RESOURCE_ATTRIBUTES + "service.version", serviceVersion(environment, application));
-        defaults.put(RESOURCE_ATTRIBUTES + "deployment.environment.name", deploymentEnvironment(environment));
+        defaults.put(
+                RESOURCE_ATTRIBUTES + "service.version", serviceVersion(environment, application));
+        defaults.put(
+                RESOURCE_ATTRIBUTES + "deployment.environment.name",
+                deploymentEnvironment(environment));
 
-        environment.getPropertySources().addLast(new MapPropertySource(PROPERTY_SOURCE_NAME, defaults));
+        environment
+                .getPropertySources()
+                .addLast(new MapPropertySource(PROPERTY_SOURCE_NAME, defaults));
     }
 
     /** After Spring Boot has read the configuration files, so that the active profiles are known. */
@@ -92,13 +103,15 @@ public class PlatformEnvironmentPostProcessor implements EnvironmentPostProcesso
         return StringUtils.hasText(value) ? value.trim() : defaultValue;
     }
 
-    private static String serviceVersion(ConfigurableEnvironment environment, SpringApplication application) {
+    private static String serviceVersion(
+            ConfigurableEnvironment environment, SpringApplication application) {
         String version = environment.getProperty("SERVICE_VERSION");
         if (StringUtils.hasText(version)) {
             return version.trim();
         }
         Class<?> mainClass = application.getMainApplicationClass();
-        String implementationVersion = mainClass == null ? null : mainClass.getPackage().getImplementationVersion();
+        String implementationVersion =
+                mainClass == null ? null : mainClass.getPackage().getImplementationVersion();
         return implementationVersion == null ? "unknown" : implementationVersion;
     }
 

@@ -29,31 +29,36 @@ public class PasswordResets {
     private static final Duration TTL = Duration.ofMinutes(TTL_MINUTES);
 
     // Moves the token aside for the reset, if it is the account's current one
-    private static final RedisScript<Long> CONSUME = RedisScript.of(
-            """
-            if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end
-            redis.call('RENAME', KEYS[1], KEYS[2])
-            return 1
-            """,
-            Long.class);
+    private static final RedisScript<Long> CONSUME =
+            RedisScript.of(
+                    """
+                    if redis.call('GET', KEYS[1]) ~= ARGV[1] then return 0 end
+                    redis.call('RENAME', KEYS[1], KEYS[2])
+                    return 1
+                    """,
+                    Long.class);
 
-    // Puts a used token back, with its original deadline: only while it is still pending (not revoked or expired) and
+    // Puts a used token back, with its original deadline: only while it is still pending (not
+    // revoked or expired) and
     // the account has had no new link since
-    private static final RedisScript<Long> RESTORE = RedisScript.of(
-            """
-            if redis.call('GET', KEYS[2]) ~= ARGV[1] or redis.call('EXISTS', KEYS[1]) == 1 then return 0 end
-            redis.call('RENAME', KEYS[2], KEYS[1])
-            return 1
-            """,
-            Long.class);
+    private static final RedisScript<Long> RESTORE =
+            RedisScript.of(
+                    """
+                    if redis.call('GET', KEYS[2]) ~= ARGV[1] or redis.call('EXISTS', KEYS[1]) == 1 then return 0 end
+                    redis.call('RENAME', KEYS[2], KEYS[1])
+                    return 1
+                    """,
+                    Long.class);
 
-    // Forgets a used token once its reset has succeeded, unless another reset has used a newer one since
-    private static final RedisScript<Long> DISCARD = RedisScript.of(
-            """
-            if redis.call('GET', KEYS[1]) == ARGV[1] then redis.call('DEL', KEYS[1]) end
-            return 1
-            """,
-            Long.class);
+    // Forgets a used token once its reset has succeeded, unless another reset has used a newer one
+    // since
+    private static final RedisScript<Long> DISCARD =
+            RedisScript.of(
+                    """
+                    if redis.call('GET', KEYS[1]) == ARGV[1] then redis.call('DEL', KEYS[1]) end
+                    return 1
+                    """,
+                    Long.class);
 
     private final StringRedisTemplate redis;
     private final URI resetPage;
@@ -94,7 +99,9 @@ public class PasswordResets {
         public void restore() {
             redis.execute(
                     RESTORE,
-                    List.of(RedisKeys.passwordReset(userId), RedisKeys.pendingPasswordReset(userId)),
+                    List.of(
+                            RedisKeys.passwordReset(userId),
+                            RedisKeys.pendingPasswordReset(userId)),
                     hash);
         }
 
@@ -108,7 +115,8 @@ public class PasswordResets {
     public String create(String userId) {
         byte[] secret = new byte[32];
         random.nextBytes(secret);
-        String token = userId + "." + Base64.getUrlEncoder().withoutPadding().encodeToString(secret);
+        String token =
+                userId + "." + Base64.getUrlEncoder().withoutPadding().encodeToString(secret);
         redis.opsForValue().set(RedisKeys.passwordReset(userId), hash(token), TTL);
         return UriComponentsBuilder.fromUri(resetPage)
                 .replaceQueryParam("token", token)
@@ -124,21 +132,29 @@ public class PasswordResets {
         }
         String userId = token.substring(0, dot);
         String hash = hash(token);
-        Long consumed = redis.execute(
-                CONSUME,
-                List.of(RedisKeys.passwordReset(userId), RedisKeys.pendingPasswordReset(userId)),
-                hash);
-        return consumed != null && consumed == 1 ? Optional.of(new Claim(userId, hash)) : Optional.empty();
+        Long consumed =
+                redis.execute(
+                        CONSUME,
+                        List.of(
+                                RedisKeys.passwordReset(userId),
+                                RedisKeys.pendingPasswordReset(userId)),
+                        hash);
+        return consumed != null && consumed == 1
+                ? Optional.of(new Claim(userId, hash))
+                : Optional.empty();
     }
 
     /** Makes every link of the account stop working, as when its email or password changes. */
     public void revoke(String userId) {
-        redis.delete(List.of(RedisKeys.passwordReset(userId), RedisKeys.pendingPasswordReset(userId)));
+        redis.delete(
+                List.of(RedisKeys.passwordReset(userId), RedisKeys.pendingPasswordReset(userId)));
     }
 
     private static String hash(String token) {
         try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));
+            byte[] digest =
+                    MessageDigest.getInstance("SHA-256")
+                            .digest(token.getBytes(StandardCharsets.UTF_8));
             return Base64.getUrlEncoder().withoutPadding().encodeToString(digest);
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);

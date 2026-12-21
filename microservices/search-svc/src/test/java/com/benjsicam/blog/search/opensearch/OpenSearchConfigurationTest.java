@@ -9,8 +9,9 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 class OpenSearchConfigurationTest {
 
-    private final ApplicationContextRunner context = new ApplicationContextRunner()
-            .withUserConfiguration(OpenSearchConfiguration.class, Properties.class);
+    private final ApplicationContextRunner context =
+            new ApplicationContextRunner()
+                    .withUserConfiguration(OpenSearchConfiguration.class, Properties.class);
 
     @EnableConfigurationProperties(SearchProperties.class)
     static class Properties {}
@@ -34,12 +35,13 @@ class OpenSearchConfigurationTest {
 
     @Test
     void refusesAUrlThatIsNotOneWithoutQuotingIt() {
-        context.withPropertyValues("blog.search.opensearch.url=opensearch:secret@9200").run(started -> {
-            assertThat(started).hasFailed();
-            assertThat(started.getStartupFailure())
-                    .rootCause()
-                    .hasMessage("opensearch: invalid OPENSEARCH_URL")
-                    .hasMessageNotContaining("secret");
-        });
+        context.withPropertyValues("blog.search.opensearch.url=opensearch:secret@9200")
+                .run(started -> {
+                    assertThat(started).hasFailed();
+                    assertThat(started.getStartupFailure())
+                            .rootCause()
+                            .hasMessage("opensearch: invalid OPENSEARCH_URL")
+                            .hasMessageNotContaining("secret");
+                });
     }
 }

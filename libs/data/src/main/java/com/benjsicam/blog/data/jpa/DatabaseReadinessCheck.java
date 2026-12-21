@@ -31,7 +31,8 @@ public class DatabaseReadinessCheck implements ReadinessCheck {
 
     @Override
     public boolean isReady() {
-        Future<Integer> answer = executor.submit(() -> jdbc.sql("SELECT 1").query(Integer.class).single());
+        Future<Integer> answer =
+                executor.submit(() -> jdbc.sql("SELECT 1").query(Integer.class).single());
         try {
             return answer.get(timeout.toMillis(), TimeUnit.MILLISECONDS) == 1;
         } catch (TimeoutException error) {

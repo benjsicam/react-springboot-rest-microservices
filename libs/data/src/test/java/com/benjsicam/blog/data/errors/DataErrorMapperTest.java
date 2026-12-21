@@ -38,9 +38,12 @@ class DataErrorMapperTest {
         "57P01, UNAVAILABLE, Service unavailable."
     })
     void mapsDatabaseErrorsBySqlState(String sqlState, Status.Code code, String message) {
-        SQLException cause = new SQLException("duplicate key value violates unique constraint", sqlState);
-        Throwable wrapped = new DataIntegrityViolationException(
-                "could not execute statement", new ConstraintViolationException("insert", cause, "users_email_key"));
+        SQLException cause =
+                new SQLException("duplicate key value violates unique constraint", sqlState);
+        Throwable wrapped =
+                new DataIntegrityViolationException(
+                        "could not execute statement",
+                        new ConstraintViolationException("insert", cause, "users_email_key"));
 
         Status status = mapper.map(wrapped).orElseThrow();
 
@@ -57,21 +60,31 @@ class DataErrorMapperTest {
 
     @Test
     void mapsTheServicesOwnErrors() {
-        assertThat(code(new InvalidQueryException("Invalid cursor."))).isEqualTo(Status.Code.INVALID_ARGUMENT);
-        assertThat(mapper.map(new InvalidQueryException("Invalid cursor.")).orElseThrow().getDescription())
+        assertThat(code(new InvalidQueryException("Invalid cursor.")))
+                .isEqualTo(Status.Code.INVALID_ARGUMENT);
+        assertThat(
+                        mapper.map(new InvalidQueryException("Invalid cursor."))
+                                .orElseThrow()
+                                .getDescription())
                 .isEqualTo("Invalid cursor.");
         assertThat(code(new InvalidDataException())).isEqualTo(Status.Code.INVALID_ARGUMENT);
         assertThat(code(new RecordNotFoundException())).isEqualTo(Status.Code.NOT_FOUND);
-        assertThat(code(new CacheUnavailableException(new RuntimeException()))).isEqualTo(Status.Code.UNAVAILABLE);
+        assertThat(code(new CacheUnavailableException(new RuntimeException())))
+                .isEqualTo(Status.Code.UNAVAILABLE);
     }
 
     @Test
     void mapsConflictsAndOutages() {
-        assertThat(code(new OptimisticLockingFailureException("stale"))).isEqualTo(Status.Code.ABORTED);
-        assertThat(code(new RuntimeException(new OptimisticLockException()))).isEqualTo(Status.Code.ABORTED);
-        assertThat(code(new CannotCreateTransactionException("no connection"))).isEqualTo(Status.Code.UNAVAILABLE);
-        assertThat(code(new SQLTransientConnectionException("pool timeout"))).isEqualTo(Status.Code.UNAVAILABLE);
-        assertThat(code(new RuntimeException(new ConnectException("refused")))).isEqualTo(Status.Code.UNAVAILABLE);
+        assertThat(code(new OptimisticLockingFailureException("stale")))
+                .isEqualTo(Status.Code.ABORTED);
+        assertThat(code(new RuntimeException(new OptimisticLockException())))
+                .isEqualTo(Status.Code.ABORTED);
+        assertThat(code(new CannotCreateTransactionException("no connection")))
+                .isEqualTo(Status.Code.UNAVAILABLE);
+        assertThat(code(new SQLTransientConnectionException("pool timeout")))
+                .isEqualTo(Status.Code.UNAVAILABLE);
+        assertThat(code(new RuntimeException(new ConnectException("refused"))))
+                .isEqualTo(Status.Code.UNAVAILABLE);
     }
 
     private Status.Code code(Throwable error) {

@@ -29,13 +29,14 @@ public class GrpcFeedClient implements FeedClient {
 
     @Override
     public void ackChanges(List<Long> sequences) {
-        withDeadline()
-                .ackChanges(AckChangesInput.newBuilder().addAllSequences(sequences).build());
+        withDeadline().ackChanges(AckChangesInput.newBuilder().addAllSequences(sequences).build());
     }
 
     @Override
     public long queueReindex() {
-        return withDeadline().queueReindex(QueueReindexInput.getDefaultInstance()).getLastSequence();
+        return withDeadline()
+                .queueReindex(QueueReindexInput.getDefaultInstance())
+                .getLastSequence();
     }
 
     private SearchFeedServiceBlockingStub withDeadline() {

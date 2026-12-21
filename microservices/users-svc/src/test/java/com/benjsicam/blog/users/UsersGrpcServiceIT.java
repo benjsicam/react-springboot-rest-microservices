@@ -37,14 +37,11 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 @Import(TestcontainersConfiguration.class)
 class UsersGrpcServiceIT {
 
-    @Autowired
-    private GrpcChannelFactory channels;
+    @Autowired private GrpcChannelFactory channels;
 
-    @Autowired
-    private JdbcClient jdbc;
+    @Autowired private JdbcClient jdbc;
 
-    @Autowired
-    private StringRedisTemplate redis;
+    @Autowired private StringRedisTemplate redis;
 
     private UsersServiceGrpc.UsersServiceBlockingStub users;
 
@@ -56,22 +53,25 @@ class UsersGrpcServiceIT {
         ManagedChannel channel = channels.createChannel("users");
         users = UsersServiceGrpc.newBlockingStub(channel);
         for (String name : List.of("alice", "bob", "carol", "dave", "eve")) {
-            users.create(CreateUserInput.newBuilder()
-                    .setName(name)
-                    .setEmail(name + "@example.com")
-                    .setPassword("$2b$10$hash-of-" + name)
-                    .setAge(20 + name.length())
-                    .build());
+            users.create(
+                    CreateUserInput.newBuilder()
+                            .setName(name)
+                            .setEmail(name + "@example.com")
+                            .setPassword("$2b$10$hash-of-" + name)
+                            .setAge(20 + name.length())
+                            .build());
         }
     }
 
     @Test
     void createsUsersWithoutSendingTheirPasswordHash() {
-        User user = users.create(CreateUserInput.newBuilder()
-                .setName("frank")
-                .setEmail("frank@example.com")
-                .setPassword("$2b$10$hash")
-                .build());
+        User user =
+                users.create(
+                        CreateUserInput.newBuilder()
+                                .setName("frank")
+                                .setEmail("frank@example.com")
+                                .setPassword("$2b$10$hash")
+                                .build());
 
         assertThat(user.getId()).hasSize(36);
         assertThat(user.hasPassword()).isFalse();
@@ -79,19 +79,22 @@ class UsersGrpcServiceIT {
         assertThat(user.getVersion()).isZero();
         assertThat(users.findUnique(Id.newBuilder().setId(user.getId()).build())).isEqualTo(user);
         // The cached record holds no password hash either
-        assertThat(redis.opsForValue().get("users-svc:user:v1:" + user.getId())).doesNotContain("password");
+        assertThat(redis.opsForValue().get("users-svc:user:v1:" + user.getId()))
+                .doesNotContain("password");
     }
 
     @Test
     void sendsThePasswordHashOnlyWhenSelected() {
-        User withHash = users.findFirst(Query.newBuilder()
-                .setWhere("{\"email\":\"alice@example.com\"}")
-                .addSelect("id")
-                .addSelect("password")
-                .build());
-        User withoutHash = users.findFirst(Query.newBuilder()
-                .setWhere("{\"email\":\"alice@example.com\"}")
-                .build());
+        User withHash =
+                users.findFirst(
+                        Query.newBuilder()
+                                .setWhere("{\"email\":\"alice@example.com\"}")
+                                .addSelect("id")
+                                .addSelect("password")
+                                .build());
+        User withoutHash =
+                users.findFirst(
+                        Query.newBuilder().setWhere("{\"email\":\"alice@example.com\"}").build());
 
         assertThat(withHash.getPassword()).isEqualTo("$2b$10$hash-of-alice");
         assertThat(withHash.hasName()).isFalse();
@@ -101,20 +104,23 @@ class UsersGrpcServiceIT {
 
     @Test
     void pagesForwardAndBackwardThroughOrderedResults() {
-        FindUsersPayload first = users.findMany(Query.newBuilder()
-                .setOrderBy("[{\"name\":\"desc\"}]")
-                .setTake(2)
-                .build());
-        FindUsersPayload second = users.findMany(Query.newBuilder()
-                .setOrderBy("[{\"name\":\"desc\"}]")
-                .setTake(2)
-                .setAfter(first.getPageInfo().getEndCursor())
-                .build());
-        FindUsersPayload back = users.findMany(Query.newBuilder()
-                .setOrderBy("[{\"name\":\"desc\"}]")
-                .setTake(2)
-                .setBefore(second.getPageInfo().getStartCursor())
-                .build());
+        FindUsersPayload first =
+                users.findMany(
+                        Query.newBuilder().setOrderBy("[{\"name\":\"desc\"}]").setTake(2).build());
+        FindUsersPayload second =
+                users.findMany(
+                        Query.newBuilder()
+                                .setOrderBy("[{\"name\":\"desc\"}]")
+                                .setTake(2)
+                                .setAfter(first.getPageInfo().getEndCursor())
+                                .build());
+        FindUsersPayload back =
+                users.findMany(
+                        Query.newBuilder()
+                                .setOrderBy("[{\"name\":\"desc\"}]")
+                                .setTake(2)
+                                .setBefore(second.getPageInfo().getStartCursor())
+                                .build());
 
         assertThat(names(first)).containsExactly("eve", "dave");
         assertThat(first.getPageInfo().getHasNextPage()).isTrue();
@@ -127,26 +133,34 @@ class UsersGrpcServiceIT {
 
     @Test
     void filtersAndCounts() {
-        assertThat(users.count(Query.newBuilder()
-                                .setWhere("{\"name\":{\"contains\":\"A\",\"mode\":\"insensitive\"}}")
-                                .build())
-                        .getCount())
+        assertThat(
+                        users.count(
+                                        Query.newBuilder()
+                                                .setWhere(
+                                                        "{\"name\":{\"contains\":\"A\",\"mode\":\"insensitive\"}}")
+                                                .build())
+                                .getCount())
                 .isEqualTo(3);
         assertThat(users.count(Query.getDefaultInstance()).getCount()).isEqualTo(5);
     }
 
     @Test
     void looksUsersUpByIdThroughTheCache() {
-        List<String> ids = users.findMany(Query.getDefaultInstance()).getEdgesList().stream()
-                .map(edge -> edge.getNode().getId())
-                .toList();
-        Query lookup = Query.newBuilder()
-                .setWhere("{\"id\":{\"in\":[\"" + ids.get(3) + "\",\"" + ids.get(1) + "\"]}}")
-                .build();
+        List<String> ids =
+                users.findMany(Query.getDefaultInstance()).getEdgesList().stream()
+                        .map(edge -> edge.getNode().getId())
+                        .toList();
+        Query lookup =
+                Query.newBuilder()
+                        .setWhere(
+                                "{\"id\":{\"in\":[\"" + ids.get(3) + "\",\"" + ids.get(1) + "\"]}}")
+                        .build();
 
         FindUsersPayload found = users.findMany(lookup);
 
-        assertThat(found.getEdgesList()).extracting(edge -> edge.getNode().getId()).containsExactly(ids.get(1), ids.get(3));
+        assertThat(found.getEdgesList())
+                .extracting(edge -> edge.getNode().getId())
+                .containsExactly(ids.get(1), ids.get(3));
         assertThat(redis.hasKey("users-svc:user:v1:" + ids.get(1))).isTrue();
     }
 
@@ -154,45 +168,64 @@ class UsersGrpcServiceIT {
     void updatesTheFieldsTheMaskNamesAndClearsTheOnesItLeavesOut() {
         User alice = byEmail("alice@example.com");
 
-        User renamed = users.update(UpdateUserInput.newBuilder()
-                .setId(alice.getId())
-                .setData(User.newBuilder().setName("Alice"))
-                .build());
-        User withoutAge = users.update(UpdateUserInput.newBuilder()
-                .setId(alice.getId())
-                .setData(User.getDefaultInstance())
-                .setUpdateMask(FieldMask.newBuilder().addPaths("age"))
-                .build());
+        User renamed =
+                users.update(
+                        UpdateUserInput.newBuilder()
+                                .setId(alice.getId())
+                                .setData(User.newBuilder().setName("Alice"))
+                                .build());
+        User withoutAge =
+                users.update(
+                        UpdateUserInput.newBuilder()
+                                .setId(alice.getId())
+                                .setData(User.getDefaultInstance())
+                                .setUpdateMask(FieldMask.newBuilder().addPaths("age"))
+                                .build());
 
         assertThat(renamed.getName()).isEqualTo("Alice");
         assertThat(renamed.getAge()).isEqualTo(alice.getAge());
         assertThat(renamed.getVersion()).isEqualTo(1);
         assertThat(withoutAge.hasAge()).isFalse();
         assertThat(withoutAge.getName()).isEqualTo("Alice");
-        assertThat(users.findUnique(Id.newBuilder().setId(alice.getId()).build())).isEqualTo(withoutAge);
+        assertThat(users.findUnique(Id.newBuilder().setId(alice.getId()).build()))
+                .isEqualTo(withoutAge);
     }
 
     @Test
     void clearsEveryOptionalFieldTheMaskNames() {
         User carol = byEmail("carol@example.com");
-        User changed = users.update(UpdateUserInput.newBuilder()
-                .setId(carol.getId())
-                .setData(User.newBuilder().setEmail("carol@example.org").setPassword("$2b$10$new").setAge(40))
-                .setUpdateMask(FieldMask.newBuilder()
-                        .addPaths("name")
-                        .addPaths("email")
-                        .addPaths("password")
-                        .addPaths("age"))
-                .build());
+        User changed =
+                users.update(
+                        UpdateUserInput.newBuilder()
+                                .setId(carol.getId())
+                                .setData(
+                                        User.newBuilder()
+                                                .setEmail("carol@example.org")
+                                                .setPassword("$2b$10$new")
+                                                .setAge(40))
+                                .setUpdateMask(
+                                        FieldMask.newBuilder()
+                                                .addPaths("name")
+                                                .addPaths("email")
+                                                .addPaths("password")
+                                                .addPaths("age"))
+                                .build());
 
-        User cleared = users.update(UpdateUserInput.newBuilder()
-                .setId(carol.getId())
-                .setUpdateMask(FieldMask.newBuilder().addPaths("email").addPaths("password"))
-                .build());
-        User selected = users.findFirst(Query.newBuilder()
-                .setWhere("{\"id\":\"" + carol.getId() + "\"}")
-                .addSelect("password")
-                .build());
+        User cleared =
+                users.update(
+                        UpdateUserInput.newBuilder()
+                                .setId(carol.getId())
+                                .setUpdateMask(
+                                        FieldMask.newBuilder()
+                                                .addPaths("email")
+                                                .addPaths("password"))
+                                .build());
+        User selected =
+                users.findFirst(
+                        Query.newBuilder()
+                                .setWhere("{\"id\":\"" + carol.getId() + "\"}")
+                                .addSelect("password")
+                                .build());
 
         assertThat(changed.hasName()).isFalse();
         assertThat(changed.getEmail()).isEqualTo("carol@example.org");
@@ -205,13 +238,26 @@ class UsersGrpcServiceIT {
     @Test
     void answersWithTheStatusOfEachMistake() {
         String missing = "0190a000-0000-7000-8000-000000000009";
-        assertStatus(() -> users.findUnique(Id.newBuilder().setId(missing).build()), Status.Code.NOT_FOUND, "Record not found.");
         assertStatus(
-                () -> users.update(UpdateUserInput.newBuilder().setId(missing).setData(User.newBuilder().setName("x")).build()),
+                () -> users.findUnique(Id.newBuilder().setId(missing).build()),
                 Status.Code.NOT_FOUND,
                 "Record not found.");
         assertStatus(
-                () -> users.create(CreateUserInput.newBuilder().setName("again").setEmail("bob@example.com").build()),
+                () ->
+                        users.update(
+                                UpdateUserInput.newBuilder()
+                                        .setId(missing)
+                                        .setData(User.newBuilder().setName("x"))
+                                        .build()),
+                Status.Code.NOT_FOUND,
+                "Record not found.");
+        assertStatus(
+                () ->
+                        users.create(
+                                CreateUserInput.newBuilder()
+                                        .setName("again")
+                                        .setEmail("bob@example.com")
+                                        .build()),
                 Status.Code.ALREADY_EXISTS,
                 "Record already exists.");
         assertStatus(
@@ -227,13 +273,18 @@ class UsersGrpcServiceIT {
                 Status.Code.INVALID_ARGUMENT,
                 "A where argument is required.");
         assertStatus(
-                () -> users.update(UpdateUserInput.newBuilder()
-                        .setId(byEmail("bob@example.com").getId())
-                        .setUpdateMask(FieldMask.newBuilder().addPaths("createdAt"))
-                        .build()),
+                () ->
+                        users.update(
+                                UpdateUserInput.newBuilder()
+                                        .setId(byEmail("bob@example.com").getId())
+                                        .setUpdateMask(FieldMask.newBuilder().addPaths("createdAt"))
+                                        .build()),
                 Status.Code.INVALID_ARGUMENT,
                 "Invalid data.");
-        assertStatus(() -> users.findUnique(Id.newBuilder().setId("nope").build()), Status.Code.INVALID_ARGUMENT, "Invalid data.");
+        assertStatus(
+                () -> users.findUnique(Id.newBuilder().setId("nope").build()),
+                Status.Code.INVALID_ARGUMENT,
+                "Invalid data.");
     }
 
     @Test
@@ -241,18 +292,26 @@ class UsersGrpcServiceIT {
         User bob = byEmail("bob@example.com");
         users.findUnique(Id.newBuilder().setId(bob.getId()).build());
 
-        int deleted = users.deleteMany(Query.newBuilder().setWhere("{\"id\":\"" + bob.getId() + "\"}").build())
-                .getCount();
+        int deleted =
+                users.deleteMany(
+                                Query.newBuilder()
+                                        .setWhere("{\"id\":\"" + bob.getId() + "\"}")
+                                        .build())
+                        .getCount();
 
         assertThat(deleted).isEqualTo(1);
-        assertStatus(() -> users.findUnique(Id.newBuilder().setId(bob.getId()).build()), Status.Code.NOT_FOUND, "Record not found.");
+        assertStatus(
+                () -> users.findUnique(Id.newBuilder().setId(bob.getId()).build()),
+                Status.Code.NOT_FOUND,
+                "Record not found.");
     }
 
     @Test
     void feedsTheSearchIndexNamesButNeverEmails() {
-        List<SearchChange> changes = SearchFeedServiceGrpc.newBlockingStub(channels.createChannel("users"))
-                .listChanges(ListChangesInput.getDefaultInstance())
-                .getChangesList();
+        List<SearchChange> changes =
+                SearchFeedServiceGrpc.newBlockingStub(channels.createChannel("users"))
+                        .listChanges(ListChangesInput.getDefaultInstance())
+                        .getChangesList();
 
         assertThat(changes).hasSize(5);
         assertThat(changes.getFirst().getDocument().getName()).isEqualTo("alice");
@@ -261,19 +320,34 @@ class UsersGrpcServiceIT {
 
     @Test
     void reportsItsHealth() {
-        HealthGrpc.HealthBlockingStub health = HealthGrpc.newBlockingStub(channels.createChannel("users"));
+        HealthGrpc.HealthBlockingStub health =
+                HealthGrpc.newBlockingStub(channels.createChannel("users"));
 
-        assertThat(health.check(HealthCheckRequest.getDefaultInstance()).getStatus()).isEqualTo(ServingStatus.SERVING);
-        assertThat(health.check(HealthCheckRequest.newBuilder().setService("user.UsersService").build()).getStatus())
+        assertThat(health.check(HealthCheckRequest.getDefaultInstance()).getStatus())
                 .isEqualTo(ServingStatus.SERVING);
-        assertThat(health.check(HealthCheckRequest.newBuilder().setService("search.SearchFeedService").build()).getStatus())
+        assertThat(
+                        health.check(
+                                        HealthCheckRequest.newBuilder()
+                                                .setService("user.UsersService")
+                                                .build())
+                                .getStatus())
                 .isEqualTo(ServingStatus.SERVING);
-        assertThat(health.check(HealthCheckRequest.newBuilder().setService("liveness").build()).getStatus())
+        assertThat(
+                        health.check(
+                                        HealthCheckRequest.newBuilder()
+                                                .setService("search.SearchFeedService")
+                                                .build())
+                                .getStatus())
+                .isEqualTo(ServingStatus.SERVING);
+        assertThat(
+                        health.check(HealthCheckRequest.newBuilder().setService("liveness").build())
+                                .getStatus())
                 .isEqualTo(ServingStatus.SERVING);
     }
 
     private User byEmail(String email) {
-        return users.findFirst(Query.newBuilder().setWhere("{\"email\":\"" + email + "\"}").build());
+        return users.findFirst(
+                Query.newBuilder().setWhere("{\"email\":\"" + email + "\"}").build());
     }
 
     private static List<String> names(FindUsersPayload page) {
@@ -281,9 +355,12 @@ class UsersGrpcServiceIT {
     }
 
     private static void assertStatus(Runnable call, Status.Code code, String message) {
-        assertThatThrownBy(call::run).isInstanceOfSatisfying(StatusRuntimeException.class, error -> {
-            assertThat(error.getStatus().getCode()).isEqualTo(code);
-            assertThat(error.getStatus().getDescription()).isEqualTo(message);
-        });
+        assertThatThrownBy(call::run)
+                .isInstanceOfSatisfying(
+                        StatusRuntimeException.class,
+                        error -> {
+                            assertThat(error.getStatus().getCode()).isEqualTo(code);
+                            assertThat(error.getStatus().getDescription()).isEqualTo(message);
+                        });
     }
 }

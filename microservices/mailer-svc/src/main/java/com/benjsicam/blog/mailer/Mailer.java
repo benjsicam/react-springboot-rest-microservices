@@ -41,7 +41,9 @@ public class Mailer {
 
     public void send(Mail mail) {
         MimeMessage message = compose(mail);
-        Observation.createNotStarted("smtp.client.sends", () -> new SenderContext<>((carrier, key, value) -> {}),
+        Observation.createNotStarted(
+                        "smtp.client.sends",
+                        () -> new SenderContext<>((carrier, key, value) -> {}),
                         observations)
                 .contextualName("smtp send")
                 .lowCardinalityKeyValue(TEMPLATE_ATTRIBUTE, mail.template().templateName())
@@ -49,7 +51,8 @@ public class Mailer {
                     try {
                         mailSender.send(message);
                     } catch (MailException failure) {
-                        // Recorded on the span, and logged, without the addresses the mail server quoted
+                        // Recorded on the span, and logged, without the addresses the mail server
+                        // quoted
                         throw new MailDeliveryException(failure, mail.to());
                     }
                 });
@@ -65,7 +68,8 @@ public class Mailer {
 
         MimeMessage message = mailSender.createMimeMessage();
         try {
-            MimeMessageHelper helper = new MimeMessageHelper(message, true, StandardCharsets.UTF_8.name());
+            MimeMessageHelper helper =
+                    new MimeMessageHelper(message, true, StandardCharsets.UTF_8.name());
             helper.setFrom(properties.from());
             helper.setTo(mail.to());
             helper.setSubject(mail.template().subject());

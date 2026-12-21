@@ -18,63 +18,78 @@ public enum MailTemplate {
             "welcome",
             "Welcome to REST Blog",
             Map.of("name", FieldType.TEXT),
-            context -> paragraphs(
-                    "Hi " + show(context.get("name")) + ",",
-                    "Welcome to REST Blog! Your account is ready: you can log in with this email address and start"
-                            + " writing posts.")),
+            context ->
+                    paragraphs(
+                            "Hi " + show(context.get("name")) + ",",
+                            "Welcome to REST Blog! Your account is ready: you can log in with this email address and start"
+                                    + " writing posts.")),
 
     PASSWORD_CHANGED(
             "password-changed",
             "Your password was changed",
             Map.of("name", FieldType.TEXT),
-            context -> paragraphs(
-                    "Hi " + show(context.get("name")) + ",",
-                    "The password of your REST Blog account was just changed, and every device that was logged in has"
-                            + " been logged out.",
-                    "If you did not make this change, reset your password now from the login page, as someone else"
-                            + " may know it.")),
+            context ->
+                    paragraphs(
+                            "Hi " + show(context.get("name")) + ",",
+                            "The password of your REST Blog account was just changed, and every device that was logged in has"
+                                    + " been logged out.",
+                            "If you did not make this change, reset your password now from the login page, as someone else"
+                                    + " may know it.")),
 
     PASSWORD_RESET(
             "password-reset",
             "Reset your password",
-            orderedFields("name", FieldType.TEXT, "resetUrl", FieldType.URL, "expiresInMinutes", FieldType.MINUTES),
-            context -> paragraphs(
-                    "Hi " + show(context.get("name")) + ",",
-                    "Someone asked to reset the password of your REST Blog account. If it was you, choose a new"
-                            + " password here:",
-                    show(context.get("resetUrl")),
-                    "The link works once, for " + show(context.get("expiresInMinutes"))
-                            + " minutes. If you did not ask for it, ignore this email: your password stays as it is.")),
+            orderedFields(
+                    "name",
+                    FieldType.TEXT,
+                    "resetUrl",
+                    FieldType.URL,
+                    "expiresInMinutes",
+                    FieldType.MINUTES),
+            context ->
+                    paragraphs(
+                            "Hi " + show(context.get("name")) + ",",
+                            "Someone asked to reset the password of your REST Blog account. If it was you, choose a new"
+                                    + " password here:",
+                            show(context.get("resetUrl")),
+                            "The link works once, for "
+                                    + show(context.get("expiresInMinutes"))
+                                    + " minutes. If you did not ask for it, ignore this email: your password stays as it is.")),
 
     EMAIL_CHANGED(
             "email-changed",
             "Your email address was changed",
             Map.of("name", FieldType.TEXT),
-            context -> paragraphs(
-                    "Hi " + show(context.get("name")) + ",",
-                    "This address is now the email of your REST Blog account: use it to log in from now on. Every"
-                            + " device that was logged in has been logged out.")),
+            context ->
+                    paragraphs(
+                            "Hi " + show(context.get("name")) + ",",
+                            "This address is now the email of your REST Blog account: use it to log in from now on. Every"
+                                    + " device that was logged in has been logged out.")),
 
     EMAIL_CHANGED_PREVIOUS(
             "email-changed-previous",
             "Your email address was changed",
             Map.of("name", FieldType.TEXT),
-            context -> paragraphs(
-                    "Hi " + show(context.get("name")) + ",",
-                    "The email of your REST Blog account was just changed, so this address is no longer linked to it,"
-                            + " and every device that was logged in has been logged out.",
-                    "If you did not make this change, contact us right away: someone else may have access to your"
-                            + " account.")),
+            context ->
+                    paragraphs(
+                            "Hi " + show(context.get("name")) + ",",
+                            "The email of your REST Blog account was just changed, so this address is no longer linked to it,"
+                                    + " and every device that was logged in has been logged out.",
+                            "If you did not make this change, contact us right away: someone else may have access to your"
+                                    + " account.")),
 
     PROFILE_UPDATED(
             "profile-updated",
             "Your profile was updated",
             orderedFields("name", FieldType.TEXT, "changes", FieldType.LIST),
-            context -> paragraphs(
-                    "Hi " + show(context.get("name")) + ",",
-                    "Your REST Blog profile was updated. Changed: " + show(context.get("changes")) + ".",
-                    "If you did not make this change, change your password, as someone else may have access to your"
-                            + " account.")),
+            context ->
+                    paragraphs(
+                            "Hi " + show(context.get("name")) + ",",
+                            "Your REST Blog profile was updated. Changed: "
+                                    + show(context.get("changes"))
+                                    + ".",
+                            "If you did not make this change, change your password, as someone else may have access to your"
+                                    + " account.")),
 
     NEW_COMMENT(
             "new-comment",
@@ -84,11 +99,14 @@ public enum MailTemplate {
                     "commentAuthor", FieldType.TEXT,
                     "comment", FieldType.TEXT,
                     "post", FieldType.TEXT),
-            context -> paragraphs(
-                    "Hi " + show(context.get("postAuthor")) + ",",
-                    show(context.get("commentAuthor")) + " commented on your post \"" + show(context.get("post"))
-                            + "\":",
-                    quote(context.get("comment"))));
+            context ->
+                    paragraphs(
+                            "Hi " + show(context.get("postAuthor")) + ",",
+                            show(context.get("commentAuthor"))
+                                    + " commented on your post \""
+                                    + show(context.get("post"))
+                                    + "\":",
+                            quote(context.get("comment"))));
 
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
     private static final Pattern LINE_BREAK = Pattern.compile("\r\n|\r|\n");
@@ -148,9 +166,10 @@ public enum MailTemplate {
      * would otherwise start a paragraph of its own, which would read as the mail's own words.
      */
     static String show(Object value) {
-        String text = value instanceof List<?> list
-                ? String.join(", ", list.stream().map(String::valueOf).toList())
-                : String.valueOf(value);
+        String text =
+                value instanceof List<?> list
+                        ? String.join(", ", list.stream().map(String::valueOf).toList())
+                        : String.valueOf(value);
         return WHITESPACE.matcher(text).replaceAll(" ").strip();
     }
 

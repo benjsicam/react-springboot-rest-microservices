@@ -40,11 +40,9 @@ class SearchFeedIT {
         }
     }
 
-    @Autowired
-    private EntityManager entityManager;
+    @Autowired private EntityManager entityManager;
 
-    @Autowired
-    private JdbcClient jdbc;
+    @Autowired private JdbcClient jdbc;
 
     private SearchFeed feed;
 
@@ -66,10 +64,11 @@ class SearchFeedIT {
 
         assertThat(changes).hasSize(2);
         assertThat(changes.get(0).getSequence()).isLessThan(changes.get(1).getSequence());
-        assertThat(changes).allSatisfy(change -> {
-            assertThat(change.getId()).isEqualTo(note.getId().toString());
-            assertThat(change.getDocument().getTitle()).isEqualTo("First, edited");
-        });
+        assertThat(changes)
+                .allSatisfy(change -> {
+                    assertThat(change.getId()).isEqualTo(note.getId().toString());
+                    assertThat(change.getDocument().getTitle()).isEqualTo("First, edited");
+                });
     }
 
     @Test
@@ -82,7 +81,9 @@ class SearchFeedIT {
 
         List<SearchChange> changes = feed.listChanges(10);
 
-        assertThat(changes).hasSize(2).allSatisfy(change -> assertThat(change.hasDocument()).isFalse());
+        assertThat(changes)
+                .hasSize(2)
+                .allSatisfy(change -> assertThat(change.hasDocument()).isFalse());
     }
 
     @Test
@@ -97,7 +98,9 @@ class SearchFeedIT {
         feed.ackChanges(List.of(changes.get(1).getSequence()));
 
         List<SearchChange> left = feed.listChanges(0);
-        assertThat(left).extracting(SearchChange::getSequence).doesNotContain(changes.get(1).getSequence());
+        assertThat(left)
+                .extracting(SearchChange::getSequence)
+                .doesNotContain(changes.get(1).getSequence());
         assertThat(left).hasSize(2);
         feed.ackChanges(List.of());
     }
@@ -130,7 +133,8 @@ class SearchFeedIT {
 
     @Test
     void quotesTheSchemaAndTable() {
-        assertThat(SearchFeed.qualified("my\"schema", "notes")).isEqualTo("\"my\"\"schema\".\"notes\"");
+        assertThat(SearchFeed.qualified("my\"schema", "notes"))
+                .isEqualTo("\"my\"\"schema\".\"notes\"");
     }
 
     private final class NotesSource implements SearchSource {
@@ -145,11 +149,12 @@ class SearchFeedIT {
             for (UUID id : ids) {
                 Note note = entityManager.find(Note.class, id);
                 if (note != null) {
-                    documents.add(SearchDocument.newBuilder()
-                            .setType(RecordType.RECORD_TYPE_POST)
-                            .setId(id.toString())
-                            .setTitle(note.getTitle())
-                            .build());
+                    documents.add(
+                            SearchDocument.newBuilder()
+                                    .setType(RecordType.RECORD_TYPE_POST)
+                                    .setId(id.toString())
+                                    .setTitle(note.getTitle())
+                                    .build());
                 }
             }
             return documents;

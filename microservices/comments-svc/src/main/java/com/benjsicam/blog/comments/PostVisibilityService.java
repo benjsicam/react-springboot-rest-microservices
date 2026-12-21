@@ -18,7 +18,8 @@ public class PostVisibilityService {
     private final CommentRepository comments;
     private final RecordStore<CommentEntity, Comment> store;
 
-    public PostVisibilityService(CommentRepository comments, RecordStore<CommentEntity, Comment> store) {
+    public PostVisibilityService(
+            CommentRepository comments, RecordStore<CommentEntity, Comment> store) {
         this.comments = comments;
         this.store = store;
     }
@@ -31,19 +32,31 @@ public class PostVisibilityService {
     public int setPostVisibility(UUID post, boolean draft, UUID author) {
         int updated = 0;
         while (true) {
-            List<VersionedId> batch = store.inTransaction(
-                    manager -> comments.findOutOfStep(post, draft, author, Limit.of(BATCH_SIZE)));
+            List<VersionedId> batch =
+                    store.inTransaction(manager ->
+                            comments.findOutOfStep(post, draft, author, Limit.of(BATCH_SIZE)));
             if (batch.isEmpty()) {
                 return updated;
             }
             List<String> ids = batch.stream().map(comment -> comment.getId().toString()).toList();
-            int changed = store.cache().write(store.cacheName(), ids, () -> store.inTransaction(manager -> {
-                int count = 0;
-                for (VersionedId comment : batch) {
-                    count += comments.setPostVisibility(comment.getId(), comment.getVersion(), draft, author);
-                }
-                return count;
-            }));
+            int changed =
+                    store.cache()
+                            .write(
+                                    store.cacheName(),
+                                    ids,
+                                    () ->
+                                            store.inTransaction(manager -> {
+                                                int count = 0;
+                                                for (VersionedId comment : batch) {
+                                                    count +=
+                                                            comments.setPostVisibility(
+                                                                    comment.getId(),
+                                                                    comment.getVersion(),
+                                                                    draft,
+                                                                    author);
+                                                }
+                                                return count;
+                                            }));
             updated += changed;
             if (batch.size() < BATCH_SIZE && changed == batch.size()) {
                 return updated;

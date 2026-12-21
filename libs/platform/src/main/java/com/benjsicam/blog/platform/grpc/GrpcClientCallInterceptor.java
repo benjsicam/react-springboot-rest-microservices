@@ -27,12 +27,14 @@ public class GrpcClientCallInterceptor implements ClientInterceptor {
     @Override
     public <ReqT, RespT> ClientCall<ReqT, RespT> interceptCall(
             MethodDescriptor<ReqT, RespT> method, CallOptions callOptions, Channel next) {
-        CallOptions options = callOptions.getDeadline() == null
-                ? callOptions.withDeadlineAfter(timeout.toMillis(), TimeUnit.MILLISECONDS)
-                : callOptions;
+        CallOptions options =
+                callOptions.getDeadline() == null
+                        ? callOptions.withDeadlineAfter(timeout.toMillis(), TimeUnit.MILLISECONDS)
+                        : callOptions;
         String requestId = currentRequestId();
 
-        return new ForwardingClientCall.SimpleForwardingClientCall<ReqT, RespT>(next.newCall(method, options)) {
+        return new ForwardingClientCall.SimpleForwardingClientCall<ReqT, RespT>(
+                next.newCall(method, options)) {
             @Override
             public void start(Listener<RespT> responseListener, Metadata headers) {
                 if (requestId != null && !headers.containsKey(GrpcMetadataKeys.REQUEST_ID)) {

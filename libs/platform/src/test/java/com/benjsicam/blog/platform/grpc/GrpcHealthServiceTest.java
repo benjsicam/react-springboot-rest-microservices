@@ -19,10 +19,13 @@ class GrpcHealthServiceTest {
     private final AtomicBoolean databaseUp = new AtomicBoolean(true);
     private final AtomicInteger lookups = new AtomicInteger();
     private final List<BindableService> services = new ArrayList<>();
-    private final GrpcHealthService health = new GrpcHealthService(List.of(databaseUp::get), () -> {
-        lookups.incrementAndGet();
-        return services;
-    });
+    private final GrpcHealthService health =
+            new GrpcHealthService(
+                    List.of(databaseUp::get),
+                    () -> {
+                        lookups.incrementAndGet();
+                        return services;
+                    });
 
     GrpcHealthServiceTest() {
         services.add(() -> ServerServiceDefinition.builder("post.PostsService").build());
@@ -49,8 +52,10 @@ class GrpcHealthServiceTest {
 
     @Test
     void doesNotKnowOtherServices() {
-        assertThat(health.statusOf("comment.CommentsService")).isEqualTo(ServingStatus.SERVICE_UNKNOWN);
-        assertThat(health.statusOf("grpc.health.v1.Health")).isEqualTo(ServingStatus.SERVICE_UNKNOWN);
+        assertThat(health.statusOf("comment.CommentsService"))
+                .isEqualTo(ServingStatus.SERVICE_UNKNOWN);
+        assertThat(health.statusOf("grpc.health.v1.Health"))
+                .isEqualTo(ServingStatus.SERVICE_UNKNOWN);
     }
 
     @Test
@@ -63,11 +68,12 @@ class GrpcHealthServiceTest {
 
     @Test
     void treatsAFailingCheckAsNotReady() {
-        GrpcHealthService failing = new GrpcHealthService(
-                List.of(() -> {
-                    throw new IllegalStateException("boom");
-                }),
-                List::of);
+        GrpcHealthService failing =
+                new GrpcHealthService(
+                        List.of(() -> {
+                            throw new IllegalStateException("boom");
+                        }),
+                        List::of);
 
         assertThat(failing.statusOf("")).isEqualTo(ServingStatus.NOT_SERVING);
     }
@@ -80,7 +86,9 @@ class GrpcHealthServiceTest {
         health.check(HealthCheckRequest.newBuilder().setService("").build(), check);
         health.watch(HealthCheckRequest.newBuilder().setService("nope").build(), watch);
 
-        assertThat(check.responses).extracting(HealthCheckResponse::getStatus).containsExactly(ServingStatus.SERVING);
+        assertThat(check.responses)
+                .extracting(HealthCheckResponse::getStatus)
+                .containsExactly(ServingStatus.SERVING);
         assertThat(check.completed).isTrue();
         assertThat(watch.responses)
                 .extracting(HealthCheckResponse::getStatus)
