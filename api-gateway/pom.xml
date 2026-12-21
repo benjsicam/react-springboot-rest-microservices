@@ -14,6 +14,10 @@
   <description>The REST API of the blog: auth with JWT cookies, posts, comments, search and live events over
     Server-Sent Events, answered by the gRPC microservices.</description>
 
+  <properties>
+    <openapi.update>false</openapi.update>
+  </properties>
+
   <dependencies>
     <dependency>
       <groupId>com.benjsicam.blog</groupId>
@@ -123,6 +127,12 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-failsafe-plugin</artifactId>
+        <configuration>
+          <systemPropertyVariables>
+            <!-- -Dopenapi.update=true rewrites openapi.json from the code (see OpenApiDocumentE2eIT) -->
+            <openapi.update>${openapi.update}</openapi.update>
+          </systemPropertyVariables>
+        </configuration>
         <executions>
           <execution>
             <id>default</id>
