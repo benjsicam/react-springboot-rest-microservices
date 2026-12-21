@@ -157,6 +157,10 @@ public abstract class E2eTestBase {
         return Api.JSON.readTree(mail.getData().toStringUtf8());
     }
 
+    protected static JsonNode json(String text) {
+        return Api.JSON.readTree(text);
+    }
+
     protected String url(String path) {
         return "http://127.0.0.1:" + port + path;
     }

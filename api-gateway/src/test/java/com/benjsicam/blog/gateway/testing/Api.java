@@ -92,7 +92,7 @@ public final class Api {
 
         private final String method;
         private final String path;
-        private final Map<String, String> query = new LinkedHashMap<>();
+        private final List<String[]> query = new ArrayList<>();
         private final List<String[]> headers = new ArrayList<>();
         private String body;
         private boolean withCookies = true;
@@ -102,9 +102,14 @@ public final class Api {
             this.path = path;
         }
 
-        /** A query parameter: a map or list (a {@code where} or {@code orderBy}) is sent as JSON. */
+        /**
+         * A query parameter, which may repeat: a map or list (a {@code where} or {@code orderBy}) is sent as JSON.
+         */
         public Request query(String name, Object value) {
-            query.put(name, value instanceof Map<?, ?> || value instanceof List<?> ? JSON.writeValueAsString(value) : String.valueOf(value));
+            String text = value instanceof Map<?, ?> || value instanceof List<?>
+                    ? JSON.writeValueAsString(value)
+                    : String.valueOf(value);
+            query.add(new String[] {name, text});
             return this;
         }
 
@@ -163,8 +168,8 @@ public final class Api {
             if (query.isEmpty()) {
                 return URI.create(baseUrl + path);
             }
-            String encoded = query.entrySet().stream()
-                    .map(entry -> encode(entry.getKey()) + "=" + encode(entry.getValue()))
+            String encoded = query.stream()
+                    .map(parameter -> encode(parameter[0]) + "=" + encode(parameter[1]))
                     .collect(Collectors.joining("&"));
             return URI.create(baseUrl + path + (path.contains("?") ? "&" : "?") + encoded);
         }

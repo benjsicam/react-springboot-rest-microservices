@@ -45,7 +45,9 @@ public class AuthCookies {
     }
 
     private void add(HttpServletResponse response, String name, IssuedToken token) {
-        Duration maxAge = Duration.between(clock.instant(), token.expiresAt());
+        // In whole seconds, rounded up: the token was issued a moment ago, and expires a whole lifetime after that
+        long millis = Duration.between(clock.instant(), token.expiresAt()).toMillis();
+        Duration maxAge = Duration.ofSeconds(Math.max(0, (millis + 999) / 1000));
         response.addHeader(HttpHeaders.SET_COOKIE, cookie(name, token.value(), maxAge).toString());
     }
 
