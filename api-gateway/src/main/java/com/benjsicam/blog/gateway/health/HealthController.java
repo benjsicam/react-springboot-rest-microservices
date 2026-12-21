@@ -26,9 +26,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * HTTP health endpoints for Docker Compose and Kubernetes. GET /healthz is liveness: the gateway process is up and
- * serving HTTP. GET /readyz is readiness: every microservice the API needs answers grpc.health.v1 Check with SERVING.
- * search-svc is left out, as only search needs it, and answers 503 while it is down.
+ * HTTP health endpoints for Docker Compose and Kubernetes. GET /healthz is liveness: the gateway
+ * process is up and serving HTTP. GET /readyz is readiness: every microservice the API needs
+ * answers grpc.health.v1 Check with SERVING. search-svc is left out, as only search needs it, and
+ * answers 503 while it is down.
  */
 @RestController
 @Tag(name = "health")
@@ -39,7 +40,9 @@ public class HealthController {
 
     private static final Logger log = LoggerFactory.getLogger(HealthController.class);
 
-    /** The status of a microservice: what grpc.health.v1 answers, or UNREACHABLE when it does not. */
+    /**
+     * The status of a microservice: what grpc.health.v1 answers, or UNREACHABLE when it does not.
+     */
     public enum ServiceStatus {
         UNKNOWN,
         SERVING,

@@ -59,8 +59,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * The posts. Everyone reads the published ones; a draft is its author's alone, and so are the comments on it, which
- * are hidden from everyone else while the post is a draft.
+ * The posts. Everyone reads the published ones; a draft is its author's alone, and so are the
+ * comments on it, which are hidden from everyone else while the post is a draft.
  */
 @RestController
 @Tag(name = "posts")
@@ -232,9 +232,8 @@ public class PostsController {
         boolean wasDraft = publishing && isDraft(id);
 
         // The comments of a post that becomes a draft are hidden before it changes, and only when
-        // the caller is its
-        // author: if that fails, the post stays published, with its comments (shown again if some
-        // were hidden)
+        // the caller is its author: if that fails, the post stays published, with its comments
+        // (shown again if some were hidden)
         boolean hidingComments = false;
         boolean wasPublished = false;
         if (unpublishing) {
@@ -265,15 +264,13 @@ public class PostsController {
         }
 
         // Hidden again once the post is a draft: a comment created meanwhile, by someone who found
-        // the post
-        // published, is hidden too. A failure is answered as one, so that the client retries: the
-        // update is idempotent
+        // the post published, is hidden too. A failure is answered as one, so that the client
+        // retries: the update is idempotent
         if (hidingComments && !post.getPublished()) {
             setCommentVisibility(id, true, user.id());
         }
         // Announced first: a retry after a failure below finds the post published already, and
-        // would not announce
-        // it. The post is saved by then, so a failure to announce it is logged
+        // would not announce it. The post is saved by then, so a failure to announce it is logged
         if (wasDraft && post.getPublished()) {
             try {
                 eventBus.publish(EventBus.POST_ADDED, EventPayloads.write(post));

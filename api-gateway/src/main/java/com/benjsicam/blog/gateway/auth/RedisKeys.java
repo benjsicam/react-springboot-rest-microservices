@@ -1,8 +1,8 @@
 package com.benjsicam.blog.gateway.auth;
 
 /**
- * The keys the gateway keeps in Redis, all under {@value #PREFIX} so that the gateway can share a Redis with other
- * applications.
+ * The keys the gateway keeps in Redis, all under {@value #PREFIX} so that the gateway can share a
+ * Redis with other applications.
  */
 final class RedisKeys {
 

@@ -24,8 +24,9 @@ import org.springframework.util.StringUtils;
 public class OpenSearchConfiguration {
 
     /**
-     * The cluster, whose client's transport is closed with the application. The transport is not a bean of its own:
-     * Spring would introspect its class, whose optional Reactor methods are not on the classpath.
+     * The cluster, whose client's transport is closed with the application. The transport is not a
+     * bean of its own: Spring would introspect its class, whose optional Reactor methods are not on
+     * the classpath.
      */
     @Bean
     SearchCluster searchCluster(

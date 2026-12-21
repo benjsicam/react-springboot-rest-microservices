@@ -10,8 +10,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Answers the errors that never reach a controller, such as a request the servlet container refuses, with an
- * {@link ErrorBody} like every other error, instead of Spring Boot's own error page.
+ * Answers the errors that never reach a controller, such as a request the servlet container
+ * refuses, with an {@link ErrorBody} like every other error, instead of Spring Boot's own error
+ * page.
  */
 @Hidden
 @RestController

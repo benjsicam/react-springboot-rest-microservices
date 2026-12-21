@@ -3,11 +3,17 @@ package com.benjsicam.blog.gateway.http;
 import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.http.HttpStatus;
 
-/** The {@code code} of the errors clients see, for programs, with the HTTP status each is answered with. */
+/**
+ * The {@code code} of the errors clients see, for programs, with the HTTP status each is answered
+ * with.
+ */
 @Schema(name = "ErrorCode", description = "What went wrong, for programs", enumAsRef = true)
 public enum ErrorCode {
     BAD_REQUEST(HttpStatus.BAD_REQUEST),
-    /** An error the client caused that the gateway or a microservice explains, such as a wrong password. */
+    /**
+     * An error the client caused that the gateway or a microservice explains, such as a wrong
+     * password.
+     */
     BAD_USER_INPUT(HttpStatus.BAD_REQUEST),
     CONFLICT(HttpStatus.CONFLICT),
     FORBIDDEN(HttpStatus.FORBIDDEN),
@@ -30,7 +36,9 @@ public enum ErrorCode {
         return status;
     }
 
-    /** The code of an HTTP status that has no code of its own, such as a 404 for an unknown path. */
+    /**
+     * The code of an HTTP status that has no code of its own, such as a 404 for an unknown path.
+     */
     public static ErrorCode of(int status) {
         for (ErrorCode code : values()) {
             if (code != BAD_USER_INPUT && code.status.value() == status) {

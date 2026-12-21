@@ -8,7 +8,10 @@ import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.media.Schema.RequiredMode;
 
-/** A comment as the API answers it: with the ids of its author and post, and those records with {@code expand}. */
+/**
+ * A comment as the API answers it: with the ids of its author and post, and those records with
+ * {@code expand}.
+ */
 @Schema(name = "Comment")
 public record CommentDto(
         @Schema(format = "uuid", requiredMode = RequiredMode.REQUIRED) String id,

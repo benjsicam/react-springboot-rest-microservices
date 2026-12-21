@@ -1,8 +1,8 @@
 package com.benjsicam.blog.search.opensearch;
 
 /**
- * An answer of OpenSearch with an error status. Only the error's type is kept, not its reason, which can quote a query
- * or a document: users' words.
+ * An answer of OpenSearch with an error status. Only the error's type is kept, not its reason,
+ * which can quote a query or a document: users' words.
  */
 public class OpenSearchStatusException extends RuntimeException {
 

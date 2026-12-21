@@ -24,14 +24,16 @@ import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Prisma-style queries on the records of one entity: findMany as Relay-style cursor pages, findFirst, count, and the
- * lookups deleteMany needs, with where and orderBy arguments as Prisma takes them (see {@link WhereTranslator}).
+ * Prisma-style queries on the records of one entity: findMany as Relay-style cursor pages,
+ * findFirst, count, and the lookups deleteMany needs, with where and orderBy arguments as Prisma
+ * takes them (see {@link WhereTranslator}).
  *
- * <p>Pages are sorted by the requested fields and then by id, so that the order is stable and a cursor (the id of a
- * record) is unique. Paging after a cursor takes the records that sort after the cursor's record (keyset pagination,
- * null-aware: PostgreSQL sorts nulls last going up and first going down); paging before it takes the records that sort
- * after it in the reverse order, and turns them back. One extra record tells whether another page exists in the
- * direction of travel. A cursor whose record no longer exists gives an empty page, as in Prisma.
+ * <p>Pages are sorted by the requested fields and then by id, so that the order is stable and a
+ * cursor (the id of a record) is unique. Paging after a cursor takes the records that sort after
+ * the cursor's record (keyset pagination, null-aware: PostgreSQL sorts nulls last going up and
+ * first going down); paging before it takes the records that sort after it in the reverse order,
+ * and turns them back. One extra record tells whether another page exists in the direction of
+ * travel. A cursor whose record no longer exists gives an empty page, as in Prisma.
  */
 public class RecordQueries<T> {
 
@@ -135,7 +137,10 @@ public class RecordQueries<T> {
         return entityManager.createQuery(query).setMaxResults(limit).getResultList();
     }
 
-    /** Deletes the records of these ids that still match: in a transaction. Returns how many it deleted. */
+    /**
+     * Deletes the records of these ids that still match: in a transaction. Returns how many it
+     * deleted.
+     */
     public int deleteMatching(@Nullable JsonNode where, Collection<UUID> ids) {
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
         CriteriaDelete<T> delete = cb.createCriteriaDelete(entityClass);
@@ -176,7 +181,10 @@ public class RecordQueries<T> {
         return entityManager.createQuery(query).getResultList().stream().findFirst();
     }
 
-    /** The records that sort after the cursor's: equal on the first fields and beyond it on the next one. */
+    /**
+     * The records that sort after the cursor's: equal on the first fields and beyond it on the next
+     * one.
+     */
     private Predicate after(CriteriaBuilder cb, Root<T> root, List<SortField> order, Tuple cursor) {
         List<Predicate> alternatives = new ArrayList<>();
         for (int index = 0; index < order.size(); index++) {

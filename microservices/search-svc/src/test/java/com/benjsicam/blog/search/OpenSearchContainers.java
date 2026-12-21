@@ -13,7 +13,10 @@ import org.opensearch.testcontainers.OpenSearchContainer;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** The OpenSearch that the integration tests share, started once for the whole run, with its security plugin off. */
+/**
+ * The OpenSearch that the integration tests share, started once for the whole run, with its
+ * security plugin off.
+ */
 public final class OpenSearchContainers {
 
     public static final OpenSearchContainer<?> OPENSEARCH =

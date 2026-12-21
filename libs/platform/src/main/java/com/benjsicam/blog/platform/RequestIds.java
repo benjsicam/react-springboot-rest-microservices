@@ -5,9 +5,9 @@ import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The correlation id of a request: the gateway takes it from the {@code X-Request-Id} header (or makes one), sends it
- * to the microservices in the gRPC metadata of the same name, and every service puts it in the log lines and the span
- * of the request.
+ * The correlation id of a request: the gateway takes it from the {@code X-Request-Id} header (or
+ * makes one), sends it to the microservices in the gRPC metadata of the same name, and every
+ * service puts it in the log lines and the span of the request.
  */
 public final class RequestIds {
 
@@ -21,8 +21,7 @@ public final class RequestIds {
     public static final String SPAN_ATTRIBUTE = "app.request.id";
 
     // Printable, without spaces, and short: the id comes from another process (in the end, from a
-    // client), and goes
-    // into every log line of the request
+    // client), and goes into every log line of the request
     private static final Pattern VALID = Pattern.compile("^[\\w.:-]{1,128}$");
 
     private RequestIds() {}

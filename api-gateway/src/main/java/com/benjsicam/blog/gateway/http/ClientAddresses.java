@@ -9,23 +9,26 @@ import org.springframework.security.web.util.matcher.IpAddressMatcher;
 import org.springframework.util.StringUtils;
 
 /**
- * The address of the client of a request, which rate limits count by, taken from X-Forwarded-For as far as the
- * proxies in front of the gateway can be believed. {@code TRUST_PROXY} says which:
+ * The address of the client of a request, which rate limits count by, taken from X-Forwarded-For as
+ * far as the proxies in front of the gateway can be believed. {@code TRUST_PROXY} says which:
  *
  * <ul>
  *   <li>unset or {@code false}: none, the client is the peer;
  *   <li>{@code true}: every proxy, the client is the first address of the header;
  *   <li>a number: that many hops ({@code 1}: the address the nearest proxy appended);
- *   <li>otherwise a comma-separated list of proxy addresses or CIDRs, or {@code loopback}, {@code linklocal} and
- *       {@code uniquelocal}.
+ *   <li>otherwise a comma-separated list of proxy addresses or CIDRs, or {@code loopback}, {@code
+ *       linklocal} and {@code uniquelocal}.
  * </ul>
  *
- * Behind a load balancer this must be set, or every client shares the proxy's limits; and only to proxies that set
- * the header, or clients can pick their own address.
+ * Behind a load balancer this must be set, or every client shares the proxy's limits; and only to
+ * proxies that set the header, or clients can pick their own address.
  */
 public class ClientAddresses {
 
-    /** The request attribute that holds the client's address once {@link RequestTrackingFilter} has read it. */
+    /**
+     * The request attribute that holds the client's address once {@link RequestTrackingFilter} has
+     * read it.
+     */
     public static final String ATTRIBUTE = ClientAddresses.class.getName() + ".address";
 
     private static final String FORWARDED_FOR = "X-Forwarded-For";
@@ -43,8 +46,8 @@ public class ClientAddresses {
     }
 
     /**
-     * The client's address: the peer, then each address of X-Forwarded-For from the nearest proxy back, as long as
-     * the address before it is a proxy that is trusted.
+     * The client's address: the peer, then each address of X-Forwarded-For from the nearest proxy
+     * back, as long as the address before it is a proxy that is trusted.
      */
     public String resolve(HttpServletRequest request) {
         List<String> chain = new ArrayList<>();
@@ -116,7 +119,10 @@ public class ClientAddresses {
         return matchers;
     }
 
-    /** Whether the address at this hop (0: the peer) is a proxy whose X-Forwarded-For can be believed. */
+    /**
+     * Whether the address at this hop (0: the peer) is a proxy whose X-Forwarded-For can be
+     * believed.
+     */
     @FunctionalInterface
     private interface ProxyTrust {
         boolean trusts(String address, int hop);

@@ -50,13 +50,17 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.grpc.server.GlobalServerInterceptor;
 
 /**
- * In-memory stand-ins for the gRPC microservices, served in-process (see {@code @AutoConfigureTestGrpcTransport}) on
- * the channels of the gateway: users, posts, comments, mailer and search, and each one's health.
+ * In-memory stand-ins for the gRPC microservices, served in-process (see
+ * {@code @AutoConfigureTestGrpcTransport}) on the channels of the gateway: users, posts, comments,
+ * mailer and search, and each one's health.
  */
 @TestConfiguration(proxyBeanMethods = false)
 public class FakeBackends {
 
-    /** The user of the call (the gateway's {@code user} metadata), as the services read it to check ownership. */
+    /**
+     * The user of the call (the gateway's {@code user} metadata), as the services read it to check
+     * ownership.
+     */
     static final Context.Key<String> USER = Context.key("user");
 
     @Bean

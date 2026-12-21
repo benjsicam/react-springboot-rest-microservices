@@ -26,10 +26,11 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
 /**
- * Signs and verifies the two tokens of a session, as JWTs signed with HMAC-SHA256, each with its own secret: an access
- * token, which signs its requests in, and a refresh token, which gets new tokens. Both name the user ({@code sub}) and
- * carry the version of the account's tokens ({@code ver}); a refresh token also names its session ({@code fam}) and
- * itself ({@code jti}). They carry nothing personal, such as an email.
+ * Signs and verifies the two tokens of a session, as JWTs signed with HMAC-SHA256, each with its
+ * own secret: an access token, which signs its requests in, and a refresh token, which gets new
+ * tokens. Both name the user ({@code sub}) and carry the version of the account's tokens ({@code
+ * ver}); a refresh token also names its session ({@code fam}) and itself ({@code jti}). They carry
+ * nothing personal, such as an email.
  */
 public class AuthTokens {
 
@@ -61,7 +62,10 @@ public class AuthTokens {
     /** A token, and when it stops working (when its cookie expires too). */
     public record IssuedToken(String value, Instant expiresAt) {}
 
-    /** What a valid access token says: whose it is, and the version of the account's tokens it was issued at. */
+    /**
+     * What a valid access token says: whose it is, and the version of the account's tokens it was
+     * issued at.
+     */
     public record AccessClaims(String userId, long version) {}
 
     /** What a valid refresh token says. */
@@ -87,15 +91,18 @@ public class AuthTokens {
         return sign(refreshTokenEncoder, claims);
     }
 
-    /** The claims of a valid access token; one that is not (forged, expired, another kind) throws JwtException. */
+    /**
+     * The claims of a valid access token; one that is not (forged, expired, another kind) throws
+     * JwtException.
+     */
     public AccessClaims verifyAccessToken(String token) {
         Jwt jwt = accessTokenDecoder.decode(token);
         return new AccessClaims(jwt.getSubject(), versionOf(jwt));
     }
 
     /**
-     * The claims of a valid refresh token; one that is not, or lacks a session or an id (as one issued before sessions
-     * existed), throws JwtException.
+     * The claims of a valid refresh token; one that is not, or lacks a session or an id (as one
+     * issued before sessions existed), throws JwtException.
      */
     public RefreshClaims verifyRefreshToken(String token) {
         Jwt jwt = refreshTokenDecoder.decode(token);
@@ -106,7 +113,10 @@ public class AuthTokens {
         return new RefreshClaims(jwt.getSubject(), session, jwt.getId(), versionOf(jwt));
     }
 
-    /** The version of a token; tokens issued before versions existed have none, and count as version 0. */
+    /**
+     * The version of a token; tokens issued before versions existed have none, and count as version
+     * 0.
+     */
     private static long versionOf(Jwt jwt) {
         Object version = jwt.getClaim(VERSION_CLAIM);
         return version instanceof Number number ? number.longValue() : 0;

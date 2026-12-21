@@ -5,8 +5,8 @@ import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
- * The body of every error response: a {@code code} for programs, a {@code message} for people, and for unexpected
- * errors the id of the request, to quote when reporting it.
+ * The body of every error response: a {@code code} for programs, a {@code message} for people, and
+ * for unexpected errors the id of the request, to quote when reporting it.
  */
 @Schema(name = "Error", description = "The body of every error response")
 public record ErrorBody(

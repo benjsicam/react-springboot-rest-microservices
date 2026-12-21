@@ -1,8 +1,8 @@
 package com.benjsicam.blog.search.opensearch;
 
 /**
- * A cluster that cannot be reached, is overloaded, or has no index yet (it is being created): a failure to retry, rather
- * than a bug, which the callers of search-svc see as UNAVAILABLE.
+ * A cluster that cannot be reached, is overloaded, or has no index yet (it is being created): a
+ * failure to retry, rather than a bug, which the callers of search-svc see as UNAVAILABLE.
  */
 public class SearchUnavailableException extends RuntimeException {
 
@@ -10,7 +10,10 @@ public class SearchUnavailableException extends RuntimeException {
         super("opensearch: unavailable: " + reason.getMessage(), reason);
     }
 
-    /** Whether an error is an answer of this status, or an unavailability that such an answer caused. */
+    /**
+     * Whether an error is an answer of this status, or an unavailability that such an answer
+     * caused.
+     */
     public static boolean isStatus(Throwable error, int status) {
         if (error instanceof OpenSearchStatusException answer) {
             return answer.status() == status;
@@ -19,8 +22,8 @@ public class SearchUnavailableException extends RuntimeException {
     }
 
     /**
-     * An error as the callers of search-svc see it: unavailable, unless OpenSearch refused the request itself (a
-     * request that is wrong, which a retry does not fix).
+     * An error as the callers of search-svc see it: unavailable, unless OpenSearch refused the
+     * request itself (a request that is wrong, which a retry does not fix).
      */
     public static RuntimeException unavailable(RuntimeException error) {
         if (error instanceof OpenSearchStatusException answer

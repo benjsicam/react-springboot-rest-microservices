@@ -4,8 +4,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * An error the client caused, shown to it as it is: its HTTP status comes from its code, and {@code headers} are added
- * to the response (Retry-After, for one). The message is one text, or one per invalid field.
+ * An error the client caused, shown to it as it is: its HTTP status comes from its code, and {@code
+ * headers} are added to the response (Retry-After, for one). The message is one text, or one per
+ * invalid field.
  */
 public class ApiError extends RuntimeException {
 

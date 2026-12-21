@@ -10,8 +10,9 @@ import java.util.UUID;
 import org.springframework.security.oauth2.jwt.JwtException;
 
 /**
- * The sessions of the accounts: a login starts one, with an access token and a refresh token; refreshing rotates its
- * refresh token; logging out ends it; and raising the version of an account's tokens ends all of them.
+ * The sessions of the accounts: a login starts one, with an access token and a refresh token;
+ * refreshing rotates its refresh token; logging out ends it; and raising the version of an
+ * account's tokens ends all of them.
  */
 public class AuthService {
 
@@ -70,8 +71,8 @@ public class AuthService {
     }
 
     /**
-     * Replaces the refresh token of a session with a new one, with a new access token; empty when the token presented
-     * was used before, which ends the session.
+     * Replaces the refresh token of a session with a new one, with a new access token; empty when
+     * the token presented was used before, which ends the session.
      */
     public Optional<SessionTokens> rotateSession(RefreshClaims claims) {
         String nextTokenId = UUID.randomUUID().toString();
@@ -87,7 +88,10 @@ public class AuthService {
                         tokens.issueAccessToken(claims.userId(), claims.version()), refreshToken));
     }
 
-    /** Ends the session of a refresh token, so that a copy of it stops working; nothing for a token that is not valid. */
+    /**
+     * Ends the session of a refresh token, so that a copy of it stops working; nothing for a token
+     * that is not valid.
+     */
     public void endSession(String refreshToken) {
         if (refreshToken == null || refreshToken.isEmpty()) {
             return;

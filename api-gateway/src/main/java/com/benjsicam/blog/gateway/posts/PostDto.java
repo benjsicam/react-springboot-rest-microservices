@@ -7,7 +7,10 @@ import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.media.Schema.RequiredMode;
 
-/** A post as the API answers it: with the id of its author, and the author itself with {@code expand=author}. */
+/**
+ * A post as the API answers it: with the id of its author, and the author itself with {@code
+ * expand=author}.
+ */
 @Schema(name = "Post")
 public record PostDto(
         @Schema(format = "uuid", requiredMode = RequiredMode.REQUIRED) String id,

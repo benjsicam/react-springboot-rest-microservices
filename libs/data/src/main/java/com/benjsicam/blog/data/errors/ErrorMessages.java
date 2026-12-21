@@ -1,6 +1,9 @@
 package com.benjsicam.blog.data.errors;
 
-/** The messages of the errors the services answer callers with. They never name tables, columns or values. */
+/**
+ * The messages of the errors the services answer callers with. They never name tables, columns or
+ * values.
+ */
 public final class ErrorMessages {
 
     public static final String CACHE_UNAVAILABLE = "The cache is unavailable.";

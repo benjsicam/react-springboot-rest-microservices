@@ -20,12 +20,14 @@ import org.opensearch.client.opensearch._types.FieldValue;
  * A search, checked.
  *
  * @param text what to look for, trimmed
- * @param types the names of the record types to find (see {@link IndexedDocument#typeName}): any when empty
+ * @param types the names of the record types to find (see {@link IndexedDocument#typeName}): any
+ *     when empty
  * @param author only the records of this user, when set
  * @param from only the records created at or after this time, when set
  * @param to only the records created before this time, when set
  * @param size the page size
- * @param after the sort values of the last hit of the previous page (see {@link SearchCursors}), when set
+ * @param after the sort values of the last hit of the previous page (see {@link SearchCursors}),
+ *     when set
  * @param viewer the user who searches, who finds their own drafts too, when signed in
  */
 public record SearchQuery(

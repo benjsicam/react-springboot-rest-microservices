@@ -6,8 +6,8 @@ import tools.jackson.databind.node.JsonNodeFactory;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * JSON for the {@code where} and {@code orderBy} of the calls to the microservices, which take them as JSON text (see
- * commons.proto's Query).
+ * JSON for the {@code where} and {@code orderBy} of the calls to the microservices, which take them
+ * as JSON text (see commons.proto's Query).
  */
 public final class Json {
 

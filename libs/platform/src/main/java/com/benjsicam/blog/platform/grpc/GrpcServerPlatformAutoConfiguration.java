@@ -22,8 +22,8 @@ import org.springframework.core.annotation.Order;
 import org.springframework.grpc.server.GlobalServerInterceptor;
 
 /**
- * The gRPC server side of every microservice: call logging with request ids, error statuses, the health service, and
- * a virtual thread for each call.
+ * The gRPC server side of every microservice: call logging with request ids, error statuses, the
+ * health service, and a virtual thread for each call.
  */
 @AutoConfiguration(
         beforeName =
@@ -34,7 +34,10 @@ import org.springframework.grpc.server.GlobalServerInterceptor;
         name = "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration")
 public class GrpcServerPlatformAutoConfiguration {
 
-    /** The calls that probes and search-svc make every few seconds: logged at debug level when they succeed. */
+    /**
+     * The calls that probes and search-svc make every few seconds: logged at debug level when they
+     * succeed.
+     */
     public static final Set<String> QUIET_METHODS =
             Set.of(
                     HealthGrpc.getCheckMethod().getFullMethodName(),
@@ -68,7 +71,9 @@ public class GrpcServerPlatformAutoConfiguration {
                 checks.orderedStream().toList(), () -> services.orderedStream().toList());
     }
 
-    /** Serves each call on a virtual thread, as the services block on the database while they serve. */
+    /**
+     * Serves each call on a virtual thread, as the services block on the database while they serve.
+     */
     @Bean
     @ConditionalOnThreading(Threading.VIRTUAL)
     @ConditionalOnMissingBean

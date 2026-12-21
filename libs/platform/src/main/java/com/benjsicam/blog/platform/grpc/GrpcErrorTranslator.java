@@ -9,17 +9,21 @@ import java.util.Set;
 import org.springframework.grpc.server.exception.GrpcExceptionHandler;
 
 /**
- * Turns any error a call ends with into the status the caller gets: a status the code chose stays as it is, an error
- * that a {@link GrpcErrorMapper} knows gets its status, and anything else is INTERNAL, with a message that tells nothing
- * of the service's internals. The original error stays the status' cause, which is never sent, so that the call's
- * log line can carry it (see {@link GrpcServerCallInterceptor}).
+ * Turns any error a call ends with into the status the caller gets: a status the code chose stays
+ * as it is, an error that a {@link GrpcErrorMapper} knows gets its status, and anything else is
+ * INTERNAL, with a message that tells nothing of the service's internals. The original error stays
+ * the status' cause, which is never sent, so that the call's log line can carry it (see {@link
+ * GrpcServerCallInterceptor}).
  */
 public class GrpcErrorTranslator implements GrpcExceptionHandler {
 
     /** The message of an error that the service did not expect. */
     public static final String INTERNAL_ERROR = "Internal error.";
 
-    /** The codes of errors that the caller made (rather than the service), logged as warnings, without a stack. */
+    /**
+     * The codes of errors that the caller made (rather than the service), logged as warnings,
+     * without a stack.
+     */
     public static final Set<Status.Code> CLIENT_ERRORS =
             Set.of(
                     Status.Code.CANCELLED,

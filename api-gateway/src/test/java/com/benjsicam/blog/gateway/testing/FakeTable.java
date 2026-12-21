@@ -24,12 +24,13 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * An in-memory table of a fake microservice, used by the gateway's end-to-end tests. It understands just enough of
- * Prisma's where input (equality, null, {@code equals}, {@code in}, {@code contains}, {@code gt}/{@code lt}, {@code not},
- * {@code AND}, {@code OR} and {@code NOT}) and orderBy input (the first field) to exercise the controllers.
+ * An in-memory table of a fake microservice, used by the gateway's end-to-end tests. It understands
+ * just enough of Prisma's where input (equality, null, {@code equals}, {@code in}, {@code
+ * contains}, {@code gt}/{@code lt}, {@code not}, {@code AND}, {@code OR} and {@code NOT}) and
+ * orderBy input (the first field) to exercise the controllers.
  *
- * <p>Rows are JSON objects, as the messages print: proto3 leaves out a field without presence at its default (a false
- * bool, an empty string), which the services then read as that default.
+ * <p>Rows are JSON objects, as the messages print: proto3 leaves out a field without presence at
+ * its default (a false bool, an empty string), which the services then read as that default.
  */
 public final class FakeTable<M extends Message> {
 
@@ -45,7 +46,8 @@ public final class FakeTable<M extends Message> {
 
     /**
      * @param builders new builders of the table's message
-     * @param hiddenFromFindUnique fields that findUnique leaves out, as the users service does with the password hash
+     * @param hiddenFromFindUnique fields that findUnique leaves out, as the users service does with
+     *     the password hash
      */
     public FakeTable(Supplier<Message.Builder> builders, Set<String> hiddenFromFindUnique) {
         this.builders = builders;
@@ -158,8 +160,8 @@ public final class FakeTable<M extends Message> {
     }
 
     /**
-     * Changes the fields of the mask (every field set, without one) of a row. A user in the call's metadata must be the
-     * row's author, as the services check.
+     * Changes the fields of the mask (every field set, without one) of a row. A user in the call's
+     * metadata must be the row's author, as the services check.
      */
     public M update(String id, Message data, FieldMask mask) {
         ObjectNode row =
@@ -361,7 +363,10 @@ public final class FakeTable<M extends Message> {
         return insensitive ? text.toLowerCase(Locale.ROOT) : text;
     }
 
-    /** Numbers by value, anything else as text, a missing value after any other (PostgreSQL's NULLS LAST). */
+    /**
+     * Numbers by value, anything else as text, a missing value after any other (PostgreSQL's NULLS
+     * LAST).
+     */
     private static int compare(JsonNode a, JsonNode b) {
         boolean aMissing = a == null || a.isNull();
         boolean bMissing = b == null || b.isNull();

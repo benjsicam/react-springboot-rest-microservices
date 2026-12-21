@@ -18,10 +18,11 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * The first filter of every request. It gives the request its id (a usable X-Request-Id from the client or a proxy in
- * front of the gateway, or a new one), which every log line of the request, the calls it makes to the microservices,
- * its errors and its response carry; reads the client's address (see {@link ClientAddresses}); and logs one line once
- * the request is answered, without its query string, headers or body, which may hold personal data or credentials.
+ * The first filter of every request. It gives the request its id (a usable X-Request-Id from the
+ * client or a proxy in front of the gateway, or a new one), which every log line of the request,
+ * the calls it makes to the microservices, its errors and its response carry; reads the client's
+ * address (see {@link ClientAddresses}); and logs one line once the request is answered, without
+ * its query string, headers or body, which may hold personal data or credentials.
  */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)

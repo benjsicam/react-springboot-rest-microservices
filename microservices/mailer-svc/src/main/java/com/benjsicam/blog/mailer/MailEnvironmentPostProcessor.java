@@ -10,10 +10,11 @@ import org.springframework.core.env.MapPropertySource;
 import org.springframework.util.StringUtils;
 
 /**
- * The SMTP connection, from the variables every implementation of the mailer reads. SMTP_SECURE=true is TLS from the
- * start (port 465 by default); otherwise the connection is upgraded with STARTTLS when the server offers it (port 587
- * by default). Without SMTP_USER, no login is attempted, as with a local relay or Mailpit. Spring's own properties
- * (spring.mail.*) win over these.
+ * The SMTP connection, from the variables every implementation of the mailer reads.
+ * SMTP_SECURE=true is TLS from the start (port 465 by default); otherwise the connection is
+ * upgraded with STARTTLS when the server offers it (port 587 by default). Without SMTP_USER, no
+ * login is attempted, as with a local relay or Mailpit. Spring's own properties (spring.mail.*) win
+ * over these.
  */
 public class MailEnvironmentPostProcessor implements EnvironmentPostProcessor, Ordered {
 
@@ -56,7 +57,10 @@ public class MailEnvironmentPostProcessor implements EnvironmentPostProcessor, O
                 .addLast(new MapPropertySource("blogMailDefaults", properties));
     }
 
-    /** The port to send to: a typo stops the service at startup, rather than send to another port than configured. */
+    /**
+     * The port to send to: a typo stops the service at startup, rather than send to another port
+     * than configured.
+     */
     static int port(String value, boolean secure) {
         if (!StringUtils.hasText(value)) {
             return secure ? 465 : 587;

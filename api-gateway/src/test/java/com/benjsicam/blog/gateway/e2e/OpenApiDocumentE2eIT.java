@@ -15,16 +15,20 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The OpenAPI document is code first, built from the annotated controllers and records when the gateway starts. It
- * is kept in api-gateway/openapi.json, where clients (the web app's openapi-typescript) read it: this test fails when
- * the file no longer matches the code. Update the file with {@code make openapi}, or with
- * {@code ./mvnw -pl api-gateway verify -Dit.test=OpenApiDocumentE2eIT -Dopenapi.update=true}.
+ * The OpenAPI document is code first, built from the annotated controllers and records when the
+ * gateway starts. It is kept in api-gateway/openapi.json, where clients (the web app's
+ * openapi-typescript) read it: this test fails when the file no longer matches the code. Update the
+ * file with {@code make openapi}, or with {@code ./mvnw -pl api-gateway verify
+ * -Dit.test=OpenApiDocumentE2eIT -Dopenapi.update=true}.
  */
 class OpenApiDocumentE2eIT extends E2eTestBase {
 
     private static final Path DOCUMENT = Path.of("openapi.json");
 
-    /** Two spaces, a space after each colon, one array item per line: as JSON.stringify(document, null, 2) writes. */
+    /**
+     * Two spaces, a space after each colon, one array item per line: as JSON.stringify(document,
+     * null, 2) writes.
+     */
     private static final DefaultPrettyPrinter PRETTY =
             new DefaultPrettyPrinter(
                             Separators.createDefaultInstance()
@@ -32,7 +36,8 @@ class OpenApiDocumentE2eIT extends E2eTestBase {
                                     .withObjectEmptySeparator("")
                                     .withArrayEmptySeparator(""))
                     .withArrayIndenter(DefaultIndenter.SYSTEM_LINEFEED_INSTANCE.withLinefeed("\n"))
-                    .withObjectIndenter(DefaultIndenter.SYSTEM_LINEFEED_INSTANCE.withLinefeed("\n"));
+                    .withObjectIndenter(
+                            DefaultIndenter.SYSTEM_LINEFEED_INSTANCE.withLinefeed("\n"));
 
     @Test
     void matchesOpenapiJson() throws IOException {
@@ -48,7 +53,8 @@ class OpenApiDocumentE2eIT extends E2eTestBase {
                 .as("api-gateway/openapi.json exists (write it with -Dopenapi.update=true)")
                 .isTrue();
         assertThat(Files.readString(DOCUMENT, StandardCharsets.UTF_8))
-                .as("api-gateway/openapi.json matches the code (update it with -Dopenapi.update=true)")
+                .as(
+                        "api-gateway/openapi.json matches the code (update it with -Dopenapi.update=true)")
                 .isEqualTo(expected);
     }
 }

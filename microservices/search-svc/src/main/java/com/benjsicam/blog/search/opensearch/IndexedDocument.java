@@ -9,7 +9,8 @@ import com.fasterxml.jackson.annotation.JsonInclude;
  *
  * @param type the record's type: post, comment or user
  * @param key the document's id, unique across types, which breaks ties in the order of hits
- * @param owner who may find the record while it is a draft (a post, or a comment on one): its post's author
+ * @param owner who may find the record while it is a draft (a post, or a comment on one): its
+ *     post's author
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record IndexedDocument(
@@ -27,11 +28,12 @@ public record IndexedDocument(
         String name) {
 
     /**
-     * The highlighter wraps each match in these: characters of Unicode's private use area, which are taken out of every
-     * text that is indexed (see {@link #from}), so that the parts of a highlight are told apart without HTML, which a
-     * client would have to escape, and so that a record's own text cannot fake a match. Not control characters: the
-     * unified highlighter trims those (as whitespace) off both ends of a fragment, and with them the tag of a match
-     * that starts or ends it.
+     * The highlighter wraps each match in these: characters of Unicode's private use area, which
+     * are taken out of every text that is indexed (see {@link #from}), so that the parts of a
+     * highlight are told apart without HTML, which a client would have to escape, and so that a
+     * record's own text cannot fake a match. Not control characters: the unified highlighter trims
+     * those (as whitespace) off both ends of a fragment, and with them the tag of a match that
+     * starts or ends it.
      */
     public static final String HIGHLIGHT_PRE_TAG = "\uE000";
 

@@ -4,7 +4,10 @@ import com.benjsicam.blog.data.jpa.Timestamps;
 import com.benjsicam.blog.proto.user.User;
 import java.util.Set;
 
-/** Users as the service answers with them: never with the password hash, unless the caller selects it. */
+/**
+ * Users as the service answers with them: never with the password hash, unless the caller selects
+ * it.
+ */
 public final class UserMapper {
 
     static final String PASSWORD = "password";

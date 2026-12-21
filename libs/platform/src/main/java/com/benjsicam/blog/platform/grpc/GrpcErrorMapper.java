@@ -4,8 +4,8 @@ import io.grpc.Status;
 import java.util.Optional;
 
 /**
- * Gives the errors of one kind (database errors, for instance) the gRPC status the caller gets. A service declares
- * one as a bean; {@link GrpcErrorTranslator} asks each in turn.
+ * Gives the errors of one kind (database errors, for instance) the gRPC status the caller gets. A
+ * service declares one as a bean; {@link GrpcErrorTranslator} asks each in turn.
  */
 @FunctionalInterface
 public interface GrpcErrorMapper {

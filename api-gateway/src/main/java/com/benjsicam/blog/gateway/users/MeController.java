@@ -238,8 +238,8 @@ public class MeController {
     }
 
     /**
-     * Whether a password is the account's, checked against the hash read for it now (findFirst, which returns it), not
-     * the cached account.
+     * Whether a password is the account's, checked against the hash read for it now (findFirst,
+     * which returns it), not the cached account.
      */
     private boolean isCurrentPassword(String userId, String password) {
         Optional<User> account =
@@ -252,7 +252,10 @@ public class MeController {
         return account.isPresent() && passwords.matches(password, account.get().getPassword());
     }
 
-    /** Ends every other session of the account, and every reset link, and gives this device new cookies. */
+    /**
+     * Ends every other session of the account, and every reset link, and gives this device new
+     * cookies.
+     */
     private void revokeOtherSessions(String userId, HttpServletResponse response) {
         AuthService.SessionTokens tokens = auth.revokeAllSessions(userId);
         passwordResets.revoke(userId);

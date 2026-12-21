@@ -12,9 +12,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
 /**
- * CSRF prevention without tokens: a request that changes data must be JSON, which a page on another site can only
- * send after a CORS preflight, or carry the {@value #HEADER} header, which needs one too. HTML forms send neither.
- * Checked before the body is read.
+ * CSRF prevention without tokens: a request that changes data must be JSON, which a page on another
+ * site can only send after a CORS preflight, or carry the {@value #HEADER} header, which needs one
+ * too. HTML forms send neither. Checked before the body is read.
  */
 public class CsrfCheckFilter extends OncePerRequestFilter {
 

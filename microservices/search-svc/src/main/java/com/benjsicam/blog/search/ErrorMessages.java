@@ -3,7 +3,10 @@ package com.benjsicam.blog.search;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
 
-/** The messages of the errors that search-svc answers with: safe to show to users, the same in every implementation. */
+/**
+ * The messages of the errors that search-svc answers with: safe to show to users, the same in every
+ * implementation.
+ */
 public final class ErrorMessages {
 
     public static final String INVALID_QUERY = "The query must be 1 to 200 characters.";

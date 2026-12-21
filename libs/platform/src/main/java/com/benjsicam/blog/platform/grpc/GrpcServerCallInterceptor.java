@@ -21,12 +21,14 @@ import org.slf4j.MDC;
 import org.slf4j.event.Level;
 
 /**
- * Runs every call with the request id the caller sent in its metadata (or a new one), so that every line logged
- * while handling it carries that id, and logs one line for each call: the method, its gRPC status and how long it
- * took. Neither the request nor the response is logged: they hold personal data.
+ * Runs every call with the request id the caller sent in its metadata (or a new one), so that every
+ * line logged while handling it carries that id, and logs one line for each call: the method, its
+ * gRPC status and how long it took. Neither the request nor the response is logged: they hold
+ * personal data.
  *
- * <p>An error thrown while handling a call ends it with the status {@link GrpcErrorTranslator} gives it: the caller's
- * mistakes are logged as warnings, anything else as errors, with the original error and its stack.
+ * <p>An error thrown while handling a call ends it with the status {@link GrpcErrorTranslator}
+ * gives it: the caller's mistakes are logged as warnings, anything else as errors, with the
+ * original error and its stack.
  */
 public class GrpcServerCallInterceptor implements ServerInterceptor {
 
@@ -37,9 +39,10 @@ public class GrpcServerCallInterceptor implements ServerInterceptor {
     private final Consumer<String> spanTagger;
 
     /**
-     * @param quietMethods the full names of the methods whose successful calls are logged at debug level: the ones
-     *     that probes and pollers call every few seconds
-     * @param spanTagger puts the request id on the span of the call, if the service traces its calls
+     * @param quietMethods the full names of the methods whose successful calls are logged at debug
+     *     level: the ones that probes and pollers call every few seconds
+     * @param spanTagger puts the request id on the span of the call, if the service traces its
+     *     calls
      */
     public GrpcServerCallInterceptor(
             GrpcErrorTranslator translator, Set<String> quietMethods, Consumer<String> spanTagger) {
@@ -87,7 +90,10 @@ public class GrpcServerCallInterceptor implements ServerInterceptor {
         }
     }
 
-    /** Runs each callback of the call with its request id in the MDC, and ends the call on any error they throw. */
+    /**
+     * Runs each callback of the call with its request id in the MDC, and ends the call on any error
+     * they throw.
+     */
     private final class RequestIdListener<ReqT, RespT>
             extends ForwardingServerCallListener.SimpleForwardingServerCallListener<ReqT> {
 

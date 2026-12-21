@@ -15,8 +15,9 @@ import org.thymeleaf.ITemplateEngine;
 import org.thymeleaf.context.Context;
 
 /**
- * Renders a mail and sends it over SMTP, in a client span named {@code smtp send} whose attribute names the template,
- * never the address or the data: they are personal, and the data can hold a password reset link.
+ * Renders a mail and sends it over SMTP, in a client span named {@code smtp send} whose attribute
+ * names the template, never the address or the data: they are personal, and the data can hold a
+ * password reset link.
  */
 @Service
 public class Mailer {
@@ -58,7 +59,10 @@ public class Mailer {
                 });
     }
 
-    /** The mail as a message: its HTML (the Thymeleaf template), with its plain text as the alternative. */
+    /**
+     * The mail as a message: its HTML (the Thymeleaf template), with its plain text as the
+     * alternative.
+     */
     MimeMessage compose(Mail mail) {
         Context context = new Context();
         context.setVariables(mail.context());

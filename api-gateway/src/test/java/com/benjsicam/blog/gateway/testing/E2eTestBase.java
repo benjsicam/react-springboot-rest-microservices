@@ -29,8 +29,9 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import tools.jackson.databind.JsonNode;
 
 /**
- * The whole gateway over HTTP on a random port, with in-memory fakes of the microservices and a real Redis (in a
- * container): sessions, rate limits and the live events go through it as in production.
+ * The whole gateway over HTTP on a random port, with in-memory fakes of the microservices and a
+ * real Redis (in a container): sessions, rate limits and the live events go through it as in
+ * production.
  */
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,

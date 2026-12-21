@@ -22,14 +22,17 @@ import java.util.function.Function;
 import org.springframework.stereotype.Component;
 
 /**
- * Looks up records by id, each id once, with one findMany call ({@code id in [...]}) per {@value #MAX_IDS_PER_CALL}
- * ids, which the services answer from their caches. Nothing is kept between calls, so a record is never served as it
- * was before a change.
+ * Looks up records by id, each id once, with one findMany call ({@code id in [...]}) per {@value
+ * #MAX_IDS_PER_CALL} ids, which the services answer from their caches. Nothing is kept between
+ * calls, so a record is never served as it was before a change.
  */
 @Component
 public class RecordLookups {
 
-    /** The most ids one call to a microservice looks up: a page of a list is at most 100 records long. */
+    /**
+     * The most ids one call to a microservice looks up: a page of a list is at most 100 records
+     * long.
+     */
     public static final int MAX_IDS_PER_CALL = 100;
 
     private final UsersServiceBlockingStub users;
@@ -78,7 +81,10 @@ public class RecordLookups {
                 Comment::getId);
     }
 
-    /** The users with these ids, or NOT_FOUND, as findUnique would answer, if any of them does not exist. */
+    /**
+     * The users with these ids, or NOT_FOUND, as findUnique would answer, if any of them does not
+     * exist.
+     */
     public Map<String, User> users(Collection<String> ids) {
         return requireAll(ids, existingUsers(ids));
     }

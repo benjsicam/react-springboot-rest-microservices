@@ -7,8 +7,9 @@ import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 /**
- * An OpenSearch that cannot be reached, is overloaded or has no index yet is UNAVAILABLE, a failure to retry. Anything
- * else is INTERNAL (see the platform's error translator), with a message that tells nothing of the service's internals.
+ * An OpenSearch that cannot be reached, is overloaded or has no index yet is UNAVAILABLE, a failure
+ * to retry. Anything else is INTERNAL (see the platform's error translator), with a message that
+ * tells nothing of the service's internals.
  */
 @Component
 public class SearchErrorMapper implements GrpcErrorMapper {

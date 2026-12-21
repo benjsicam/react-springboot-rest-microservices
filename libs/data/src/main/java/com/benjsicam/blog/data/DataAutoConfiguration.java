@@ -18,8 +18,8 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 /**
- * What a service that keeps records gets: the gRPC statuses of database errors, the read cache, the database readiness
- * check, and the search feed of its {@link SearchSource}, if it declares one.
+ * What a service that keeps records gets: the gRPC statuses of database errors, the read cache, the
+ * database readiness check, and the search feed of its {@link SearchSource}, if it declares one.
  */
 @AutoConfiguration(
         afterName = {
@@ -36,8 +36,9 @@ public class DataAutoConfiguration {
     }
 
     /**
-     * A cache that cannot be reached fails at once rather than queueing the commands until it is back: reads then go
-     * to the database, and writes that must uncache records fail (see {@link EntityCache}).
+     * A cache that cannot be reached fails at once rather than queueing the commands until it is
+     * back: reads then go to the database, and writes that must uncache records fail (see {@link
+     * EntityCache}).
      */
     @Bean
     LettuceClientOptionsBuilderCustomizer rejectCommandsWhileDisconnected() {

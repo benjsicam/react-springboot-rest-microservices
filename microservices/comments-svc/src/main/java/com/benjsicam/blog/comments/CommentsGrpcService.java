@@ -30,9 +30,9 @@ import java.util.UUID;
 import org.springframework.grpc.server.service.GrpcService;
 
 /**
- * The CommentsService: Prisma-style queries and writes on the comments. Only a comment's author may update it, and only
- * its text: a comment stays on its post and with its author, and its post's visibility is setPostVisibility's to
- * change, for every comment of the post at once.
+ * The CommentsService: Prisma-style queries and writes on the comments. Only a comment's author may
+ * update it, and only its text: a comment stays on its post and with its author, and its post's
+ * visibility is setPostVisibility's to change, for every comment of the post at once.
  */
 @GrpcService
 public class CommentsGrpcService extends CommentsServiceGrpc.CommentsServiceImplBase {

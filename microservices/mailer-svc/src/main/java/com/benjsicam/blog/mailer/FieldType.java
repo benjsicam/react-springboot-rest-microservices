@@ -7,7 +7,10 @@ import java.util.List;
 import java.util.Locale;
 import tools.jackson.databind.JsonNode;
 
-/** The kinds of value a template's field takes, each read from the template data, or null when it is not one. */
+/**
+ * The kinds of value a template's field takes, each read from the template data, or null when it is
+ * not one.
+ */
 public enum FieldType {
 
     /** Text that is not blank. */

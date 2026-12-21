@@ -13,7 +13,9 @@ import org.slf4j.event.KeyValuePair;
 /** The log events of a class, from INFO up, while it is open. */
 public final class LogCapture implements AutoCloseable {
 
-    /** A log event: its level, message, key-value pairs and the exception logged with it, if any. */
+    /**
+     * A log event: its level, message, key-value pairs and the exception logged with it, if any.
+     */
     public record Entry(
             Level level, String message, Map<String, Object> keyValues, Throwable cause) {}
 

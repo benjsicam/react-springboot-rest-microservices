@@ -8,9 +8,9 @@ import io.grpc.stub.StreamObserver;
 import org.springframework.grpc.server.service.GrpcService;
 
 /**
- * The SearchService: a page of the posts, comments and users (by name) that a query finds and the viewer may see (see
- * {@link SearchRequests}). An index that cannot be searched (OpenSearch down, or the index not created yet) is
- * UNAVAILABLE.
+ * The SearchService: a page of the posts, comments and users (by name) that a query finds and the
+ * viewer may see (see {@link SearchRequests}). An index that cannot be searched (OpenSearch down,
+ * or the index not created yet) is UNAVAILABLE.
  */
 @GrpcService
 public class SearchGrpcService extends SearchServiceGrpc.SearchServiceImplBase {

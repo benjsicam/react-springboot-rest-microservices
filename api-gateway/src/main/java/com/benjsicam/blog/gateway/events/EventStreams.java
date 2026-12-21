@@ -26,12 +26,13 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 /**
- * Live events over Server-Sent Events (text/event-stream), which browsers read with EventSource. A stream stays open
- * until the client goes away or the gateway shuts down; it gets a comment every {@code 25} seconds, so that proxies
- * do not close it for being idle, and tells the client to reconnect after {@code 3} seconds if it drops.
+ * Live events over Server-Sent Events (text/event-stream), which browsers read with EventSource. A
+ * stream stays open until the client goes away or the gateway shuts down; it gets a comment every
+ * {@code 25} seconds, so that proxies do not close it for being idle, and tells the client to
+ * reconnect after {@code 3} seconds if it drops.
  *
- * <p>Each stream answers its events in turn, on a virtual thread of its own, with its request's id in the calls it
- * makes: a slow client holds up only its own stream.
+ * <p>Each stream answers its events in turn, on a virtual thread of its own, with its request's id
+ * in the calls it makes: a slow client holds up only its own stream.
  */
 @Component
 public class EventStreams implements SmartLifecycle {
@@ -46,7 +47,10 @@ public class EventStreams implements SmartLifecycle {
             new MediaType("text", "event-stream", StandardCharsets.UTF_8);
     private static final Logger log = LoggerFactory.getLogger(EventStreams.class);
 
-    /** What a stream sends for an event: the data of an event of its name, or nothing to leave the event out. */
+    /**
+     * What a stream sends for an event: the data of an event of its name, or nothing to leave the
+     * event out.
+     */
     @FunctionalInterface
     public interface EventRenderer {
         Optional<?> render(String payload);
@@ -107,7 +111,9 @@ public class EventStreams implements SmartLifecycle {
         running = true;
     }
 
-    /** Ends every stream before the web server shuts down, which waits for every response to end. */
+    /**
+     * Ends every stream before the web server shuts down, which waits for every response to end.
+     */
     @Override
     public void stop() {
         running = false;

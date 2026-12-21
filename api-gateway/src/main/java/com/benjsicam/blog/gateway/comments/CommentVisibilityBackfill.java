@@ -29,13 +29,14 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * Brings the comments written before comments carried their post's visibility (comments-svc's post visibility
- * migration) in line with their posts. Until then each counts as on a published post, so that the comments of a draft
- * would show to everyone, and deleting the post's author would leave them behind. The migration cannot do it, as posts
- * and comments live in separate databases. Such a comment has no postAuthor: every comment since gets its post's.
+ * Brings the comments written before comments carried their post's visibility (comments-svc's post
+ * visibility migration) in line with their posts. Until then each counts as on a published post, so
+ * that the comments of a draft would show to everyone, and deleting the post's author would leave
+ * them behind. The migration cannot do it, as posts and comments live in separate databases. Such a
+ * comment has no postAuthor: every comment since gets its post's.
  *
- * <p>It runs in the background each time the gateway starts, and after the first time finds nothing to do in one
- * query. Every replica may run it at once, as each step can run again.
+ * <p>It runs in the background each time the gateway starts, and after the first time finds nothing
+ * to do in one query. Every replica may run it at once, as each step can run again.
  */
 @Component
 public class CommentVisibilityBackfill implements SmartLifecycle {
@@ -52,13 +53,16 @@ public class CommentVisibilityBackfill implements SmartLifecycle {
     private final PostsServiceBlockingStub posts;
     private final Duration retryDelay;
 
-    /** The posts brought in line by every attempt: those of an attempt that failed are not looked at again. */
+    /**
+     * The posts brought in line by every attempt: those of an attempt that failed are not looked at
+     * again.
+     */
     private final Set<String> done = ConcurrentHashMap.newKeySet();
 
     /**
-     * The posts whose comments it wrote, or tried to, without reading the post back after: the write may be undoing a
-     * publish or unpublish, and their comments no longer lack their post author, so that the next attempt would not
-     * find them by that.
+     * The posts whose comments it wrote, or tried to, without reading the post back after: the
+     * write may be undoing a publish or unpublish, and their comments no longer lack their post
+     * author, so that the next attempt would not find them by that.
      */
     private final Set<String> unsure = ConcurrentHashMap.newKeySet();
 
@@ -132,14 +136,15 @@ public class CommentVisibilityBackfill implements SmartLifecycle {
     }
 
     /**
-     * One attempt, until the gateway stops: the posts it left unsure, then every comment without its post author.
-     * Returns how many posts every attempt took. A post that fails is left for the next attempt, so that one whose
-     * comments cannot be written does not hold up the others; while a service is down, it stops at once, as every other
-     * post would fail the same way.
+     * One attempt, until the gateway stops: the posts it left unsure, then every comment without
+     * its post author. Returns how many posts every attempt took. A post that fails is left for the
+     * next attempt, so that one whose comments cannot be written does not hold up the others; while
+     * a service is down, it stops at once, as every other post would fail the same way.
      *
-     * <p>It goes through those comments by id, each page after the last id of the one before: a cursor would not do, as
-     * the comments of a page leave the filter once they are brought in line, and reading the first page again would
-     * never get past comments that stay without their post author.
+     * <p>It goes through those comments by id, each page after the last id of the one before: a
+     * cursor would not do, as the comments of a page leave the filter once they are brought in
+     * line, and reading the first page again would never get past comments that stay without their
+     * post author.
      */
     int run() {
         int failed = 0;
@@ -191,7 +196,10 @@ public class CommentVisibilityBackfill implements SmartLifecycle {
         return done.size();
     }
 
-    /** Brings one post's comments in line: 1 if that failed and is left for the next attempt, 0 otherwise. */
+    /**
+     * Brings one post's comments in line: 1 if that failed and is left for the next attempt, 0
+     * otherwise.
+     */
     private int bring(String post) {
         try {
             bringInLine(post);
@@ -213,10 +221,11 @@ public class CommentVisibilityBackfill implements SmartLifecycle {
     }
 
     /**
-     * Records on every comment of a post whether it is a draft and who wrote it, or deletes them if the post is gone.
-     * It reads the post again after each write, and writes again until what it wrote is what the post still is: a
-     * publish or unpublish between its read and its write would otherwise be undone by the write, the comments of a
-     * draft shown to everyone. Until that read, the post is unsure.
+     * Records on every comment of a post whether it is a draft and who wrote it, or deletes them if
+     * the post is gone. It reads the post again after each write, and writes again until what it
+     * wrote is what the post still is: a publish or unpublish between its read and its write would
+     * otherwise be undone by the write, the comments of a draft shown to everyone. Until that read,
+     * the post is unsure.
      */
     private void bringInLine(String id) {
         PostVisibility written = null;
@@ -234,9 +243,8 @@ public class CommentVisibilityBackfill implements SmartLifecycle {
             String author = post.get().getAuthor();
             if (author.isEmpty()) {
                 // A post without an author (the column allows it, though the gateway never writes
-                // one) leaves no one to
-                // record, and the comments service refuses an empty author: its comments stay as
-                // they are
+                // one) leaves no one to record, and the comments service refuses an empty author:
+                // its comments stay as they are
                 if (draft) {
                     log.atWarn()
                             .addKeyValue("post", id)

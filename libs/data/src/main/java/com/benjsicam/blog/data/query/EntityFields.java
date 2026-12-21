@@ -7,8 +7,9 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The fields of an entity that queries may filter, sort and select on, by the names the gateway uses, which are also
- * the names of the entity's attributes. A field that is not here is an invalid query.
+ * The fields of an entity that queries may filter, sort and select on, by the names the gateway
+ * uses, which are also the names of the entity's attributes. A field that is not here is an invalid
+ * query.
  */
 public final class EntityFields {
 

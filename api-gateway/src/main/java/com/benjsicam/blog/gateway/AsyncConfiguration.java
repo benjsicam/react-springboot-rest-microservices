@@ -8,9 +8,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.task.TaskDecorator;
 
 /**
- * Work the gateway hands to the application's task executor (virtual threads), such as sending a mail or serving an
- * event stream, carries on the request that started it: its log lines have the request's id, and its spans are in the
- * request's trace.
+ * Work the gateway hands to the application's task executor (virtual threads), such as sending a
+ * mail or serving an event stream, carries on the request that started it: its log lines have the
+ * request's id, and its spans are in the request's trace.
  */
 @Configuration(proxyBeanMethods = false)
 public class AsyncConfiguration {

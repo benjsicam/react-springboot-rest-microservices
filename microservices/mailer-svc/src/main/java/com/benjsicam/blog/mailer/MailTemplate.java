@@ -9,9 +9,9 @@ import java.util.function.Function;
 import java.util.regex.Pattern;
 
 /**
- * The mails the service sends, by template name. Only these can be sent: the HTML of each is the Thymeleaf template
- * {@code templates/mail/<name>.html}, and its plain text alternative, for mail clients that show no HTML and for spam
- * filters, which distrust HTML-only mail, is written here.
+ * The mails the service sends, by template name. Only these can be sent: the HTML of each is the
+ * Thymeleaf template {@code templates/mail/<name>.html}, and its plain text alternative, for mail
+ * clients that show no HTML and for spam filters, which distrust HTML-only mail, is written here.
  */
 public enum MailTemplate {
     WELCOME(
@@ -142,7 +142,10 @@ public enum MailTemplate {
         return subject;
     }
 
-    /** Every field the template reads, all required, in the order they are checked. Nothing else reaches it. */
+    /**
+     * Every field the template reads, all required, in the order they are checked. Nothing else
+     * reaches it.
+     */
     public Map<String, FieldType> fields() {
         return fields;
     }
@@ -162,8 +165,9 @@ public enum MailTemplate {
     }
 
     /**
-     * A value of a checked context as one line of text, a list joined with commas: a line break in a name or a title
-     * would otherwise start a paragraph of its own, which would read as the mail's own words.
+     * A value of a checked context as one line of text, a list joined with commas: a line break in
+     * a name or a title would otherwise start a paragraph of its own, which would read as the
+     * mail's own words.
      */
     static String show(Object value) {
         String text =
@@ -173,7 +177,10 @@ public enum MailTemplate {
         return WHITESPACE.matcher(text).replaceAll(" ").strip();
     }
 
-    /** Text quoted on every line, as mail clients quote, so that no line of it reads as the mail's own words. */
+    /**
+     * Text quoted on every line, as mail clients quote, so that no line of it reads as the mail's
+     * own words.
+     */
     static String quote(Object value) {
         return String.join(
                 "\n",

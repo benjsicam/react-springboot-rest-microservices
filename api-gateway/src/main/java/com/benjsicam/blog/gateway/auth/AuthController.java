@@ -42,7 +42,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Accounts and sessions: signing up, logging in and out, refreshing a session, and resetting a password. */
+/**
+ * Accounts and sessions: signing up, logging in and out, refreshing a session, and resetting a
+ * password.
+ */
 @RestController
 @RequestMapping("/auth")
 @Tag(name = "auth")
@@ -125,17 +128,14 @@ public class AuthController {
             RateLimit.LOGIN_FAILURES_PER_ACCOUNT.hit(account)
         };
         // Checked before the account is looked up, and the same for every email, known or not. Each
-        // attempt reserves
-        // a failure against the account at once, so that parallel attempts cannot all pass a limit
-        // that none has
-        // reached yet; a login that works gives its reservation back (with the counts cleared):
-        // only failures count
+        // attempt reserves a failure against the account at once, so that parallel attempts cannot
+        // all pass a limit that none has reached yet; a login that works gives its reservation back
+        // (with the counts cleared): only failures count
         rateLimiter.consume(RateLimit.LOGIN_PER_IP.hit(ip));
         rateLimiter.reserve(failures);
 
         // An unknown email gets the same answer, after the same work, as a wrong password, so that
-        // neither the
-        // message nor the response time tells whether an account exists
+        // neither the message nor the response time tells whether an account exists
         Optional<User> user;
         long version = 0;
         boolean passwordMatches;
@@ -187,8 +187,7 @@ public class AuthController {
         rateLimiter.consume(RateLimit.REFRESH_PER_IP.hit(ClientAddresses.of(request)));
         Optional<SessionTokens> tokens = auth.rotateSession(claims);
         // A refresh token works once. A second use means two holders, one of them possibly a thief:
-        // the session was
-        // revoked, and both must log in again.
+        // the session was revoked, and both must log in again.
         if (tokens.isEmpty()) {
             log.atWarn()
                     .addKeyValue("userId", claims.userId())
@@ -247,8 +246,7 @@ public class AuthController {
             throw ApiError.userInput(ErrorMessages.RESET_PASSWORD_FAILED);
         }
         // Also before the token is used up, and before anyone is signed out: a password that is too
-        // short changes
-        // nothing
+        // short changes nothing
         String passwordHash = passwords.hash(data.newPassword());
         PasswordResets.Claim claim =
                 passwordResets
@@ -259,8 +257,7 @@ public class AuthController {
         Optional<User> user;
         try {
             // Every session and access token ends before the password changes: if Redis fails, the
-            // password stays as
-            // it was, rather than changing while stolen sessions carry on
+            // password stays as it was, rather than changing while stolen sessions carry on
             auth.revokeSessions(userId);
             user =
                     GrpcErrors.ifFound(() ->
@@ -306,7 +303,10 @@ public class AuthController {
                 Map.of("name", user.get().getName()));
     }
 
-    /** The claims of the refresh token cookie, if it is valid, of the account's current token version. */
+    /**
+     * The claims of the refresh token cookie, if it is valid, of the account's current token
+     * version.
+     */
     private RefreshClaims refreshClaims(HttpServletRequest request) {
         String token = AuthCookies.read(request, AuthCookies.REFRESH_TOKEN);
         if (token == null || token.isEmpty()) {

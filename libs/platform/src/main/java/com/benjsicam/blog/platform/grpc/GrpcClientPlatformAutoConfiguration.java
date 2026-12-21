@@ -9,7 +9,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
 import org.springframework.grpc.client.GlobalClientInterceptor;
 
-/** The gRPC client side of the services that call others: request ids and a default deadline on every call. */
+/**
+ * The gRPC client side of the services that call others: request ids and a default deadline on
+ * every call.
+ */
 @AutoConfiguration
 @ConditionalOnClass(
         name = "org.springframework.boot.grpc.client.autoconfigure.GrpcClientAutoConfiguration")

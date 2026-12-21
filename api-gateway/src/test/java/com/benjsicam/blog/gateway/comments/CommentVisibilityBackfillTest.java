@@ -46,7 +46,9 @@ class CommentVisibilityBackfillTest {
     private ManagedChannel channel;
     private CommentVisibilityBackfill backfill;
 
-    /** Serves the fake posts and comments services in-process, and makes a backfill that calls them. */
+    /**
+     * Serves the fake posts and comments services in-process, and makes a backfill that calls them.
+     */
     private CommentVisibilityBackfill connect() throws IOException {
         String name = InProcessServerBuilder.generateName();
         server =
@@ -325,10 +327,8 @@ class CommentVisibilityBackfillTest {
     }
 
     // When the post cannot be read back after a write, the write may have undone a publish or
-    // unpublish that ran
-    // meanwhile, and the comments no longer lack their post author: the next attempt must read that
-    // post back all
-    // the same.
+    // unpublish that ran meanwhile, and the comments no longer lack their post author: the next
+    // attempt must read that post back all the same.
     @Test
     void readsBackAtTheNextAttemptAPostThatItCouldNotReadBackAfterWriting() throws IOException {
         add(posts.table, "{\"id\":\"p1\",\"author\":\"alice\",\"published\":true}");

@@ -29,12 +29,12 @@ import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 
 /**
- * The Prisma-style operations of a service on the records of one entity, answered as protobuf messages: findMany,
- * findUnique, findFirst, count, create, update and deleteMany.
+ * The Prisma-style operations of a service on the records of one entity, answered as protobuf
+ * messages: findMany, findUnique, findFirst, count, create, update and deleteMany.
  *
- * <p>findUnique and the findMany calls that only look records up by id read through the {@link EntityCache}; update
- * and deleteMany uncache what they change, and do not happen when they cannot. Every write commits before the cache
- * is told it is done.
+ * <p>findUnique and the findMany calls that only look records up by id read through the {@link
+ * EntityCache}; update and deleteMany uncache what they change, and do not happen when they cannot.
+ * Every write commits before the cache is told it is done.
  *
  * @param <E> the JPA entity
  * @param <M> the protobuf message of a record
@@ -84,7 +84,10 @@ public class RecordStore<E, M extends Message> {
         this.idOf = idOf;
     }
 
-    /** A page of records. A lookup by ids (see {@link IdLookup}) reads through the cache, and is in id order. */
+    /**
+     * A page of records. A lookup by ids (see {@link IdLookup}) reads through the cache, and is in
+     * id order.
+     */
     public Connection<M> findMany(QueryArguments arguments) {
         Optional<List<String>> ids = IdLookup.idsOf(arguments);
         if (ids.isPresent()) {
@@ -134,8 +137,8 @@ public class RecordStore<E, M extends Message> {
     }
 
     /**
-     * Changes the record of this id, and uncaches it. NOT_FOUND when it does not exist; ABORTED when another update
-     * changed it in between.
+     * Changes the record of this id, and uncaches it. NOT_FOUND when it does not exist; ABORTED
+     * when another update changed it in between.
      */
     public M update(String id, Consumer<E> change) {
         UUID uuid = WhereTranslator.toUuid(id);
@@ -158,8 +161,9 @@ public class RecordStore<E, M extends Message> {
     }
 
     /**
-     * Deletes the records that match, which a where argument must name: without one it would delete every record. In
-     * batches, each looking its ids up first, to uncache exactly the records it deletes; until a batch is not full.
+     * Deletes the records that match, which a where argument must name: without one it would delete
+     * every record. In batches, each looking its ids up first, to uncache exactly the records it
+     * deletes; until a batch is not full.
      */
     public int deleteMany(@Nullable JsonNode where) {
         if (QueryArguments.isEmpty(where)) {
@@ -184,7 +188,10 @@ public class RecordStore<E, M extends Message> {
         }
     }
 
-    /** Runs code that writes several records in one transaction, the caller uncaching them (see {@link EntityCache}). */
+    /**
+     * Runs code that writes several records in one transaction, the caller uncaching them (see
+     * {@link EntityCache}).
+     */
     public <R> R inTransaction(Function<EntityManager, R> work) {
         return writes.execute(status -> work.apply(entityManager));
     }

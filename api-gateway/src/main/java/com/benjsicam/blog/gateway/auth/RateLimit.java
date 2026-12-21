@@ -2,7 +2,9 @@ package com.benjsicam.blog.gateway.auth;
 
 import java.time.Duration;
 
-/** The rate limits of the API: how many hits a key (a client address, an account) gets per window. */
+/**
+ * The rate limits of the API: how many hits a key (a client address, an account) gets per window.
+ */
 public enum RateLimit {
     LOGIN_PER_IP("loginPerIp", 50, Duration.ofMinutes(15)),
     LOGIN_FAILURES_PER_ACCOUNT_AND_IP("loginFailuresPerAccountAndIp", 10, Duration.ofMinutes(15)),

@@ -23,12 +23,13 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * An event bus over Redis pub/sub, shared by every gateway replica: each topic is a channel, under a prefix that keeps
- * environments sharing a Redis apart.
+ * An event bus over Redis pub/sub, shared by every gateway replica: each topic is a channel, under
+ * a prefix that keeps environments sharing a Redis apart.
  *
  * <p>Events carry the trace context of the request that published them (W3C traceparent, in a
- * {@value #TRACE_CONTEXT_KEY} member taken off before delivery), so that each event a replica receives is a consumer
- * span of that request's trace: the trace shows which replicas got the event, and the calls the streams made for it.
+ * {@value #TRACE_CONTEXT_KEY} member taken off before delivery), so that each event a replica
+ * receives is a consumer span of that request's trace: the trace shows which replicas got the
+ * event, and the calls the streams made for it.
  */
 public class RedisEventBus implements EventBus, MessageListener {
 
@@ -95,8 +96,8 @@ public class RedisEventBus implements EventBus, MessageListener {
     }
 
     /**
-     * Hands an event to the subscribers, in a consumer span of the publisher's trace (or of a new one, when the event
-     * names no trace).
+     * Hands an event to the subscribers, in a consumer span of the publisher's trace (or of a new
+     * one, when the event names no trace).
      */
     @Override
     public void onMessage(Message message, byte[] pattern) {

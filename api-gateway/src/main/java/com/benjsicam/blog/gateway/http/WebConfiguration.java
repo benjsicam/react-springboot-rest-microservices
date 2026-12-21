@@ -12,8 +12,8 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * How Spring MVC reads requests: the API's enums in query strings, and no query parameter it does not know. Each
- * request's span carries its request id.
+ * How Spring MVC reads requests: the API's enums in query strings, and no query parameter it does
+ * not know. Each request's span carries its request id.
  */
 @Configuration(proxyBeanMethods = false)
 public class WebConfiguration implements WebMvcConfigurer {
@@ -23,7 +23,10 @@ public class WebConfiguration implements WebMvcConfigurer {
         return new ClientAddresses(properties.trustProxy());
     }
 
-    /** Tags the span of each HTTP request with its request id, which the error responses and logs show. */
+    /**
+     * Tags the span of each HTTP request with its request id, which the error responses and logs
+     * show.
+     */
     @Bean
     ObservationFilter requestIdObservationFilter() {
         return context -> {

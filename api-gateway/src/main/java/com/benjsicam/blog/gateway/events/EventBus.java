@@ -19,8 +19,8 @@ public interface EventBus {
     Subscription subscribe(String topic, Consumer<Delivery> listener);
 
     /**
-     * An event as a subscriber receives it: the record as JSON, and the span of its delivery to this replica, in the
-     * trace of the request that published it, for the work done for it.
+     * An event as a subscriber receives it: the record as JSON, and the span of its delivery to
+     * this replica, in the trace of the request that published it, for the work done for it.
      */
     record Delivery(String payload, Span span) {}
 

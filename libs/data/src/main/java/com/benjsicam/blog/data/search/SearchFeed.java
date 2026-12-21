@@ -12,13 +12,14 @@ import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 /**
- * What a service whose records are searchable offers search-svc: the changes to its records that the search index has
- * yet to take, each with its record as it is now, and a reindex.
+ * What a service whose records are searchable offers search-svc: the changes to its records that
+ * the search index has yet to take, each with its record as it is now, and a reindex.
  *
- * <p>A trigger on the service's table queues the id of every record that changes in {@code search_outbox}, in the
- * change's own transaction (see the migration that creates it): a change that commits is queued, and one that rolls
- * back is not, so the index misses nothing even when search-svc, OpenSearch or the network fails. search-svc reads the
- * queue in order, indexes the records, and only then takes their changes off it, so a change is indexed at least once.
+ * <p>A trigger on the service's table queues the id of every record that changes in {@code
+ * search_outbox}, in the change's own transaction (see the migration that creates it): a change
+ * that commits is queued, and one that rolls back is not, so the index misses nothing even when
+ * search-svc, OpenSearch or the network fails. search-svc reads the queue in order, indexes the
+ * records, and only then takes their changes off it, so a change is indexed at least once.
  */
 public class SearchFeed {
 
@@ -32,7 +33,10 @@ public class SearchFeed {
     private final String outbox;
     private final String table;
 
-    /** @param schema the schema of the service's tables, which queries name rather than rely on search_path */
+    /**
+     * @param schema the schema of the service's tables, which queries name rather than rely on
+     *     search_path
+     */
     public SearchFeed(JdbcClient jdbc, SearchSource source, String schema) {
         this.jdbc = jdbc;
         this.source = source;
@@ -41,9 +45,10 @@ public class SearchFeed {
     }
 
     /**
-     * The oldest changes not yet acknowledged, each with its record as it is now (none when it was deleted). The record
-     * is read after its change, so it is never older than the change: a change that a later one overtook is indexed
-     * with the later record, which the later change then indexes again.
+     * The oldest changes not yet acknowledged, each with its record as it is now (none when it was
+     * deleted). The record is read after its change, so it is never older than the change: a change
+     * that a later one overtook is indexed with the later record, which the later change then
+     * indexes again.
      */
     public List<SearchChange> listChanges(int pageSize) {
         if (pageSize < 0 || pageSize > MAX_PAGE_SIZE) {
@@ -84,8 +89,9 @@ public class SearchFeed {
     }
 
     /**
-     * Takes the changes of these sequences off the queue. They are named one by one, not "up to" the last one: a
-     * transaction that took an earlier sequence but committed later is still to be indexed.
+     * Takes the changes of these sequences off the queue. They are named one by one, not "up to"
+     * the last one: a transaction that took an earlier sequence but committed later is still to be
+     * indexed.
      */
     public void ackChanges(List<Long> sequences) {
         if (sequences.size() > MAX_PAGE_SIZE) {
@@ -99,8 +105,9 @@ public class SearchFeed {
     }
 
     /**
-     * Queues a change for every record, in one statement, so that a new index gets every record that exists, and every
-     * change made since through the trigger. Returns the sequence of the last change queued, 0 when there are none.
+     * Queues a change for every record, in one statement, so that a new index gets every record
+     * that exists, and every change made since through the trigger. Returns the sequence of the
+     * last change queued, 0 when there are none.
      */
     public long queueReindex() {
         return jdbc.sql(

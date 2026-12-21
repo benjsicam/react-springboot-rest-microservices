@@ -18,8 +18,9 @@ import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.stereotype.Component;
 
 /**
- * Fixed-window rate limits, counted in Redis, so that every replica of the gateway shares them. A request over a limit
- * is answered TOO_MANY_REQUESTS, with a Retry-After header of the seconds left in the window.
+ * Fixed-window rate limits, counted in Redis, so that every replica of the gateway shares them. A
+ * request over a limit is answered TOO_MANY_REQUESTS, with a Retry-After header of the seconds left
+ * in the window.
  */
 @Component
 public class RateLimiter {
@@ -40,9 +41,8 @@ public class RateLimiter {
                     List.class);
 
     // Counts a hit against every key (ARGV: the limit and window of each key, in turn), but only if
-    // none of them is
-    // used up yet: all or nothing, at once. Returns 0, or the time left in the window of a key that
-    // was used up.
+    // none of them is used up yet: all or nothing, at once. Returns 0, or the time left in the
+    // window of a key that was used up.
     private static final RedisScript<Long> RESERVE =
             RedisScript.of(
                     """
@@ -78,8 +78,8 @@ public class RateLimiter {
     }
 
     /**
-     * The key of an account by its email, known or not: a hash, so that neither Redis nor the logs keep the email, and
-     * the same for every spelling of it.
+     * The key of an account by its email, known or not: a hash, so that neither Redis nor the logs
+     * keep the email, and the same for every spelling of it.
      */
     public static String accountKey(String email) {
         try {
@@ -122,8 +122,8 @@ public class RateLimiter {
     }
 
     /**
-     * Counts a hit of each limit, but only if none of them is used up: all or nothing, at once, so that parallel
-     * requests cannot all pass a limit that none of them has reached yet.
+     * Counts a hit of each limit, but only if none of them is used up: all or nothing, at once, so
+     * that parallel requests cannot all pass a limit that none of them has reached yet.
      */
     public void reserve(Hit... hits) {
         List<String> keys = new ArrayList<>();

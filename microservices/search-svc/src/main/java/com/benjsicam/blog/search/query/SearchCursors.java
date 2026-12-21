@@ -16,8 +16,8 @@ import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * Where a page of hits ends: the sort values of its last hit, under the order they were sorted by, as base64url JSON
- * ({@code {"s":"relevance","a":[score,createdAt,key]}}).
+ * Where a page of hits ends: the sort values of its last hit, under the order they were sorted by,
+ * as base64url JSON ({@code {"s":"relevance","a":[score,createdAt,key]}}).
  */
 public final class SearchCursors {
 
@@ -48,8 +48,8 @@ public final class SearchCursors {
     }
 
     /**
-     * The sort values of a cursor of this order: a score and a date (relevance), or a date (newest), then the record's
-     * key. INVALID_ARGUMENT when it is not one.
+     * The sort values of a cursor of this order: a score and a date (relevance), or a date
+     * (newest), then the record's key. INVALID_ARGUMENT when it is not one.
      */
     public static List<FieldValue> decode(String token, SearchQuery.Sort sort) {
         JsonNode cursor;

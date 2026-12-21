@@ -26,7 +26,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JsonNode;
 
-/** Searching: the records found, as the viewer may see them, and the failures of the search service. */
+/**
+ * Searching: the records found, as the viewer may see them, and the failures of the search service.
+ */
 class SearchE2eIT extends E2eTestBase {
 
     private static final String AUTHOR = "00000000-0000-4000-8000-a00000000001";

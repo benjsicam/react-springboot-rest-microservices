@@ -8,8 +8,8 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.JsonNodeFactory;
 
 /**
- * The cursors of pages: the id of a record, as {@code {"id":"..."}} in unpadded base64url, which the gateway and the
- * web app treat as opaque.
+ * The cursors of pages: the id of a record, as {@code {"id":"..."}} in unpadded base64url, which
+ * the gateway and the web app treat as opaque.
  */
 public final class Cursors {
 

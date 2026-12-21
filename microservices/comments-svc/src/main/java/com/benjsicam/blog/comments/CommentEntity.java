@@ -9,9 +9,10 @@ import jakarta.persistence.Table;
 import java.util.UUID;
 
 /**
- * A comment on a post. It records whether its post is a draft, and who wrote the post: the comments of a draft are its
- * author's alone to read. The gateway keeps them in step (see setPostVisibility), which neither versions nor dates the
- * change, since the comment itself does not change.
+ * A comment on a post. It records whether its post is a draft, and who wrote the post: the comments
+ * of a draft are its author's alone to read. The gateway keeps them in step (see
+ * setPostVisibility), which neither versions nor dates the change, since the comment itself does
+ * not change.
  */
 @Entity
 @Table(name = "comments")

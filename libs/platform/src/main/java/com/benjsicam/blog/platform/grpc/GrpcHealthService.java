@@ -14,13 +14,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The standard {@code grpc.health.v1.Health} service, for grpc_health_probe and Kubernetes gRPC probes.
+ * The standard {@code grpc.health.v1.Health} service, for grpc_health_probe and Kubernetes gRPC
+ * probes.
  *
  * <ul>
- *   <li>{@code ""} (the whole server) and the name of each of the service's own gRPC services report readiness:
- *       SERVING only when every {@link ReadinessCheck} passes (the database answers, for instance).
- *   <li>{@code liveness} reports that the process is up, without touching any dependency, so that an outage takes
- *       pods out of rotation instead of restarting them.
+ *   <li>{@code ""} (the whole server) and the name of each of the service's own gRPC services
+ *       report readiness: SERVING only when every {@link ReadinessCheck} passes (the database
+ *       answers, for instance).
+ *   <li>{@code liveness} reports that the process is up, without touching any dependency, so that
+ *       an outage takes pods out of rotation instead of restarting them.
  *   <li>Any other name is SERVICE_UNKNOWN.
  * </ul>
  */
@@ -37,7 +39,8 @@ public class GrpcHealthService extends HealthGrpc.HealthImplBase {
 
     /**
      * @param checks what the service needs to serve
-     * @param services the gRPC services of the server, read on the first check (they include this one)
+     * @param services the gRPC services of the server, read on the first check (they include this
+     *     one)
      */
     public GrpcHealthService(
             List<ReadinessCheck> checks, Supplier<List<BindableService>> services) {
@@ -52,7 +55,10 @@ public class GrpcHealthService extends HealthGrpc.HealthImplBase {
         responseObserver.onCompleted();
     }
 
-    /** Answers once, with the status a check would give, as grpc_health_probe and kubelet only check. */
+    /**
+     * Answers once, with the status a check would give, as grpc_health_probe and kubelet only
+     * check.
+     */
     @Override
     public void watch(
             HealthCheckRequest request, StreamObserver<HealthCheckResponse> responseObserver) {

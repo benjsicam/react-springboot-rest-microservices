@@ -1,8 +1,8 @@
 package com.benjsicam.blog.data.query;
 
 /**
- * A query argument (where, orderBy, select or a cursor) that the service cannot run: INVALID_ARGUMENT, with a message
- * that says what is wrong without naming the service's internals.
+ * A query argument (where, orderBy, select or a cursor) that the service cannot run:
+ * INVALID_ARGUMENT, with a message that says what is wrong without naming the service's internals.
  */
 public class InvalidQueryException extends RuntimeException {
 

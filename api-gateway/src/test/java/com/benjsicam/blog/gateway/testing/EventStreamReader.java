@@ -79,7 +79,10 @@ public final class EventStreamReader implements AutoCloseable {
         return response;
     }
 
-    /** The next block of fields, comments left out, whether it names an event or not (as the retry field alone). */
+    /**
+     * The next block of fields, comments left out, whether it names an event or not (as the retry
+     * field alone).
+     */
     public Map<String, String> nextBlock(Duration timeout) {
         Map<String, String> fields = new LinkedHashMap<>();
         long deadline = System.nanoTime() + timeout.toNanos();
@@ -114,7 +117,10 @@ public final class EventStreamReader implements AutoCloseable {
         }
     }
 
-    /** The next event (comments and the retry field alone are skipped), with its data parsed as JSON. */
+    /**
+     * The next event (comments and the retry field alone are skipped), with its data parsed as
+     * JSON.
+     */
     public Event next(Duration timeout) {
         long deadline = System.nanoTime() + timeout.toNanos();
         while (true) {

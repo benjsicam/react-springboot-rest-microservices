@@ -13,8 +13,9 @@ public final class Addresses {
                     "^[^\\s@,;:<>()\\[\\]\\\\\"]+@[^\\s@,;:<>()\\[\\]\\\\\"]+\\.[^\\s@,;:<>()\\[\\]\\\\\"]+$");
 
     /**
-     * What looks like an email address in a message: a local part (quoted, or with any character an address may have
-     * unquoted, apostrophes included), then a domain. The same pattern as the other implementations' mailers.
+     * What looks like an email address in a message: a local part (quoted, or with any character an
+     * address may have unquoted, apostrophes included), then a domain. The same pattern as the
+     * other implementations' mailers.
      */
     private static final Pattern EMAIL_ADDRESS =
             Pattern.compile(
@@ -25,14 +26,17 @@ public final class Addresses {
     private Addresses() {}
 
     /**
-     * Whether a recipient is one plain address. A list (commas, semicolons), a display name or a line break would let
-     * the caller send the mail to more people, or add headers.
+     * Whether a recipient is one plain address. A list (commas, semicolons), a display name or a
+     * line break would let the caller send the mail to more people, or add headers.
      */
     public static boolean isSingleAddress(String to) {
         return to.length() <= MAX_LENGTH && SINGLE_ADDRESS.matcher(to).matches();
     }
 
-    /** A text with neither the recipient, however it is written, nor anything else that looks like an address. */
+    /**
+     * A text with neither the recipient, however it is written, nor anything else that looks like
+     * an address.
+     */
     public static String redact(String text, String to) {
         if (text == null) {
             return null;

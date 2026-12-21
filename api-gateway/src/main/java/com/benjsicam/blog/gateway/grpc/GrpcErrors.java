@@ -11,9 +11,10 @@ import java.util.function.Supplier;
 import org.springframework.util.StringUtils;
 
 /**
- * What the gateway makes of the errors of the microservices. Their answers to a client's mistake (an invalid filter,
- * a record that does not exist, another user's record, a duplicate, a conflicting change) carry a message meant for
- * the client, which is shown as it is; any other failure is the gateway's own, logged and masked.
+ * What the gateway makes of the errors of the microservices. Their answers to a client's mistake
+ * (an invalid filter, a record that does not exist, another user's record, a duplicate, a
+ * conflicting change) carry a message meant for the client, which is shown as it is; any other
+ * failure is the gateway's own, logged and masked.
  */
 public final class GrpcErrors {
 
@@ -52,7 +53,9 @@ public final class GrpcErrors {
         return hasCode(error, Status.Code.NOT_FOUND);
     }
 
-    /** The error to show the client for a microservice's answer to its mistake, if the error is one. */
+    /**
+     * The error to show the client for a microservice's answer to its mistake, if the error is one.
+     */
     public static Optional<ApiError> toClientError(Throwable error) {
         Status.Code code = codeOf(error);
         ErrorCode shown = code == null ? null : CLIENT_ERRORS.get(code);
@@ -64,8 +67,9 @@ public final class GrpcErrors {
     }
 
     /**
-     * Makes a call whose record may not exist: the microservice's NOT_FOUND gives an empty answer, and any other error
-     * (the microservice is down, times out, fails) goes through, to be logged and answered as unexpected.
+     * Makes a call whose record may not exist: the microservice's NOT_FOUND gives an empty answer,
+     * and any other error (the microservice is down, times out, fails) goes through, to be logged
+     * and answered as unexpected.
      */
     public static <T> Optional<T> ifFound(Supplier<T> call) {
         try {
@@ -79,9 +83,9 @@ public final class GrpcErrors {
     }
 
     /**
-     * Makes a write that a unique field may refuse (ALREADY_EXISTS, from the database's unique index), and turns that
-     * refusal into {@code replacement}. The check before the write answers most requests; this answers the ones that
-     * raced it.
+     * Makes a write that a unique field may refuse (ALREADY_EXISTS, from the database's unique
+     * index), and turns that refusal into {@code replacement}. The check before the write answers
+     * most requests; this answers the ones that raced it.
      */
     public static <T> T unlessAlreadyExists(Supplier<T> call, ApiError replacement) {
         try {

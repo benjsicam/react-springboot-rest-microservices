@@ -19,9 +19,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.grpc.client.GrpcChannelFactory;
 
 /**
- * The clients of the microservices, over the channels of application.yaml ({@code USERS_SVC_URL}, ...). They block:
- * the gateway serves each request on a virtual thread. Every call carries the request's id and gets a deadline (see
- * blog-platform's GrpcClientCallInterceptor).
+ * The clients of the microservices, over the channels of application.yaml ({@code USERS_SVC_URL},
+ * ...). They block: the gateway serves each request on a virtual thread. Every call carries the
+ * request's id and gets a deadline (see blog-platform's GrpcClientCallInterceptor).
  */
 @Configuration(proxyBeanMethods = false)
 public class GrpcClientsConfiguration {
@@ -34,7 +34,10 @@ public class GrpcClientsConfiguration {
     public static final String MAILER = "mailer";
     public static final String SEARCH = "search";
 
-    /** The channels that the readiness probe checks: every microservice but search-svc, which only search needs. */
+    /**
+     * The channels that the readiness probe checks: every microservice but search-svc, which only
+     * search needs.
+     */
     public static final List<String> REQUIRED = List.of(USERS, POSTS, COMMENTS, MAILER);
 
     /** One channel for each microservice, which its client and the readiness probe share. */

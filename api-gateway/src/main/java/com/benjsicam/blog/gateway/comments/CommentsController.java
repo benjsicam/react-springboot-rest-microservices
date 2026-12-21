@@ -201,8 +201,7 @@ public class CommentsController {
             @Valid @RequestBody CreateCommentRequest data,
             @Valid @ParameterObject CommentExpandQuery query) {
         // Only on a post the user can see: a draft is its author's alone, and its comments would
-        // show it with
-        // expand=post
+        // show it with expand=post
         Optional<Post> post = GrpcErrors.ifFound(() -> posts.findUnique(idOf(data.postId())));
         if (post.isEmpty() || !PostAccess.isVisibleTo(post.get(), user)) {
             throw ApiError.userInput(ErrorMessages.POST_NOT_FOUND);
@@ -217,8 +216,7 @@ public class CommentsController {
                                 .setPostAuthor(post.get().getAuthor())
                                 .build());
         // The post may have been unpublished, or published, meanwhile: its comments were hidden or
-        // shown before this
-        // one existed
+        // shown before this one existed
         comment = recheckVisibility(comment);
         // The comment is saved by then: a failure to announce it is logged, so that a retry does
         // not post it twice
@@ -277,11 +275,11 @@ public class CommentsController {
     }
 
     /**
-     * Brings a new comment in line with its post, which may have changed between createComment's look at it and the
-     * comment's creation: a post unpublished meanwhile hid its comments before this one existed, and a draft
-     * published meanwhile showed them. A comment whose post can no longer be read (deleted, or the posts service
-     * failing) is taken back, and so is one that cannot be hidden on a draft, and the request fails, for the client
-     * to retry.
+     * Brings a new comment in line with its post, which may have changed between createComment's
+     * look at it and the comment's creation: a post unpublished meanwhile hid its comments before
+     * this one existed, and a draft published meanwhile showed them. A comment whose post can no
+     * longer be read (deleted, or the posts service failing) is taken back, and so is one that
+     * cannot be hidden on a draft, and the request fails, for the client to retry.
      */
     private Comment recheckVisibility(Comment comment) {
         Optional<Post> post;
@@ -309,8 +307,8 @@ public class CommentsController {
             return comment.toBuilder().setPostDraft(draft).build();
         } catch (RuntimeException e) {
             // Left hidden on a post published meanwhile, the comment is its post author's alone
-            // until the post
-            // changes again: logged. Left visible on a draft, it would show the draft to others.
+            // until the post changes again: logged. Left visible on a draft, it would show the
+            // draft to others.
             if (!draft) {
                 log.atError()
                         .setCause(e)
@@ -336,7 +334,10 @@ public class CommentsController {
         }
     }
 
-    /** A page of the comments the viewer may read, within {@code scope} (such as a post), with the query's options. */
+    /**
+     * A page of the comments the viewer may read, within {@code scope} (such as a post), with the
+     * query's options.
+     */
     private CommentsPage findComments(CommentsQuery query, UserDto viewer, JsonNode scope) {
         String where =
                 ListQueries.where(

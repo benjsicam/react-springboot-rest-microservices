@@ -14,13 +14,13 @@ import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.web.util.UriComponentsBuilder;
 
 /**
- * The links of forgotten passwords. A link carries a token, {@code <user id>.<random>}, that works once, for
- * {@value #TTL_MINUTES} minutes, and only while it is the account's latest. Redis keeps only its hash, so that a copy of
- * Redis cannot reset passwords.
+ * The links of forgotten passwords. A link carries a token, {@code <user id>.<random>}, that works
+ * once, for {@value #TTL_MINUTES} minutes, and only while it is the account's latest. Redis keeps
+ * only its hash, so that a copy of Redis cannot reset passwords.
  *
- * <p>Using a token moves it aside (pending) until the reset succeeds, which discards it, or fails before the password
- * changed, which restores it: so a typo or a failure does not cost the user their link, and the link cannot be used
- * twice at once.
+ * <p>Using a token moves it aside (pending) until the reset succeeds, which discards it, or fails
+ * before the password changed, which restores it: so a typo or a failure does not cost the user
+ * their link, and the link cannot be used twice at once.
  */
 public class PasswordResets {
 
@@ -39,8 +39,7 @@ public class PasswordResets {
                     Long.class);
 
     // Puts a used token back, with its original deadline: only while it is still pending (not
-    // revoked or expired) and
-    // the account has had no new link since
+    // revoked or expired) and the account has had no new link since
     private static final RedisScript<Long> RESTORE =
             RedisScript.of(
                     """
@@ -65,8 +64,8 @@ public class PasswordResets {
     private final SecureRandom random = new SecureRandom();
 
     /**
-     * @param resetPage the page of the web app where users choose a new password ({@code PASSWORD_RESET_URL}): the
-     *     gateway does not start without it
+     * @param resetPage the page of the web app where users choose a new password ({@code
+     *     PASSWORD_RESET_URL}): the gateway does not start without it
      */
     public PasswordResets(StringRedisTemplate redis, URI resetPage) {
         if (resetPage == null || resetPage.getHost() == null) {
@@ -95,7 +94,10 @@ public class PasswordResets {
             return userId;
         }
 
-        /** Makes the token work again until its deadline, for a reset that failed before the password changed. */
+        /**
+         * Makes the token work again until its deadline, for a reset that failed before the
+         * password changed.
+         */
         public void restore() {
             redis.execute(
                     RESTORE,

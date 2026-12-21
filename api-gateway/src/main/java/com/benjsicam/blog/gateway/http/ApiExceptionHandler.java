@@ -25,10 +25,11 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import tools.jackson.core.JacksonException;
 
 /**
- * Decides what clients see of an error. Errors the client caused (an {@link ApiError}, invalid parameters or bodies,
- * the framework's 4xx, and the client errors of the microservices) are shown as they are. Anything else is replaced
- * with "Unexpected error." and the id of the request, so that internal details (gRPC, Redis, stack traces) do not reach
- * clients but can be found in the logs: the error is logged here, with its stack, and recorded on the request's span.
+ * Decides what clients see of an error. Errors the client caused (an {@link ApiError}, invalid
+ * parameters or bodies, the framework's 4xx, and the client errors of the microservices) are shown
+ * as they are. Anything else is replaced with "Unexpected error." and the id of the request, so
+ * that internal details (gRPC, Redis, stack traces) do not reach clients but can be found in the
+ * logs: the error is logged here, with its stack, and recorded on the request's span.
  */
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -61,7 +62,10 @@ public class ApiExceptionHandler {
                 .orElseGet(() -> unexpected(error, request, response));
     }
 
-    /** Invalid query parameters (bound to a record) or an invalid body: one message per invalid field. */
+    /**
+     * Invalid query parameters (bound to a record) or an invalid body: one message per invalid
+     * field.
+     */
     @ExceptionHandler(BindException.class)
     ResponseEntity<ErrorBody> invalidInput(BindException error, HttpServletResponse response) {
         List<String> messages = error.getAllErrors().stream().map(ValidationMessages::of).toList();
@@ -127,7 +131,10 @@ public class ApiExceptionHandler {
         return apiError(new ApiError(ErrorCode.NOT_FOUND, message), response);
     }
 
-    /** The framework's other client errors (an unsupported method or media type, ...), with their status. */
+    /**
+     * The framework's other client errors (an unsupported method or media type, ...), with their
+     * status.
+     */
     private ResponseEntity<ErrorBody> frameworkError(
             ErrorResponse errorResponse, Exception error, HttpServletResponse response) {
         int status = errorResponse.getStatusCode().value();
@@ -149,7 +156,9 @@ public class ApiExceptionHandler {
         // Nothing to answer
     }
 
-    /** Any other error: the framework's client errors with their status, else a 500 that is logged. */
+    /**
+     * Any other error: the framework's client errors with their status, else a 500 that is logged.
+     */
     @ExceptionHandler(Exception.class)
     ResponseEntity<ErrorBody> unexpected(
             Exception error, HttpServletRequest request, HttpServletResponse response) {

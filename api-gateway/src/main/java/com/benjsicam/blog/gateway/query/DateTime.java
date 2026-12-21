@@ -11,7 +11,10 @@ import java.lang.annotation.Target;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
 
-/** An ISO 8601 date and time with an offset, such as {@code 2026-12-21T08:00:00Z}, as the microservices read them. */
+/**
+ * An ISO 8601 date and time with an offset, such as {@code 2026-12-21T08:00:00Z}, as the
+ * microservices read them.
+ */
 @Target({
     ElementType.FIELD,
     ElementType.PARAMETER,

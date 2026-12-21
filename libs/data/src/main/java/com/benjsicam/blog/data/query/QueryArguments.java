@@ -13,10 +13,10 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The arguments of a query, from the {@code commons.Query} message: the fields to select, the where and orderBy
- * arguments (JSON-encoded Prisma inputs, which the gateway passes through), the page size and the cursor to page after
- * or before. Their shape is checked here; {@link WhereTranslator} and {@link RecordQueries} check the fields and
- * filters.
+ * The arguments of a query, from the {@code commons.Query} message: the fields to select, the where
+ * and orderBy arguments (JSON-encoded Prisma inputs, which the gateway passes through), the page
+ * size and the cursor to page after or before. Their shape is checked here; {@link WhereTranslator}
+ * and {@link RecordQueries} check the fields and filters.
  *
  * @param select the fields to answer with, all of them when empty
  * @param where the filter, null for none
@@ -68,7 +68,10 @@ public record QueryArguments(
         return where;
     }
 
-    /** Parses a JSON-encoded Prisma orderBy input: one {@code {field: "asc" | "desc"}} object or a list of them. */
+    /**
+     * Parses a JSON-encoded Prisma orderBy input: one {@code {field: "asc" | "desc"}} object or a
+     * list of them.
+     */
     public static List<SortField> parseOrderBy(@Nullable String json) {
         JsonNode orderBy = parse("orderBy", json);
         if (orderBy == null) {
@@ -93,7 +96,10 @@ public record QueryArguments(
         return fields;
     }
 
-    /** Whether the where argument is missing or empty: deleteMany refuses it, which would delete every record. */
+    /**
+     * Whether the where argument is missing or empty: deleteMany refuses it, which would delete
+     * every record.
+     */
     public static boolean isEmpty(@Nullable JsonNode where) {
         return where == null || where.isNull() || where.isEmpty();
     }

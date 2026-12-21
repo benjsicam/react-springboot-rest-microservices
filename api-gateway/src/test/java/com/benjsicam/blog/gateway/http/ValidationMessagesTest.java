@@ -22,7 +22,9 @@ import tools.jackson.databind.json.JsonMapper;
 
 class ValidationMessagesTest {
 
-    /** As the gateway reads bodies: unknown properties and scalars of the wrong type are refused. */
+    /**
+     * As the gateway reads bodies: unknown properties and scalars of the wrong type are refused.
+     */
     private static final JsonMapper JSON =
             JsonMapper.builder()
                     .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)

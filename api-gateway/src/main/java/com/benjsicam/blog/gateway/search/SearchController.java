@@ -88,8 +88,7 @@ public class SearchController {
                         payload.getHasNextPage(),
                         params.after() != null && !params.after().isEmpty());
         // The hits left out are not counted either, so that a search whose records fit on one page
-        // counts what it
-        // shows, and a record the viewer may not see adds nothing to the count
+        // counts what it shows, and a record the viewer may not see adds nothing to the count
         long totalCount = Math.max(0, payload.getTotalCount() - (hits.size() - data.size()));
         return new SearchPage(data, pageInfo, totalCount);
     }
@@ -139,9 +138,9 @@ public class SearchController {
     }
 
     /**
-     * The records of hits, read from their services, with their authors (and a comment's post), in the search's order.
-     * The index lags behind the services by a moment: a record deleted since is left out, and so is one that the viewer
-     * may no longer read (a post unpublished since).
+     * The records of hits, read from their services, with their authors (and a comment's post), in
+     * the search's order. The index lags behind the services by a moment: a record deleted since is
+     * left out, and so is one that the viewer may no longer read (a post unpublished since).
      */
     private List<SearchResultDto> results(List<SearchHit> hits, UserDto viewer) {
         List<String> postIds = new ArrayList<>();

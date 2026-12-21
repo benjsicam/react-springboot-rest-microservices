@@ -17,7 +17,10 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.slf4j.MDC;
 import tools.jackson.databind.JsonNode;
 
-/** Probes, API docs, and what every request goes through: CSRF prevention, CORS, limits, request ids and errors. */
+/**
+ * Probes, API docs, and what every request goes through: CSRF prevention, CORS, limits, request ids
+ * and errors.
+ */
 class HttpE2eIT extends E2eTestBase {
 
     @Nested

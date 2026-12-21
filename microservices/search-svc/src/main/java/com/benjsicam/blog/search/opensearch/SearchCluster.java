@@ -35,17 +35,20 @@ import org.opensearch.client.transport.httpclient5.ResponseException;
 import tools.jackson.databind.JsonNode;
 
 /**
- * The OpenSearch cluster that holds the search index. Each request is a client span named after its operation and
- * target ({@code search blog-search}, {@code bulk blog-search-write}), whose attributes never hold a query or a
- * document: they are users' words.
+ * The OpenSearch cluster that holds the search index. Each request is a client span named after its
+ * operation and target ({@code search blog-search}, {@code bulk blog-search-write}), whose
+ * attributes never hold a query or a document: they are users' words.
  *
- * <p>A request is sent again, twice at most, when the cluster cannot be reached or a node is overloaded (429, 502, 503,
- * 504), but not after a timeout: each attempt would wait for the timeout once more, and hold a search until the
- * gateway's deadline, which the timeout is there to prevent.
+ * <p>A request is sent again, twice at most, when the cluster cannot be reached or a node is
+ * overloaded (429, 502, 503, 504), but not after a timeout: each attempt would wait for the timeout
+ * once more, and hold a search until the gateway's deadline, which the timeout is there to prevent.
  */
 public class SearchCluster implements AutoCloseable {
 
-    /** How long one request may take, so that a node that hangs fails a search rather than holding it. */
+    /**
+     * How long one request may take, so that a node that hangs fails a search rather than holding
+     * it.
+     */
     public static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(5);
 
     private static final int MAX_RETRIES = 2;
@@ -76,9 +79,10 @@ public class SearchCluster implements AutoCloseable {
     }
 
     /**
-     * Applies actions to the index of a write alias, with external versions: an action older than the document's
-     * version (a change indexed twice, the later first) is refused with 409 and changes nothing, which is what it should
-     * do. It returns the ids of the actions that failed otherwise, and how many failed of each error type.
+     * Applies actions to the index of a write alias, with external versions: an action older than
+     * the document's version (a change indexed twice, the later first) is refused with 409 and
+     * changes nothing, which is what it should do. It returns the ids of the actions that failed
+     * otherwise, and how many failed of each error type.
      */
     public BulkResult bulk(String alias, List<BulkAction> actions) {
         List<BulkOperation> operations = actions.stream().map(SearchCluster::operation).toList();
@@ -112,8 +116,7 @@ public class SearchCluster implements AutoCloseable {
         }
 
         // require_alias refuses each action when the index is gone: the index is to be created
-        // again, not the actions
-        // retried one by one
+        // again, not the actions retried one by one
         if (failures.containsKey("index_not_found_exception")) {
             throw new SearchUnavailableException(
                     new OpenSearchStatusException(404, "index_not_found_exception"));
@@ -146,8 +149,8 @@ public class SearchCluster implements AutoCloseable {
     }
 
     /**
-     * Creates an index, with its settings and mappings: an object with {@code settings} and {@code mappings}, as the
-     * create index API takes them. An index that exists already is left as it is.
+     * Creates an index, with its settings and mappings: an object with {@code settings} and {@code
+     * mappings}, as the create index API takes them. An index that exists already is left as it is.
      */
     public void create(String index, JsonNode definition) {
         JsonpMapper mapper = client._transport().jsonpMapper();
@@ -195,8 +198,8 @@ public class SearchCluster implements AutoCloseable {
     }
 
     /**
-     * Marks an index as having every record, in its mapping's metadata, so that it survives restarts of search-svc:
-     * until then, each start fills it again.
+     * Marks an index as having every record, in its mapping's metadata, so that it survives
+     * restarts of search-svc: until then, each start fills it again.
      */
     public void markFilled(String index) {
         request(
@@ -227,8 +230,8 @@ public class SearchCluster implements AutoCloseable {
     }
 
     /**
-     * Points an alias to one index only, from the indices it pointed to, at once: a search sees the old index or the
-     * new one, never neither.
+     * Points an alias to one index only, from the indices it pointed to, at once: a search sees the
+     * old index or the new one, never neither.
      */
     public void moveAlias(String alias, List<String> from, String index) {
         List<Action> actions = new ArrayList<>();
@@ -254,7 +257,10 @@ public class SearchCluster implements AutoCloseable {
                 () -> client.indices().delete(delete -> delete.index(index)));
     }
 
-    /** Makes what was indexed searchable now, rather than within the index's refresh interval: for tests. */
+    /**
+     * Makes what was indexed searchable now, rather than within the index's refresh interval: for
+     * tests.
+     */
     public void refresh(String target) {
         request(
                 "indices.refresh",
@@ -282,9 +288,10 @@ public class SearchCluster implements AutoCloseable {
     }
 
     /**
-     * Sends a request, of operation on target (an index or alias, for the span), and again when the cluster cannot be
-     * reached or a node is overloaded. An answer with an error status is an {@link OpenSearchStatusException}, and a
-     * cluster that cannot be reached a {@link SearchUnavailableException}.
+     * Sends a request, of operation on target (an index or alias, for the span), and again when the
+     * cluster cannot be reached or a node is overloaded. An answer with an error status is an
+     * {@link OpenSearchStatusException}, and a cluster that cannot be reached a {@link
+     * SearchUnavailableException}.
      */
     <T> T request(String operation, String target, Call<T> call) {
         Observation observation =
@@ -334,7 +341,10 @@ public class SearchCluster implements AutoCloseable {
         return new OpenSearchStatusException(status, type);
     }
 
-    /** The answer with an error status that the transport did not read as an OpenSearch error (not JSON). */
+    /**
+     * The answer with an error status that the transport did not read as an OpenSearch error (not
+     * JSON).
+     */
     private static ResponseException responseOf(Throwable error) {
         for (Throwable cause = error; cause != null; cause = cause.getCause()) {
             if (cause instanceof ResponseException response) {
@@ -345,8 +355,8 @@ public class SearchCluster implements AutoCloseable {
     }
 
     /**
-     * The type of an answer that the transport does not read (the statuses of an overloaded or unreachable node, such as
-     * 502 and 503): the reason phrase of its status.
+     * The type of an answer that the transport does not read (the statuses of an overloaded or
+     * unreachable node, such as 502 and 503): the reason phrase of its status.
      */
     private static String typeOf(ResponseException error) {
         String reason =

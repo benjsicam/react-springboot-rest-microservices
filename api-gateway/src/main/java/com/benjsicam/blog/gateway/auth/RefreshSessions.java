@@ -7,16 +7,18 @@ import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.stereotype.Component;
 
 /**
- * The server-side state of refresh tokens. A login starts a session (the token's {@code fam} claim), which holds the
- * id ({@code jti}) of its one valid refresh token. Refreshing replaces that token with a new one; logging out deletes
- * the session. A key expires with its token, so Redis keeps no session longer than its last token is valid.
+ * The server-side state of refresh tokens. A login starts a session (the token's {@code fam}
+ * claim), which holds the id ({@code jti}) of its one valid refresh token. Refreshing replaces that
+ * token with a new one; logging out deletes the session. A key expires with its token, so Redis
+ * keeps no session longer than its last token is valid.
  */
 @Component
 public class RefreshSessions {
 
     /**
-     * Moves a session to its next token, only if the token presented is its current one. Any other token of the
-     * session is one that was already used: a copy, possibly stolen, so the whole session is revoked.
+     * Moves a session to its next token, only if the token presented is its current one. Any other
+     * token of the session is one that was already used: a copy, possibly stolen, so the whole
+     * session is revoked.
      */
     private static final RedisScript<Long> ROTATE =
             RedisScript.of(
@@ -41,7 +43,10 @@ public class RefreshSessions {
         redis.opsForValue().set(RedisKeys.refreshSession(session), tokenId, ttl);
     }
 
-    /** Whether the session moved to its next token; if not, the token was used before, and the session is revoked. */
+    /**
+     * Whether the session moved to its next token; if not, the token was used before, and the
+     * session is revoked.
+     */
     public boolean rotate(String session, String tokenId, String nextTokenId, Duration ttl) {
         Long rotated =
                 redis.execute(

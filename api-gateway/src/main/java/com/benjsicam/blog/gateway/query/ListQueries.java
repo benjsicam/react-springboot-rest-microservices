@@ -13,9 +13,9 @@ import tools.jackson.databind.node.JsonNodeFactory;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * Builds the queries of the lists and counts that the microservices answer (see commons.proto's Query): the filters
- * of the request, its search and its order, with the API's field names mapped to the services' own (such as
- * {@code authorId} to {@code author}), and its page.
+ * Builds the queries of the lists and counts that the microservices answer (see commons.proto's
+ * Query): the filters of the request, its search and its order, with the API's field names mapped
+ * to the services' own (such as {@code authorId} to {@code author}), and its page.
  */
 public final class ListQueries {
 
@@ -26,7 +26,9 @@ public final class ListQueries {
 
     private ListQueries() {}
 
-    /** The page arguments of a list: forward with first and after, or backward with last and before. */
+    /**
+     * The page arguments of a list: forward with first and after, or backward with last and before.
+     */
     public record Page(Integer first, Integer last, String before, String after) {}
 
     /** A search of a text field, case-insensitive; {@code null} for no search. */
@@ -88,8 +90,8 @@ public final class ListQueries {
     }
 
     /**
-     * An order, with its fields renamed, and each object of several fields split into objects of one field, in
-     * order, as the services read them; empty for no order.
+     * An order, with its fields renamed, and each object of several fields split into objects of
+     * one field, in order, as the services read them; empty for no order.
      */
     public static String orderBy(JsonNode orderBy, Map<String, String> names) {
         if (orderBy == null || orderBy.isEmpty()) {

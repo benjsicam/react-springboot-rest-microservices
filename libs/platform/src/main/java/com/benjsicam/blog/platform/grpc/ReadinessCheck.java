@@ -1,8 +1,9 @@
 package com.benjsicam.blog.platform.grpc;
 
 /**
- * Whether a dependency the service cannot serve without (its database, OpenSearch) answers. The gRPC health check
- * reports the service ready only when every check passes (see {@link GrpcHealthService}).
+ * Whether a dependency the service cannot serve without (its database, OpenSearch) answers. The
+ * gRPC health check reports the service ready only when every check passes (see {@link
+ * GrpcHealthService}).
  */
 @FunctionalInterface
 public interface ReadinessCheck {

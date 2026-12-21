@@ -24,21 +24,22 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.types.Expiration;
 
 /**
- * A read-through cache of records by id, in Redis, shared by every replica of the service. Records are kept as the
- * JSON of their protobuf message, under {@code <service>:<entity>:v1:<id>}.
+ * A read-through cache of records by id, in Redis, shared by every replica of the service. Records
+ * are kept as the JSON of their protobuf message, under {@code <service>:<entity>:v1:<id>}.
  *
- * <p>Reads fail open: when Redis is down or slow, they read the database. Writes that change or delete cached records
- * fail closed: they first mark the records in Redis ({@link #WRITE_GUARD}) and do not happen when they cannot, so that
- * a record is never cached older than its last write, whichever replica wrote it. While a record is marked, reads go
- * to the database and do not cache it.
+ * <p>Reads fail open: when Redis is down or slow, they read the database. Writes that change or
+ * delete cached records fail closed: they first mark the records in Redis ({@link #WRITE_GUARD})
+ * and do not happen when they cannot, so that a record is never cached older than its last write,
+ * whichever replica wrote it. While a record is marked, reads go to the database and do not cache
+ * it.
  */
 public class EntityCache {
 
     /**
-     * How long, after a write starts and again once it ends, the written records are not cached again: longer than a
-     * write or a read of the database can take (PgBouncer queues a query for 30 seconds at most), so that a read that
-     * started before the write cannot cache what it read once the write is done, even if the renewal after the write
-     * fails.
+     * How long, after a write starts and again once it ends, the written records are not cached
+     * again: longer than a write or a read of the database can take (PgBouncer queues a query for
+     * 30 seconds at most), so that a read that started before the write cannot cache what it read
+     * once the write is done, even if the renewal after the write fails.
      */
     public static final Duration WRITE_GUARD = Duration.ofSeconds(60);
 
@@ -46,8 +47,7 @@ public class EntityCache {
     private static final String GUARD_VALUE = "";
 
     // Part of every key: a change to what is cached changes it, so that replicas of two versions
-    // never read each
-    // other's records during a rollout
+    // never read each other's records during a rollout
     private static final String KEY_VERSION = "v1";
 
     private static final Logger log = LoggerFactory.getLogger(EntityCache.class);
@@ -71,8 +71,8 @@ public class EntityCache {
     }
 
     /**
-     * The cached record of the entity with this id, or else the one {@code load} reads, which is then cached unless it
-     * is missing or being written.
+     * The cached record of the entity with this id, or else the one {@code load} reads, which is
+     * then cached unless it is missing or being written.
      */
     public <M extends Message> Optional<M> read(
             String entity,
@@ -91,8 +91,9 @@ public class EntityCache {
     }
 
     /**
-     * The records of these ids: those the cache holds, and the others from one call to {@code load}, which are then
-     * cached unless they are being written. Records that do not exist are left out. In no particular order.
+     * The records of these ids: those the cache holds, and the others from one call to {@code
+     * load}, which are then cached unless they are being written. Records that do not exist are
+     * left out. In no particular order.
      */
     public <M extends Message> List<M> readMany(
             String entity,
@@ -140,9 +141,9 @@ public class EntityCache {
     }
 
     /**
-     * Runs a write that changes or deletes the records of these ids, and uncaches them. The write does not run if they
-     * cannot be uncached: {@link CacheUnavailableException}. The write should commit before it returns, so that the
-     * second guard covers the reads that started during it.
+     * Runs a write that changes or deletes the records of these ids, and uncaches them. The write
+     * does not run if they cannot be uncached: {@link CacheUnavailableException}. The write should
+     * commit before it returns, so that the second guard covers the reads that started during it.
      */
     public <R> R write(String entity, Collection<String> ids, Supplier<R> write) {
         if (ids.isEmpty()) {

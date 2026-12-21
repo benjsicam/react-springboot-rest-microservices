@@ -12,18 +12,21 @@ import org.springframework.core.env.MapPropertySource;
 import org.springframework.util.StringUtils;
 
 /**
- * The database and cache settings of a service that keeps records, from the environment variables the services have
- * always read, which Spring's own properties ({@code SPRING_DATASOURCE_URL}, for instance) override:
+ * The database and cache settings of a service that keeps records, from the environment variables
+ * the services have always read, which Spring's own properties ({@code SPRING_DATASOURCE_URL}, for
+ * instance) override:
  *
  * <ul>
- *   <li>{@code DB_HOST}, {@code DB_PORT}, {@code DB_DATABASE}, {@code DB_USERNAME}, {@code DB_PASSWORD}: the database
- *       the service queries at run time, PgBouncer when it is in front of PostgreSQL.
- *   <li>{@code DB_DIRECT_HOST}, {@code DB_DIRECT_PORT}: PostgreSQL itself, for the migrations, which must bypass a
- *       transaction-mode pooler. Without them, migrations use the run-time database.
- *   <li>{@code DB_SCHEMA}: the schema of the service's tables ({@code public}). {@code DB_MIGRATE}: whether the service
- *       applies its migrations when it starts ({@code true}).
- *   <li>{@code REDIS_HOST}, {@code REDIS_PORT}, {@code REDIS_PASSWORD}: the read cache. {@code CACHE_TTL_SECONDS}: how
- *       long a record stays cached (300).
+ *   <li>{@code DB_HOST}, {@code DB_PORT}, {@code DB_DATABASE}, {@code DB_USERNAME}, {@code
+ *       DB_PASSWORD}: the database the service queries at run time, PgBouncer when it is in front
+ *       of PostgreSQL.
+ *   <li>{@code DB_DIRECT_HOST}, {@code DB_DIRECT_PORT}: PostgreSQL itself, for the migrations,
+ *       which must bypass a transaction-mode pooler. Without them, migrations use the run-time
+ *       database.
+ *   <li>{@code DB_SCHEMA}: the schema of the service's tables ({@code public}). {@code DB_MIGRATE}:
+ *       whether the service applies its migrations when it starts ({@code true}).
+ *   <li>{@code REDIS_HOST}, {@code REDIS_PORT}, {@code REDIS_PASSWORD}: the read cache. {@code
+ *       CACHE_TTL_SECONDS}: how long a record stays cached (300).
  * </ul>
  */
 public class DataEnvironmentPostProcessor implements EnvironmentPostProcessor, Ordered {

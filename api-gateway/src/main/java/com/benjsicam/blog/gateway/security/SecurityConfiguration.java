@@ -38,9 +38,10 @@ import org.springframework.web.filter.CorsFilter;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
 /**
- * The security of the API, in the order a request meets it: security headers, credentialed CORS for the allowed
- * origins only, CSRF prevention, the body size limit, the access token cookie, and the endpoints that need a signed-in
- * user. There are no server-side sessions: each request is signed in by its cookie.
+ * The security of the API, in the order a request meets it: security headers, credentialed CORS for
+ * the allowed origins only, CSRF prevention, the body size limit, the access token cookie, and the
+ * endpoints that need a signed-in user. There are no server-side sessions: each request is signed
+ * in by its cookie.
  */
 @Configuration(proxyBeanMethods = false)
 public class SecurityConfiguration {
@@ -125,7 +126,10 @@ public class SecurityConfiguration {
         return http.build();
     }
 
-    /** A request the firewall refuses, such as one with an encoded slash in its path, is a bad request. */
+    /**
+     * A request the firewall refuses, such as one with an encoded slash in its path, is a bad
+     * request.
+     */
     @Bean
     RequestRejectedHandler requestRejectedHandler() {
         return new HttpStatusRequestRejectedHandler();
@@ -145,9 +149,10 @@ public class SecurityConfiguration {
     }
 
     /**
-     * Credentialed CORS for the allowed origins only. A request from any other origin gets no CORS headers, so that
-     * the browser refuses to share the response, but is answered: it may come from a proxy in front of the gateway
-     * that serves the web app on its own origin, or from no browser at all.
+     * Credentialed CORS for the allowed origins only. A request from any other origin gets no CORS
+     * headers, so that the browser refuses to share the response, but is answered: it may come from
+     * a proxy in front of the gateway that serves the web app on its own origin, or from no browser
+     * at all.
      */
     static CorsFilter corsFilter(List<String> origins) {
         CorsConfiguration cors = new CorsConfiguration();
@@ -170,7 +175,10 @@ public class SecurityConfiguration {
         return filter;
     }
 
-    /** Refuses only the preflights of other origins: their other requests are answered without CORS headers. */
+    /**
+     * Refuses only the preflights of other origins: their other requests are answered without CORS
+     * headers.
+     */
     static final class SharingCorsProcessor extends DefaultCorsProcessor {
 
         @Override

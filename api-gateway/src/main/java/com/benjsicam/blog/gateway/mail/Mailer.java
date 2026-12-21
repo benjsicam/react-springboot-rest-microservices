@@ -15,13 +15,17 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Sends mails through mailer-svc, without holding up or failing what the user did: a mail that cannot be sent (the
- * mailer or the SMTP server is down, slow or refuses it) is logged, and the user's action stands.
+ * Sends mails through mailer-svc, without holding up or failing what the user did: a mail that
+ * cannot be sent (the mailer or the SMTP server is down, slow or refuses it) is logged, and the
+ * user's action stands.
  */
 @Component
 public class Mailer {
 
-    /** The mails the gateway sends, each with the data its template reads (see mailer-svc's templates). */
+    /**
+     * The mails the gateway sends, each with the data its template reads (see mailer-svc's
+     * templates).
+     */
     public enum Template {
         WELCOME("welcome"),
         PASSWORD_CHANGED("password-changed"),
@@ -57,10 +61,10 @@ public class Mailer {
     }
 
     /**
-     * Starts sending a mail and returns at once, with the request's id and trace carried over. The future, which
-     * callers need not wait for, completes once the mail is sent or the failure logged; it never fails. Neither the
-     * address nor the data is logged: they are personal, and a password reset link in the data would let anyone
-     * reading the logs take over the account.
+     * Starts sending a mail and returns at once, with the request's id and trace carried over. The
+     * future, which callers need not wait for, completes once the mail is sent or the failure
+     * logged; it never fails. Neither the address nor the data is logged: they are personal, and a
+     * password reset link in the data would let anyone reading the logs take over the account.
      */
     public CompletableFuture<Void> send(Template template, String to, Map<String, ?> data) {
         return CompletableFuture.runAsync(() -> deliver(template, to, data), executor)

@@ -7,8 +7,9 @@ import java.util.List;
 import org.hibernate.validator.constraints.UUID;
 
 /**
- * The filters of the {@code where} inputs, one per type of field. They mirror Prisma Client's, and are passed through
- * to the microservices as they are, which translate them into SQL. Here they only check what a client sent.
+ * The filters of the {@code where} inputs, one per type of field. They mirror Prisma Client's, and
+ * are passed through to the microservices as they are, which translate them into SQL. Here they
+ * only check what a client sent.
  */
 public final class Filters {
 

@@ -12,12 +12,18 @@ import tools.jackson.databind.exc.InvalidFormatException;
 import tools.jackson.databind.exc.MismatchedInputException;
 import tools.jackson.databind.exc.UnrecognizedPropertyException;
 
-/** The messages of invalid parameters and bodies, one per problem, each naming the field it is about. */
+/**
+ * The messages of invalid parameters and bodies, one per problem, each naming the field it is
+ * about.
+ */
 public final class ValidationMessages {
 
     private ValidationMessages() {}
 
-    /** The message of a field that failed validation or conversion, such as "first must be an integer". */
+    /**
+     * The message of a field that failed validation or conversion, such as "first must be an
+     * integer".
+     */
     public static String of(ObjectError error) {
         if (!(error instanceof FieldError fieldError)) {
             return error.getDefaultMessage();
@@ -43,8 +49,9 @@ public final class ValidationMessages {
     }
 
     /**
-     * The message of a JSON value of the wrong shape: an unknown property, a value of the wrong type, or JSON that is
-     * not valid. {@code prefix} names the parameter the JSON came in ("where"), or is empty for a body.
+     * The message of a JSON value of the wrong shape: an unknown property, a value of the wrong
+     * type, or JSON that is not valid. {@code prefix} names the parameter the JSON came in
+     * ("where"), or is empty for a body.
      */
     public static String of(JacksonException error, String prefix) {
         String path = path(error, prefix);

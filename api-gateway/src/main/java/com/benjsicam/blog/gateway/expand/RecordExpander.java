@@ -15,9 +15,9 @@ import java.util.Map;
 import org.springframework.stereotype.Component;
 
 /**
- * Embeds the related records that a request asks for ({@code expand}) in the records it answers with. The related
- * records of a whole page are looked up together: the authors of a page of 100 posts take one call to the users
- * service, not one per post (the N+1 problem).
+ * Embeds the related records that a request asks for ({@code expand}) in the records it answers
+ * with. The related records of a whole page are looked up together: the authors of a page of 100
+ * posts take one call to the users service, not one per post (the N+1 problem).
  */
 @Component
 public class RecordExpander {

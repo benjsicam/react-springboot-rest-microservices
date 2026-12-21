@@ -13,12 +13,17 @@ import java.util.Date;
 import java.util.Map;
 import tools.jackson.databind.JsonNode;
 
-/** JWTs made by hand, as an older gateway or an attacker would, and the claims of the gateway's own. */
+/**
+ * JWTs made by hand, as an older gateway or an attacker would, and the claims of the gateway's own.
+ */
 public final class Tokens {
 
     private Tokens() {}
 
-    /** A token signed with a secret, valid for an hour, with the gateway's issuer and audience and these claims. */
+    /**
+     * A token signed with a secret, valid for an hour, with the gateway's issuer and audience and
+     * these claims.
+     */
     public static String sign(String secret, String subject, Map<String, Object> claims) {
         Instant now = Instant.now();
         JWTClaimsSet.Builder builder =

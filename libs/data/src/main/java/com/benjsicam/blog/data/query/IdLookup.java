@@ -8,9 +8,10 @@ import java.util.Set;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Tells apart the findMany calls that only look records up by id, as the gateway's embedding of related records does:
- * the where argument is exactly {@code {"id": {"in": [...]}}}, without select, orderBy or cursor, and the page holds
- * every id. Such a call can be answered from the cache.
+ * Tells apart the findMany calls that only look records up by id, as the gateway's embedding of
+ * related records does: the where argument is exactly {@code {"id": {"in": [...]}}}, without
+ * select, orderBy or cursor, and the page holds every id. Such a call can be answered from the
+ * cache.
  */
 public final class IdLookup {
 

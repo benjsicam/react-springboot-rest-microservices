@@ -19,23 +19,28 @@ import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Turns a Prisma where input into a JPA predicate, with Prisma's semantics, for the fields of one entity:
+ * Turns a Prisma where input into a JPA predicate, with Prisma's semantics, for the fields of one
+ * entity:
  *
  * <ul>
- *   <li>{@code AND}, {@code OR} and {@code NOT}, each an object or a list of them ({@code NOT} of a list: none of
- *       them holds);
- *   <li>a field compared to a value ({@code {"title": "x"}}), to null ({@code IS NULL}), or to a filter object:
- *       {@code equals}, {@code in}, {@code notIn}, {@code lt}, {@code lte}, {@code gt}, {@code gte}, {@code not} for
- *       every type but booleans (which take {@code equals} and {@code not}), and {@code contains},
- *       {@code startsWith}, {@code endsWith} and {@code mode: "insensitive"} for strings.
+ *   <li>{@code AND}, {@code OR} and {@code NOT}, each an object or a list of them ({@code NOT} of a
+ *       list: none of them holds);
+ *   <li>a field compared to a value ({@code {"title": "x"}}), to null ({@code IS NULL}), or to a
+ *       filter object: {@code equals}, {@code in}, {@code notIn}, {@code lt}, {@code lte}, {@code
+ *       gt}, {@code gte}, {@code not} for every type but booleans (which take {@code equals} and
+ *       {@code not}), and {@code contains}, {@code startsWith}, {@code endsWith} and {@code mode:
+ *       "insensitive"} for strings.
  * </ul>
  *
- * Any other field, operator or value type is an invalid query. As in SQL (and Prisma), a filter on a value never
- * matches a null field, {@code not} included.
+ * Any other field, operator or value type is an invalid query. As in SQL (and Prisma), a filter on
+ * a value never matches a null field, {@code not} included.
  */
 public final class WhereTranslator {
 
-    /** How deep filters may nest: the gateway allows 10 levels, and this keeps a crafted query off the stack. */
+    /**
+     * How deep filters may nest: the gateway allows 10 levels, and this keeps a crafted query off
+     * the stack.
+     */
     static final int MAX_DEPTH = 32;
 
     private static final char ESCAPE = '\\';
@@ -46,7 +51,9 @@ public final class WhereTranslator {
         this.fields = fields;
     }
 
-    /** The predicate of a where input, which matches every record when the input is null or empty. */
+    /**
+     * The predicate of a where input, which matches every record when the input is null or empty.
+     */
     public Predicate toPredicate(@Nullable JsonNode where, Root<?> root, CriteriaBuilder cb) {
         if (where == null || where.isNull()) {
             return cb.conjunction();
@@ -271,7 +278,9 @@ public final class WhereTranslator {
         }
     }
 
-    /** A UUID that a query names: one that is not a UUID is invalid data, as the database would say. */
+    /**
+     * A UUID that a query names: one that is not a UUID is invalid data, as the database would say.
+     */
     public static UUID toUuid(String value) {
         try {
             return UUID.fromString(value);

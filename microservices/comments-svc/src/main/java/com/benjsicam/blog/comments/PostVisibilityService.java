@@ -25,9 +25,10 @@ public class PostVisibilityService {
     }
 
     /**
-     * In batches, each uncaching the comments it changes; a changed comment no longer matches, so the loop ends once
-     * none is left. Each is written only if its version is still the one read, so that an edit in between keeps its
-     * updatedAt; such a comment still differs, and the next batch takes it again. Returns how many changed.
+     * In batches, each uncaching the comments it changes; a changed comment no longer matches, so
+     * the loop ends once none is left. Each is written only if its version is still the one read,
+     * so that an edit in between keeps its updatedAt; such a comment still differs, and the next
+     * batch takes it again. Returns how many changed.
      */
     public int setPostVisibility(UUID post, boolean draft, UUID author) {
         int updated = 0;

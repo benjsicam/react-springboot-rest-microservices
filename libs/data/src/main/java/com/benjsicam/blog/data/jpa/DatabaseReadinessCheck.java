@@ -13,8 +13,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 /**
- * Ready when the database answers a query within a few seconds, which a probe can wait for: waiting for a connection
- * from a busy pool (or PgBouncer) counts.
+ * Ready when the database answers a query within a few seconds, which a probe can wait for: waiting
+ * for a connection from a busy pool (or PgBouncer) counts.
  */
 public class DatabaseReadinessCheck implements ReadinessCheck {
 

@@ -7,8 +7,9 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 
 /**
- * The timestamps of records: to the millisecond, as the gateway and the web app read them, and written as ISO-8601
- * UTC strings with milliseconds ({@code 2026-12-21T10:15:30.120Z}), as JavaScript's {@code toISOString} writes them.
+ * The timestamps of records: to the millisecond, as the gateway and the web app read them, and
+ * written as ISO-8601 UTC strings with milliseconds ({@code 2026-12-21T10:15:30.120Z}), as
+ * JavaScript's {@code toISOString} writes them.
  */
 public final class Timestamps {
 

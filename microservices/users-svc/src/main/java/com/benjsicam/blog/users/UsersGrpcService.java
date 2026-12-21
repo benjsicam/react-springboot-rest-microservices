@@ -23,8 +23,9 @@ import java.util.Set;
 import org.springframework.grpc.server.service.GrpcService;
 
 /**
- * The UsersService: Prisma-style queries and writes on the users. The gateway checks who may do what; this service
- * keeps the accounts, and never sends a password hash unless the caller selects it.
+ * The UsersService: Prisma-style queries and writes on the users. The gateway checks who may do
+ * what; this service keeps the accounts, and never sends a password hash unless the caller selects
+ * it.
  */
 @GrpcService
 public class UsersGrpcService extends UsersServiceGrpc.UsersServiceImplBase {

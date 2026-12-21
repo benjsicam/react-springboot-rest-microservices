@@ -12,18 +12,19 @@ import org.springframework.core.env.MapPropertySource;
 import org.springframework.util.StringUtils;
 
 /**
- * The defaults every service of the blog shares, which its own configuration and the environment can override, and
- * the environment variables the services have always read:
+ * The defaults every service of the blog shares, which its own configuration and the environment
+ * can override, and the environment variables the services have always read:
  *
  * <ul>
- *   <li>{@code LOG_FORMAT}: {@code json} (the default), one JSON object per line on stdout (Elastic Common Schema), or
- *       {@code pretty} for a terminal.
- *   <li>{@code LOG_LEVEL}: {@code trace}, {@code debug}, {@code info} (the default), {@code warn}, {@code error},
- *       {@code fatal} or {@code silent}.
- *   <li>{@code GRPC_HOST} and {@code GRPC_PORT}: where a microservice serves gRPC ({@code 0.0.0.0:50051} by default).
+ *   <li>{@code LOG_FORMAT}: {@code json} (the default), one JSON object per line on stdout (Elastic
+ *       Common Schema), or {@code pretty} for a terminal.
+ *   <li>{@code LOG_LEVEL}: {@code trace}, {@code debug}, {@code info} (the default), {@code warn},
+ *       {@code error}, {@code fatal} or {@code silent}.
+ *   <li>{@code GRPC_HOST} and {@code GRPC_PORT}: where a microservice serves gRPC ({@code
+ *       0.0.0.0:50051} by default).
  *   <li>{@code SERVICE_VERSION} and {@code DEPLOYMENT_ENVIRONMENT}: the {@code service.version} and
- *       {@code deployment.environment.name} of the spans. OpenTelemetry's own {@code OTEL_*} variables are mapped by
- *       Spring Boot.
+ *       {@code deployment.environment.name} of the spans. OpenTelemetry's own {@code OTEL_*}
+ *       variables are mapped by Spring Boot.
  * </ul>
  */
 public class PlatformEnvironmentPostProcessor implements EnvironmentPostProcessor, Ordered {
@@ -31,7 +32,10 @@ public class PlatformEnvironmentPostProcessor implements EnvironmentPostProcesso
     /** The name of the property source this adds, last, so that anything else wins over it. */
     public static final String PROPERTY_SOURCE_NAME = "blogPlatformDefaults";
 
-    /** The service.namespace of every service of the application, which groups them in a trace viewer. */
+    /**
+     * The service.namespace of every service of the application, which groups them in a trace
+     * viewer.
+     */
     public static final String SERVICE_NAMESPACE = "react-springboot-rest-microservices";
 
     private static final String RESOURCE_ATTRIBUTES =
@@ -62,8 +66,8 @@ public class PlatformEnvironmentPostProcessor implements EnvironmentPostProcesso
         }
 
         // Every trace that starts is kept, unless OTEL_TRACES_SAMPLER_ARG says otherwise: the ratio
-        // applies where a
-        // trace starts, at the gateway, and the microservices follow their caller's decision
+        // applies where a trace starts, at the gateway, and the microservices follow their caller's
+        // decision
         defaults.put("management.tracing.sampling.probability", "1.0");
         // Only spans go over OTLP: logs go to stdout, and no metrics are pushed (the collector
         // takes traces only)
@@ -81,7 +85,9 @@ public class PlatformEnvironmentPostProcessor implements EnvironmentPostProcesso
                 .addLast(new MapPropertySource(PROPERTY_SOURCE_NAME, defaults));
     }
 
-    /** After Spring Boot has read the configuration files, so that the active profiles are known. */
+    /**
+     * After Spring Boot has read the configuration files, so that the active profiles are known.
+     */
     @Override
     public int getOrder() {
         return Ordered.LOWEST_PRECEDENCE;

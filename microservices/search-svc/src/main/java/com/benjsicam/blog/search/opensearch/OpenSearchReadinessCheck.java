@@ -5,8 +5,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Ready when OpenSearch answers, since searches fail without it. Liveness does not ask it (see the platform's health
- * service), so an OpenSearch outage takes pods out of rotation instead of restarting them.
+ * Ready when OpenSearch answers, since searches fail without it. Liveness does not ask it (see the
+ * platform's health service), so an OpenSearch outage takes pods out of rotation instead of
+ * restarting them.
  */
 public class OpenSearchReadinessCheck implements ReadinessCheck {
 

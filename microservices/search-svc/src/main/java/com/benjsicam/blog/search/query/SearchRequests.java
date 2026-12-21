@@ -19,8 +19,8 @@ import org.opensearch.client.opensearch.core.SearchRequest;
 import org.opensearch.client.opensearch.core.search.HighlightField;
 
 /**
- * The OpenSearch search of a query: what it may find (the filters), how it matches (the query), how the hits are
- * ordered and paged, and the highlights of each.
+ * The OpenSearch search of a query: what it may find (the filters), how it matches (the query), how
+ * the hits are ordered and paged, and the highlights of each.
  */
 public final class SearchRequests {
 
@@ -80,7 +80,10 @@ public final class SearchRequests {
         });
     }
 
-    /** What a query may find: drafts, and the comments on them, only for their owner; then its own filters. */
+    /**
+     * What a query may find: drafts, and the comments on them, only for their owner; then its own
+     * filters.
+     */
     private static List<Query> filters(SearchQuery query) {
         List<Query> visible = new ArrayList<>();
         visible.add(term("draft", FieldValue.FALSE));
@@ -118,9 +121,9 @@ public final class SearchRequests {
     }
 
     /**
-     * How a query matches: every word, in any of the fields, as written (stemmed: "posts" finds "post"), and "a phrase"
-     * exactly. A query without operators also matches its words with a typo or two forgiven, and its last word as the
-     * start of one, as the user types it.
+     * How a query matches: every word, in any of the fields, as written (stemmed: "posts" finds
+     * "post"), and "a phrase" exactly. A query without operators also matches its words with a typo
+     * or two forgiven, and its last word as the start of one, as the user types it.
      */
     private static List<Query> matches(String text) {
         List<Query> should = new ArrayList<>();
@@ -165,8 +168,8 @@ public final class SearchRequests {
     }
 
     /**
-     * Whether a query uses the syntax of simple_query_string ("phrase", -word, either|or, prefix*, (...)): it is then
-     * taken as written, without forgiving typos.
+     * Whether a query uses the syntax of simple_query_string ("phrase", -word, either|or, prefix*,
+     * (...)): it is then taken as written, without forgiving typos.
      */
     static boolean hasOperators(String text) {
         return OPERATORS.matcher(text).find()

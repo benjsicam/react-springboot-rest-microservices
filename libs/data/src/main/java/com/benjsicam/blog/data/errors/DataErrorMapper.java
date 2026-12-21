@@ -15,10 +15,11 @@ import org.springframework.dao.QueryTimeoutException;
 import org.springframework.transaction.CannotCreateTransactionException;
 
 /**
- * The gRPC statuses of the errors a service that keeps records can end a call with: invalid queries and data are
- * INVALID_ARGUMENT, a missing record NOT_FOUND, a duplicate ALREADY_EXISTS, a conflicting change ABORTED, and a
- * database (or cache) that cannot be reached UNAVAILABLE. Database errors are told apart by their SQLSTATE, wherever
- * JDBC, Hibernate or Spring wrapped them.
+ * The gRPC statuses of the errors a service that keeps records can end a call with: invalid queries
+ * and data are INVALID_ARGUMENT, a missing record NOT_FOUND, a duplicate ALREADY_EXISTS, a
+ * conflicting change ABORTED, and a database (or cache) that cannot be reached UNAVAILABLE.
+ * Database errors are told apart by their SQLSTATE, wherever JDBC, Hibernate or Spring wrapped
+ * them.
  */
 public class DataErrorMapper implements GrpcErrorMapper {
 
@@ -54,7 +55,10 @@ public class DataErrorMapper implements GrpcErrorMapper {
         return Optional.empty();
     }
 
-    /** The status of a database error, by its SQLSTATE (https://www.postgresql.org/docs/current/errcodes-appendix.html). */
+    /**
+     * The status of a database error, by its SQLSTATE
+     * (https://www.postgresql.org/docs/current/errcodes-appendix.html).
+     */
     static Optional<Status> bySqlState(String sqlState) {
         switch (sqlState) {
             case "23505":

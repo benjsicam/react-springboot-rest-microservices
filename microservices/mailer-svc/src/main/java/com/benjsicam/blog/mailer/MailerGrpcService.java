@@ -7,8 +7,8 @@ import io.grpc.stub.StreamObserver;
 import org.springframework.grpc.server.service.GrpcService;
 
 /**
- * The MailerService: renders a template with its data (JSON) and sends it to one address. Neither the address nor the
- * data is logged.
+ * The MailerService: renders a template with its data (JSON) and sends it to one address. Neither
+ * the address nor the data is logged.
  */
 @GrpcService
 public class MailerGrpcService extends MailerServiceGrpc.MailerServiceImplBase {

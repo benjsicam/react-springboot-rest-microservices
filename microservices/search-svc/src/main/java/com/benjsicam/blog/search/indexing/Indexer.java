@@ -27,12 +27,14 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.SmartLifecycle;
 
 /**
- * Keeps the index up to date with the services' records: it reads each service's feed in order, indexes the records
- * that changed, and acknowledges the changes it indexed, so that the feed keeps any it did not.
+ * Keeps the index up to date with the services' records: it reads each service's feed in order,
+ * indexes the records that changed, and acknowledges the changes it indexed, so that the feed keeps
+ * any it did not.
  *
- * <p>A feed is read every poll interval while it is idle, at once again while it has a backlog, and after a growing
- * pause, up to {@link #MAX_BACKOFF}, while it or OpenSearch fails. Indexing runs in the background, from when the
- * application has started: searches are answered while the index fills.
+ * <p>A feed is read every poll interval while it is idle, at once again while it has a backlog, and
+ * after a growing pause, up to {@link #MAX_BACKOFF}, while it or OpenSearch fails. Indexing runs in
+ * the background, from when the application has started: searches are answered while the index
+ * fills.
  */
 public class Indexer implements SmartLifecycle {
 
@@ -54,8 +56,8 @@ public class Indexer implements SmartLifecycle {
     private final ReentrantLock lock = new ReentrantLock();
 
     /**
-     * While a new version of the index fills, the last change that the fill queued in each feed that has not passed it
-     * yet.
+     * While a new version of the index fills, the last change that the fill queued in each feed
+     * that has not passed it yet.
      */
     private Map<RecordType, Long> filling = new EnumMap<>(RecordType.class);
 
@@ -103,7 +105,10 @@ public class Indexer implements SmartLifecycle {
         return runner != null && runner.isAlive();
     }
 
-    /** Indexes until stopped. It prepares the index first, retrying until OpenSearch and the feeds answer. */
+    /**
+     * Indexes until stopped. It prepares the index first, retrying until OpenSearch and the feeds
+     * answer.
+     */
     void run() {
         Duration backoff = interval;
         while (true) {
@@ -132,8 +137,9 @@ public class Indexer implements SmartLifecycle {
     }
 
     /**
-     * Prepares the index (see {@link SearchIndex#prepare}) and, when its version is to be filled, queues every record of
-     * every feed again. A fill that a restart interrupted starts over: indexing a record twice changes nothing.
+     * Prepares the index (see {@link SearchIndex#prepare}) and, when its version is to be filled,
+     * queues every record of every feed again. A fill that a restart interrupted starts over:
+     * indexing a record twice changes nothing.
      */
     void prepare() {
         lock.lock();
@@ -272,8 +278,8 @@ public class Indexer implements SmartLifecycle {
     }
 
     /**
-     * Records that a feed's oldest pending change is now {@code lowest} (0 for none), and promotes the index once every
-     * feed is past the changes its fill queued.
+     * Records that a feed's oldest pending change is now {@code lowest} (0 for none), and promotes
+     * the index once every feed is past the changes its fill queued.
      */
     private void passed(RecordType type, long lowest) {
         lock.lock();
@@ -300,7 +306,10 @@ public class Indexer implements SmartLifecycle {
         }
     }
 
-    /** Whether the index is filling: whether some feed has yet to pass the changes that its fill queued. */
+    /**
+     * Whether the index is filling: whether some feed has yet to pass the changes that its fill
+     * queued.
+     */
     boolean isFilling() {
         lock.lock();
         try {

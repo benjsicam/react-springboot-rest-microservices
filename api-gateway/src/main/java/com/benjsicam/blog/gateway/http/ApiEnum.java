@@ -5,8 +5,8 @@ import java.util.Arrays;
 import java.util.stream.Collectors;
 
 /**
- * An enum of the API, whose values are written in JSON and in query strings as the API names them ({@code author},
- * {@code newest}), not as the Java constants are named.
+ * An enum of the API, whose values are written in JSON and in query strings as the API names them
+ * ({@code author}, {@code newest}), not as the Java constants are named.
  */
 public interface ApiEnum {
 

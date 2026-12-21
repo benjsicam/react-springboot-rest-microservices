@@ -18,7 +18,10 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
-/** Posts and comments: writing them, the drafts only their author reads, deleting, limits and expansion. */
+/**
+ * Posts and comments: writing them, the drafts only their author reads, deleting, limits and
+ * expansion.
+ */
 class PostsCommentsE2eIT extends E2eTestBase {
 
     private static final String JANE = "jane@example.com";
@@ -398,8 +401,7 @@ class PostsCommentsE2eIT extends E2eTestBase {
             JsonNode post = write(author, "Published", true);
             String postId = post.path("id").asString();
             // Created between the hiding of the post's comments and the post's change, by someone
-            // who found it
-            // published
+            // who found it published
             posts.hooks.runOnce(
                     "update",
                     () ->

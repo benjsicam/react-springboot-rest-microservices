@@ -10,7 +10,10 @@ import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Checks a request to send a mail: INVALID_ARGUMENT, with a message for the caller, when it is not one. */
+/**
+ * Checks a request to send a mail: INVALID_ARGUMENT, with a message for the caller, when it is not
+ * one.
+ */
 public final class MailRequests {
 
     static final String UNKNOWN_TEMPLATE = "Unknown template.";
@@ -49,8 +52,8 @@ public final class MailRequests {
     }
 
     /**
-     * The context of a template: its fields, taken from the data. Fields the template does not declare are dropped, so
-     * that nothing but its own fields reaches it.
+     * The context of a template: its fields, taken from the data. Fields the template does not
+     * declare are dropped, so that nothing but its own fields reaches it.
      */
     private static Map<String, Object> context(MailTemplate template, JsonNode data) {
         Map<String, Object> context = new LinkedHashMap<>();

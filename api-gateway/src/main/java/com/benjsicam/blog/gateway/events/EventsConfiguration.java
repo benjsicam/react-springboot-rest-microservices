@@ -17,8 +17,9 @@ import tools.jackson.databind.json.JsonMapper;
 public class EventsConfiguration {
 
     /**
-     * Receives the events of every replica. They are handed to the streams on the thread that receives them, in
-     * order: that only queues them, each stream answers its own on a thread of its own.
+     * Receives the events of every replica. They are handed to the streams on the thread that
+     * receives them, in order: that only queues them, each stream answers its own on a thread of
+     * its own.
      */
     @Bean
     RedisMessageListenerContainer eventListenerContainer(RedisConnectionFactory connections) {

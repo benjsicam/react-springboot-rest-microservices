@@ -11,7 +11,10 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 
-/** The gateway as it runs in production: no API docs, a Content-Security-Policy, cookies over HTTPS only. */
+/**
+ * The gateway as it runs in production: no API docs, a Content-Security-Policy, cookies over HTTPS
+ * only.
+ */
 @ActiveProfiles("production")
 @TestPropertySource(properties = "TRUST_PROXY=")
 class ProductionE2eIT extends E2eTestBase {

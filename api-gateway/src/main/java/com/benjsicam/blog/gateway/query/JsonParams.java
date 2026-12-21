@@ -16,9 +16,10 @@ import tools.jackson.databind.MapperFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The query parameters that hold JSON, such as {@code where} and {@code orderBy}: parsed, bounded in depth, and
- * checked against the class of their input as strictly as a body (no unknown field, no value of the wrong type), so
- * that a mistake is answered BAD_REQUEST before any microservice is called.
+ * The query parameters that hold JSON, such as {@code where} and {@code orderBy}: parsed, bounded
+ * in depth, and checked against the class of their input as strictly as a body (no unknown field,
+ * no value of the wrong type), so that a mistake is answered BAD_REQUEST before any microservice is
+ * called.
  */
 @Component
 public class JsonParams {
@@ -39,7 +40,10 @@ public class JsonParams {
         this.validator = validator;
     }
 
-    /** An object parameter (a filter), checked against {@code type}; {@code null} when it was not sent. */
+    /**
+     * An object parameter (a filter), checked against {@code type}; {@code null} when it was not
+     * sent.
+     */
     public JsonNode object(String name, String text, Class<?> type) {
         JsonNode node = parse(name, text);
         if (node == null) {
@@ -52,7 +56,10 @@ public class JsonParams {
         return node;
     }
 
-    /** A list parameter (an order), each item checked against {@code itemType}; {@code null} when it was not sent. */
+    /**
+     * A list parameter (an order), each item checked against {@code itemType}; {@code null} when it
+     * was not sent.
+     */
     public JsonNode list(String name, String text, Class<?> itemType) {
         JsonNode node = parse(name, text);
         if (node == null) {
@@ -118,7 +125,9 @@ public class JsonParams {
         return path + "." + property + " " + violation.getMessage();
     }
 
-    /** How deep a JSON value nests: 0 for a scalar, 1 for an object or array of scalars, and so on. */
+    /**
+     * How deep a JSON value nests: 0 for a scalar, 1 for an object or array of scalars, and so on.
+     */
     static int depthOf(JsonNode node) {
         if (!node.isContainer()) {
             return 0;

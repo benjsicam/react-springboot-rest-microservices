@@ -21,7 +21,10 @@ public final class EventPayloads {
         }
     }
 
-    /** The record of an event, read into a builder of its message, such as {@code Post.newBuilder()}. */
+    /**
+     * The record of an event, read into a builder of its message, such as {@code
+     * Post.newBuilder()}.
+     */
     @SuppressWarnings("unchecked")
     public static <M extends Message> M read(String payload, Message.Builder builder) {
         try {

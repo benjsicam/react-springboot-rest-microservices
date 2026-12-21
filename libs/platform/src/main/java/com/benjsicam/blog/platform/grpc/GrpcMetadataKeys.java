@@ -11,7 +11,10 @@ public final class GrpcMetadataKeys {
     public static final Metadata.Key<String> REQUEST_ID =
             Metadata.Key.of(RequestIds.HEADER, Metadata.ASCII_STRING_MARSHALLER);
 
-    /** The id of the user making a change: posts-svc and comments-svc let only a record's author update it. */
+    /**
+     * The id of the user making a change: posts-svc and comments-svc let only a record's author
+     * update it.
+     */
     public static final Metadata.Key<String> USER =
             Metadata.Key.of("user", Metadata.ASCII_STRING_MARSHALLER);
 

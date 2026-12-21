@@ -12,8 +12,9 @@ import org.springframework.http.ResponseCookie;
 import org.springframework.web.util.WebUtils;
 
 /**
- * The cookies that carry the tokens of a session: HTTP only, so that scripts cannot read them, SameSite=Strict, so that
- * other sites cannot send them, and Secure in production. Each expires with its token.
+ * The cookies that carry the tokens of a session: HTTP only, so that scripts cannot read them,
+ * SameSite=Strict, so that other sites cannot send them, and Secure in production. Each expires
+ * with its token.
  */
 public class AuthCookies {
 

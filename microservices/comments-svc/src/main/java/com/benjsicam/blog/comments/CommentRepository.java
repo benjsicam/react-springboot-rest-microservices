@@ -27,8 +27,8 @@ public interface CommentRepository extends JpaRepository<CommentEntity, UUID> {
     List<VersionedId> findOutOfStep(UUID post, boolean draft, UUID author, Limit limit);
 
     /**
-     * Records the visibility of a comment's post, if the comment is still at this version. Its version and updatedAt
-     * stay as they are: the comment itself does not change.
+     * Records the visibility of a comment's post, if the comment is still at this version. Its
+     * version and updatedAt stay as they are: the comment itself does not change.
      */
     @Modifying
     @Query(

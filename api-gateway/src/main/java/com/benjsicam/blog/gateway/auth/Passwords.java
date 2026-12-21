@@ -8,8 +8,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /**
- * Hashes and checks passwords with bcrypt (cost 10). A password is 8 characters to 72 bytes: bcrypt reads no more
- * than 72 bytes, so a longer one is refused rather than cut short.
+ * Hashes and checks passwords with bcrypt (cost 10). A password is 8 characters to 72 bytes: bcrypt
+ * reads no more than 72 bytes, so a longer one is refused rather than cut short.
  */
 @Component
 public class Passwords {
@@ -20,7 +20,10 @@ public class Passwords {
     private final BCryptPasswordEncoder bcrypt = new BCryptPasswordEncoder(10);
     private volatile String dummyHash;
 
-    /** The bcrypt hash of a new password, or BAD_USER_INPUT for a password that is too short or too long. */
+    /**
+     * The bcrypt hash of a new password, or BAD_USER_INPUT for a password that is too short or too
+     * long.
+     */
     public String hash(String password) {
         if (password.codePointCount(0, password.length()) < MIN_CHARACTERS) {
             throw ApiError.userInput(ErrorMessages.PASSWORD_TOO_SHORT);
@@ -40,8 +43,9 @@ public class Passwords {
     }
 
     /**
-     * Checks a password against a hash of no account, for a login with an unknown email: it takes as long as a wrong
-     * password, so that the response time does not tell whether an account exists.
+     * Checks a password against a hash of no account, for a login with an unknown email: it takes
+     * as long as a wrong password, so that the response time does not tell whether an account
+     * exists.
      */
     public boolean matchesNone(String password) {
         if (dummyHash == null) {

@@ -8,9 +8,10 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
- * The fields an update changes. With an update mask, the fields it names, each set to its value in the data or, when
- * the data leaves it out, cleared: that is how a caller clears an optional field. Without one, the fields the data
- * sets. A field the record does not let an update change is invalid data.
+ * The fields an update changes. With an update mask, the fields it names, each set to its value in
+ * the data or, when the data leaves it out, cleared: that is how a caller clears an optional field.
+ * Without one, the fields the data sets. A field the record does not let an update change is
+ * invalid data.
  */
 public final class UpdateMask {
 

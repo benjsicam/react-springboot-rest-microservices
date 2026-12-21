@@ -24,13 +24,14 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
 /**
- * Signs a request in with its access token cookie: the user it names, if the token is valid, of the account's current
- * token version, and the account still exists. A request without the cookie is a visitor's; one whose token is not
- * valid is answered UNAUTHENTICATED, so that the client refreshes its session rather than reading as a visitor. A
- * failure to check (Redis or users-svc down) is not an invalid token: it fails the request as unexpected.
+ * Signs a request in with its access token cookie: the user it names, if the token is valid, of the
+ * account's current token version, and the account still exists. A request without the cookie is a
+ * visitor's; one whose token is not valid is answered UNAUTHENTICATED, so that the client refreshes
+ * its session rather than reading as a visitor. A failure to check (Redis or users-svc down) is not
+ * an invalid token: it fails the request as unexpected.
  *
- * <p>Endpoints that never need a user (auth, probes, event streams, the API docs) do not read the cookie, so that an
- * expired one cannot stand in the way of logging in again.
+ * <p>Endpoints that never need a user (auth, probes, event streams, the API docs) do not read the
+ * cookie, so that an expired one cannot stand in the way of logging in again.
  */
 public class AccessTokenFilter extends OncePerRequestFilter {
 

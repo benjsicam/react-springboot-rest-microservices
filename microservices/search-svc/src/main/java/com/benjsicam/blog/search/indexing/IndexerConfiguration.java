@@ -12,8 +12,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.grpc.client.GrpcChannelFactory;
 
 /**
- * The feeds of the services whose records are indexed (the gRPC channels users, posts and comments, whose targets are
- * USERS_SVC_URL, POSTS_SVC_URL and COMMENTS_SVC_URL), and the indexer that follows them.
+ * The feeds of the services whose records are indexed (the gRPC channels users, posts and comments,
+ * whose targets are USERS_SVC_URL, POSTS_SVC_URL and COMMENTS_SVC_URL), and the indexer that
+ * follows them.
  */
 @Configuration(proxyBeanMethods = false)
 public class IndexerConfiguration {

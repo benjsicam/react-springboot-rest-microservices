@@ -21,8 +21,9 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Calls the gateway over HTTP as the web app does: JSON bodies, the CSRF header on a request that changes data without
- * one, and the cookies the gateway set (a browser of its own: {@link #copy()} gives another with the same cookies).
+ * Calls the gateway over HTTP as the web app does: JSON bodies, the CSRF header on a request that
+ * changes data without one, and the cookies the gateway set (a browser of its own: {@link #copy()}
+ * gives another with the same cookies).
  */
 public final class Api {
 
@@ -102,7 +103,8 @@ public final class Api {
         }
 
         /**
-         * A query parameter, which may repeat: a map or list (a {@code where} or {@code orderBy}) is sent as JSON.
+         * A query parameter, which may repeat: a map or list (a {@code where} or {@code orderBy})
+         * is sent as JSON.
          */
         public Request query(String name, Object value) {
             String text =

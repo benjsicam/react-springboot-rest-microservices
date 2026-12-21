@@ -19,9 +19,10 @@ import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.web.util.UriUtils;
 
 /**
- * Refuses a query parameter that the endpoint does not take, such as {@code limit} for {@code first}, rather than
- * ignoring it: a client that misspells one learns of it at once. An endpoint takes the {@link RequestParam}s of its
- * method and the components of its {@link ParameterObject} records.
+ * Refuses a query parameter that the endpoint does not take, such as {@code limit} for {@code
+ * first}, rather than ignoring it: a client that misspells one learns of it at once. An endpoint
+ * takes the {@link RequestParam}s of its method and the components of its {@link ParameterObject}
+ * records.
  */
 public class UnknownParameterInterceptor implements HandlerInterceptor {
 

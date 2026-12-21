@@ -12,8 +12,8 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * A search feed in memory, as a service's outbox keeps it: each change queues the record's id, and a listed change
- * carries the record as it is now.
+ * A search feed in memory, as a service's outbox keeps it: each change queues the record's id, and
+ * a listed change carries the record as it is now.
  */
 public class InMemoryFeed implements FeedClient {
 

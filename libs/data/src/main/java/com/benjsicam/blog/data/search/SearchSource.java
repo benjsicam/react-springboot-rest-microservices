@@ -11,8 +11,8 @@ public interface SearchSource {
     String table();
 
     /**
-     * The records of these ids that exist, as the search index keeps them: read from the database, never from the
-     * cache, which may lag behind it.
+     * The records of these ids that exist, as the search index keeps them: read from the database,
+     * never from the cache, which may lag behind it.
      */
     List<SearchDocument> load(List<UUID> ids);
 }

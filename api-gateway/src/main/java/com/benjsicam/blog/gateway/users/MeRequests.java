@@ -19,8 +19,8 @@ public final class MeRequests {
     private MeRequests() {}
 
     /**
-     * A change of the profile: the fields it sets, a {@code null} age clearing it. A class rather than a record, so
-     * that it tells a field set to {@code null} from a field left out.
+     * A change of the profile: the fields it sets, a {@code null} age clearing it. A class rather
+     * than a record, so that it tells a field set to {@code null} from a field left out.
      */
     @Schema(name = "UpdateProfileInput")
     public static class UpdateProfileRequest {

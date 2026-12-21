@@ -34,9 +34,10 @@ import org.springframework.core.type.filter.AnnotationTypeFilter;
 import org.springframework.util.ClassUtils;
 
 /**
- * The OpenAPI document of the API, built from the code by springdoc: the routes of the controllers and the records of
- * their parameters, bodies and responses. Served with Swagger UI on /docs, and as JSON on /docs/openapi.json, outside
- * production. The web app's types are generated from it (see api-gateway/openapi.json).
+ * The OpenAPI document of the API, built from the code by springdoc: the routes of the controllers
+ * and the records of their parameters, bodies and responses. Served with Swagger UI on /docs, and
+ * as JSON on /docs/openapi.json, outside production. The web app's types are generated from it (see
+ * api-gateway/openapi.json).
  */
 @Configuration(proxyBeanMethods = false)
 public class OpenApiConfiguration {
@@ -106,7 +107,10 @@ public class OpenApiConfiguration {
                                 new Tag().name("health").description("Probes")));
     }
 
-    /** Documents what the annotations of {@code openapi} say of each endpoint: who may call it, its errors, events. */
+    /**
+     * Documents what the annotations of {@code openapi} say of each endpoint: who may call it, its
+     * errors, events.
+     */
     @Bean
     OperationCustomizer apiOperations() {
         return (operation, handler) -> {
@@ -131,8 +135,8 @@ public class OpenApiConfiguration {
     }
 
     /**
-     * Every operation can also answer 500, with an Error (added once the Error schema is in the document), and the
-     * properties that embed another schema say what they hold.
+     * Every operation can also answer 500, with an Error (added once the Error schema is in the
+     * document), and the properties that embed another schema say what they hold.
      */
     @Bean
     OpenApiCustomizer serverErrors() {
@@ -154,15 +158,17 @@ public class OpenApiConfiguration {
      * Corrects what springdoc makes of some properties of the records that are schemas:
      *
      * <ul>
-     *   <li>OpenAPI 3.0 ignores whatever sits beside a {@code $ref}, so that a property that embeds another schema, such
-     *       as a post's author, could not say what it holds. Its description goes in {@code @JsonPropertyDescription}
-     *       (as a {@code @Schema} description would become the embedded schema's own), and here into an {@code allOf}
-     *       of the one schema.
-     *   <li>A {@code minLength} of the property's {@code @Schema} wins over the one its Bean Validation constraints
-     *       imply: a password's 8 (checked in code, as it counts characters) over the 0 of {@code @Size(max = 72)}. A
-     *       {@code minLength} of 0, which says nothing, is left out.
+     *   <li>OpenAPI 3.0 ignores whatever sits beside a {@code $ref}, so that a property that embeds
+     *       another schema, such as a post's author, could not say what it holds. Its description
+     *       goes in {@code @JsonPropertyDescription} (as a {@code @Schema} description would become
+     *       the embedded schema's own), and here into an {@code allOf} of the one schema.
+     *   <li>A {@code minLength} of the property's {@code @Schema} wins over the one its Bean
+     *       Validation constraints imply: a password's 8 (checked in code, as it counts characters)
+     *       over the 0 of {@code @Size(max = 72)}. A {@code minLength} of 0, which says nothing, is
+     *       left out.
      *   <li>One of several types (the message of an Error) has no type of its own.
-     *   <li>A map (the services of Readiness) keeps its description, which springdoc gives its values.
+     *   <li>A map (the services of Readiness) keeps its description, which springdoc gives its
+     *       values.
      * </ul>
      */
     private static void refineProperties(Map<String, Schema> schemas) {

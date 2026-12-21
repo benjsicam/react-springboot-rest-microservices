@@ -27,8 +27,8 @@ import java.util.Set;
 import org.springframework.grpc.server.service.GrpcService;
 
 /**
- * The PostsService: Prisma-style queries and writes on the posts. Only a post's author may update it: the gateway sends
- * the id of the user making the change in the {@code user} metadata.
+ * The PostsService: Prisma-style queries and writes on the posts. Only a post's author may update
+ * it: the gateway sends the id of the user making the change in the {@code user} metadata.
  */
 @GrpcService
 public class PostsGrpcService extends PostsServiceGrpc.PostsServiceImplBase {

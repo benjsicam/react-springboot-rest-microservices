@@ -8,7 +8,10 @@ import org.springframework.mock.web.MockHttpServletRequest;
 
 class ClientAddressesTest {
 
-    /** A request from a peer, through proxies that appended these addresses to X-Forwarded-For (in two headers). */
+    /**
+     * A request from a peer, through proxies that appended these addresses to X-Forwarded-For (in
+     * two headers).
+     */
     private static MockHttpServletRequest request(String peer, String forwardedFor) {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setRemoteAddr(peer);

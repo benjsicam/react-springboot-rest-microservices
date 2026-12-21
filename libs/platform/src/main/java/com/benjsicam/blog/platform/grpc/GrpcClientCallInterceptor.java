@@ -13,8 +13,9 @@ import java.util.concurrent.TimeUnit;
 import org.slf4j.MDC;
 
 /**
- * Sends the request id being handled (see {@link RequestIds}) with every call to another service, and gives a call
- * that has no deadline of its own the default one, so that a service that hangs does not hold the caller forever.
+ * Sends the request id being handled (see {@link RequestIds}) with every call to another service,
+ * and gives a call that has no deadline of its own the default one, so that a service that hangs
+ * does not hold the caller forever.
  */
 public class GrpcClientCallInterceptor implements ClientInterceptor {
 

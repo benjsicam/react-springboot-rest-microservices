@@ -11,8 +11,9 @@ import java.util.UUID;
 import org.hibernate.annotations.UuidGenerator;
 
 /**
- * What every record has: a time-ordered UUID (version 7), when it was created and last updated, and a version that
- * every update increments, so that an update based on a stale read fails (ABORTED) rather than overwrites.
+ * What every record has: a time-ordered UUID (version 7), when it was created and last updated, and
+ * a version that every update increments, so that an update based on a stale read fails (ABORTED)
+ * rather than overwrites.
  */
 @MappedSuperclass
 public abstract class RecordEntity {

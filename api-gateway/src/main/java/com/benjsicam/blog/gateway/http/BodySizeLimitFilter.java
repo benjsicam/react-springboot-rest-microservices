@@ -12,8 +12,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
 /**
- * Refuses a request body over {@value #LIMIT} bytes, with PAYLOAD_TOO_LARGE: at once when its Content-Length says so,
- * or once that much of a body sent in chunks has been read.
+ * Refuses a request body over {@value #LIMIT} bytes, with PAYLOAD_TOO_LARGE: at once when its
+ * Content-Length says so, or once that much of a body sent in chunks has been read.
  */
 public class BodySizeLimitFilter extends OncePerRequestFilter {
 
