@@ -8,7 +8,6 @@ import com.benjsicam.blog.gateway.testing.FakeTable;
 import com.benjsicam.blog.proto.comment.PostVisibility;
 import com.benjsicam.blog.proto.commons.Query;
 import io.grpc.Status;
-import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -520,7 +519,6 @@ class PostsCommentsE2eIT extends E2eTestBase {
     @Nested
     class Expand {
 
-        private final String now = Instant.now().toString();
         private final List<String> userIds = ids("a", 3);
         private final List<String> postIds = ids("b", 6);
         private final List<String> commentIds = ids("c", 6);
@@ -531,17 +529,9 @@ class PostsCommentsE2eIT extends E2eTestBase {
                     .toList();
         }
 
-        private void seed(FakeTable<?> table, Map<String, Object> row) {
-            Map<String, Object> fields = new java.util.LinkedHashMap<>(row);
-            fields.putIfAbsent("createdAt", now);
-            fields.putIfAbsent("updatedAt", now);
-            fields.putIfAbsent("version", 0);
-            table.insert(fields);
-        }
-
         // Users, posts and comments, and no calls to the services yet
         @BeforeEach
-        void seed() {
+        void seedRecords() {
             for (int i = 0; i < 3; i++) {
                 seed(users.table, Map.of("id", userIds.get(i), "name", "User " + (i + 1), "email", "user" + (i + 1) + "@example.com"));
             }

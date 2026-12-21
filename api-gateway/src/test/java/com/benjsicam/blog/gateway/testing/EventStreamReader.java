@@ -1,5 +1,7 @@
 package com.benjsicam.blog.gateway.testing;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -23,11 +25,13 @@ public final class EventStreamReader implements AutoCloseable {
     /** An event: its name, its data parsed as JSON, and the stream's other fields (id, retry). */
     public record Event(String event, JsonNode data, Map<String, String> fields) {}
 
+    private final HttpClient client;
     private final HttpResponse<Stream<String>> response;
     private final BlockingQueue<String> lines = new LinkedBlockingQueue<>();
     private final CompletableFuture<Void> reading;
 
-    private EventStreamReader(HttpResponse<Stream<String>> response) {
+    private EventStreamReader(HttpClient client, HttpResponse<Stream<String>> response) {
+        this.client = client;
         this.response = response;
         this.reading = CompletableFuture.runAsync(() -> {
             try (Stream<String> body = response.body()) {
@@ -41,16 +45,31 @@ public final class EventStreamReader implements AutoCloseable {
     }
 
     public static EventStreamReader open(String url) {
+        return open(url, Map.of());
+    }
+
+    /** Opens a stream, once its response headers have come. */
+    public static EventStreamReader open(String url, Map<String, String> headers) {
         HttpClient client = HttpClient.newHttpClient();
-        HttpRequest request = HttpRequest.newBuilder(URI.create(url))
+        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(url))
                 .header("accept", "text/event-stream")
-                .timeout(Duration.ofSeconds(10))
-                .build();
+                .timeout(Duration.ofSeconds(10));
+        headers.forEach(request::header);
         try {
-            return new EventStreamReader(client.send(request, BodyHandlers.ofLines()));
-        } catch (Exception e) {
+            return new EventStreamReader(client, client.send(request.build(), BodyHandlers.ofLines()));
+        } catch (IOException e) {
+            client.close();
+            throw new UncheckedIOException(e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            client.close();
             throw new IllegalStateException(e);
         }
+    }
+
+    /** A response header, or null. */
+    public String header(String name) {
+        return response.headers().firstValue(name).orElse(null);
     }
 
     public HttpResponse<Stream<String>> response() {
@@ -125,5 +144,6 @@ public final class EventStreamReader implements AutoCloseable {
         } catch (RuntimeException e) {
             // Already closed
         }
+        client.shutdownNow();
     }
 }

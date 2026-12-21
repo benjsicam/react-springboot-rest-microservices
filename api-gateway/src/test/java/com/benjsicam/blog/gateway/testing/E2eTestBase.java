@@ -11,6 +11,8 @@ import com.benjsicam.blog.gateway.testing.FakeBackends.FakeUsers;
 import com.benjsicam.blog.proto.mailer.SendMailInput;
 import com.redis.testcontainers.RedisContainer;
 import java.time.Duration;
+import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.awaitility.Awaitility;
@@ -86,6 +88,9 @@ public abstract class E2eTestBase {
     /** A browser, with its own cookies. */
     protected Api api;
 
+    /** When the rows that a test seeds were created. */
+    protected final String now = Instant.now().toString();
+
     @BeforeEach
     void resetBackends() {
         redis.execute(connection -> {
@@ -159,6 +164,15 @@ public abstract class E2eTestBase {
 
     protected static JsonNode json(String text) {
         return Api.JSON.readTree(text);
+    }
+
+    /** Adds a row to a fake microservice's table, created {@link #now} unless it says otherwise. */
+    protected void seed(FakeTable<?> table, Map<String, ?> row) {
+        Map<String, Object> fields = new LinkedHashMap<>(row);
+        fields.putIfAbsent("createdAt", now);
+        fields.putIfAbsent("updatedAt", now);
+        fields.putIfAbsent("version", 0);
+        table.insert(fields);
     }
 
     protected String url(String path) {
