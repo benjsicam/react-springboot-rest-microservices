@@ -23,6 +23,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.SmartLifecycle;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.node.ObjectNode;
@@ -64,6 +65,7 @@ public class CommentVisibilityBackfill implements SmartLifecycle {
     private ScheduledExecutorService executor;
     private volatile boolean running;
 
+    @Autowired
     public CommentVisibilityBackfill(CommentsServiceBlockingStub comments, PostsServiceBlockingStub posts) {
         this(comments, posts, RETRY_DELAY);
     }

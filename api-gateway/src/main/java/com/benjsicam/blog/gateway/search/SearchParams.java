@@ -32,11 +32,11 @@ public record SearchParams(
                 String to,
         @Parameter(
                         description = "relevance: the best matches first, then the newest; newest: the newest first",
-                        schema = @Schema(implementation = SearchSortOrder.class, defaultValue = "relevance"))
+                        schema = @Schema(allOf = SearchSortOrder.class, defaultValue = "relevance"))
                 SearchSortOrder sort,
         @Parameter(
                         description = "The page size, between 1 and " + SearchParams.MAX_PAGE_SIZE,
-                        schema = @Schema(minimum = "1", maximum = "50", defaultValue = "20"))
+                        schema = @Schema(type = "integer", minimum = "1", maximum = "50", defaultValue = "20"))
                 @Min(1)
                 @Max(SearchParams.MAX_PAGE_SIZE)
                 Integer first,

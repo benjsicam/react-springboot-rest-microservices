@@ -1,5 +1,6 @@
 package com.benjsicam.blog.gateway.http;
 
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -10,7 +11,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @Schema(name = "Error", description = "The body of every error response")
 public record ErrorBody(
         @Schema(example = "400", requiredMode = Schema.RequiredMode.REQUIRED) int statusCode,
-        @Schema(description = "What went wrong, for programs", requiredMode = Schema.RequiredMode.REQUIRED)
+        @Schema(requiredMode = Schema.RequiredMode.REQUIRED) @JsonPropertyDescription("What went wrong, for programs")
                 ErrorCode code,
         @Schema(
                         description = "What went wrong, for people: one message, or one per invalid field",

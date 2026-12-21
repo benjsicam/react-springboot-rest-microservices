@@ -1,5 +1,6 @@
 package com.benjsicam.blog.gateway.search;
 
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.benjsicam.blog.gateway.comments.CommentDto;
 import com.benjsicam.blog.gateway.posts.PostDto;
 import com.benjsicam.blog.gateway.users.PublicUserDto;
@@ -20,9 +21,10 @@ public record SearchResultDto(
         @Schema(requiredMode = RequiredMode.REQUIRED, description = "The after of the results that follow this one")
                 String cursor,
         @Schema(requiredMode = RequiredMode.REQUIRED) List<HighlightDto> highlights,
-        @Schema(description = "The post, with its author, when type is post") PostDto post,
-        @Schema(description = "The comment, with its author and its post, when type is comment") CommentDto comment,
-        @Schema(description = "The user, when type is user") PublicUserDto user) {
+        @JsonPropertyDescription("The post, with its author, when type is post") PostDto post,
+        @JsonPropertyDescription("The comment, with its author and its post, when type is comment")
+                CommentDto comment,
+        @JsonPropertyDescription("The user, when type is user") PublicUserDto user) {
 
     @Schema(
             name = "Highlight",

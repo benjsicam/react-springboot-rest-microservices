@@ -3,11 +3,13 @@ package com.benjsicam.blog.gateway.openapi;
 import com.benjsicam.blog.gateway.auth.AuthCookies;
 import com.benjsicam.blog.gateway.http.CsrfCheckFilter;
 import com.benjsicam.blog.gateway.http.ErrorBody;
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import io.swagger.v3.core.converter.ModelConverters;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.media.ComposedSchema;
 import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.Schema;
@@ -18,12 +20,18 @@ import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.servers.Server;
 import io.swagger.v3.oas.models.tags.Tag;
+import java.lang.reflect.Method;
+import java.lang.reflect.RecordComponent;
 import java.util.List;
 import java.util.Map;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springdoc.core.customizers.OperationCustomizer;
+import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.type.filter.AnnotationTypeFilter;
+import org.springframework.util.ClassUtils;
 
 /**
  * The OpenAPI document of the API, built from the code by springdoc: the routes of the controllers and the records of
@@ -107,14 +115,77 @@ public class OpenApiConfiguration {
         };
     }
 
-    /** Every operation can also answer 500, with an Error: added once the Error schema is in the document. */
+    /**
+     * Every operation can also answer 500, with an Error (added once the Error schema is in the document), and the
+     * properties that embed another schema say what they hold.
+     */
     @Bean
     OpenApiCustomizer serverErrors() {
         return openApi -> {
             ModelConverters.getInstance().readAll(ErrorBody.class).forEach(openApi.getComponents()::addSchemas);
             openApi.getPaths().values().forEach(path -> path.readOperations()
                     .forEach(operation -> addError(operation, 500, ERROR_DESCRIPTIONS.get(500))));
+            refineProperties(openApi.getComponents().getSchemas());
         };
+    }
+
+    /**
+     * Corrects what springdoc makes of some properties of the records that are schemas:
+     *
+     * <ul>
+     *   <li>OpenAPI 3.0 ignores whatever sits beside a {@code $ref}, so that a property that embeds another schema, such
+     *       as a post's author, could not say what it holds. Its description goes in {@code @JsonPropertyDescription}
+     *       (as a {@code @Schema} description would become the embedded schema's own), and here into an {@code allOf}
+     *       of the one schema.
+     *   <li>A {@code minLength} of the property's {@code @Schema} wins over the one its Bean Validation constraints
+     *       imply: a password's 8 (checked in code, as it counts characters) over the 0 of {@code @Size(max = 72)}. A
+     *       {@code minLength} of 0, which says nothing, is left out.
+     *   <li>One of several types (the message of an Error) has no type of its own.
+     *   <li>A map (the services of Readiness) keeps its description, which springdoc gives its values.
+     * </ul>
+     */
+    private static void refineProperties(Map<String, Schema> schemas) {
+        ClassPathScanningCandidateComponentProvider scanner = new ClassPathScanningCandidateComponentProvider(false);
+        scanner.addIncludeFilter(new AnnotationTypeFilter(io.swagger.v3.oas.annotations.media.Schema.class));
+        String basePackage = ClassUtils.getPackageName(OpenApiConfiguration.class).replace(".openapi", "");
+        for (BeanDefinition candidate : scanner.findCandidateComponents(basePackage)) {
+            Class<?> type = ClassUtils.resolveClassName(candidate.getBeanClassName(), null);
+            Schema<?> schema = schemas.get(
+                    type.getAnnotation(io.swagger.v3.oas.annotations.media.Schema.class).name());
+            if (!type.isRecord() || schema == null || schema.getProperties() == null) {
+                continue;
+            }
+            for (RecordComponent component : type.getRecordComponents()) {
+                Schema<?> property = schema.getProperties().get(component.getName());
+                if (property != null) {
+                    schema.getProperties().put(component.getName(), refine(property, component.getAccessor()));
+                }
+            }
+        }
+    }
+
+    private static Schema<?> refine(Schema<?> property, Method accessor) {
+        JsonPropertyDescription description = accessor.getAnnotation(JsonPropertyDescription.class);
+        if (description != null && property.get$ref() != null) {
+            Schema<?> reference = new Schema<>().$ref(property.get$ref());
+            return new ComposedSchema().addAllOfItem(reference).description(description.value());
+        }
+        io.swagger.v3.oas.annotations.media.Schema annotation =
+                accessor.getAnnotation(io.swagger.v3.oas.annotations.media.Schema.class);
+        if (annotation != null && annotation.minLength() > 0) {
+            property.setMinLength(annotation.minLength());
+        } else if (property.getMinLength() != null && property.getMinLength() == 0) {
+            property.setMinLength(null);
+        }
+        if (property.getOneOf() != null && "object".equals(property.getType())) {
+            property.setType(null);
+        }
+        // The description of a map, which springdoc gives its values
+        if (property.getDescription() == null && property.getAdditionalProperties() instanceof Schema<?> values) {
+            property.setDescription(values.getDescription());
+            values.setDescription(null);
+        }
+        return property;
     }
 
     private static void documentSignedIn(Operation operation, SignedIn signedIn) {

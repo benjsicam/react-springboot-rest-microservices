@@ -24,11 +24,15 @@ public final class ValidationMessages {
         }
         String field = fieldError.getField();
         if (fieldError.isBindingFailure()) {
-            TypeDescriptor target = targetOf(fieldError);
-            if (target != null && target.isCollection() && target.getElementTypeDescriptor() != null) {
-                return "each value in " + field + " " + expected(target.getElementTypeDescriptor().getType());
+            TypeMismatchException mismatch = fieldError.contains(TypeMismatchException.class)
+                    ? fieldError.unwrap(TypeMismatchException.class)
+                    : null;
+            Class<?> required = mismatch == null ? null : mismatch.getRequiredType();
+            Class<?> target = targetOf(mismatch);
+            if (required != null && (required.isArray() || Collection.class.isAssignableFrom(required))) {
+                return "each value in " + field + " " + expected(target == required ? null : target);
             }
-            return field + " " + expected(target == null ? null : target.getType());
+            return field + " " + expected(target);
         }
         return field + " " + fieldError.getDefaultMessage();
     }
@@ -74,15 +78,19 @@ public final class ValidationMessages {
         return "must be an object";
     }
 
-    private static TypeDescriptor targetOf(FieldError error) {
-        if (!error.contains(TypeMismatchException.class)) {
+    /** The type a value failed to convert to: an item's own type, for a list. */
+    private static Class<?> targetOf(TypeMismatchException mismatch) {
+        if (mismatch == null) {
             return null;
         }
-        TypeMismatchException mismatch = error.unwrap(TypeMismatchException.class);
         if (mismatch.getCause() instanceof ConversionFailedException failed) {
-            return failed.getTargetType();
+            TypeDescriptor target = failed.getTargetType();
+            if (target.isCollection() && target.getElementTypeDescriptor() != null) {
+                return target.getElementTypeDescriptor().getType();
+            }
+            return target.getType();
         }
-        return mismatch.getRequiredType() == null ? null : TypeDescriptor.valueOf(mismatch.getRequiredType());
+        return mismatch.getRequiredType();
     }
 
     private static String path(JacksonException error, String prefix) {

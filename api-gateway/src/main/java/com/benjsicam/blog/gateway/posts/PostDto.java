@@ -1,5 +1,6 @@
 package com.benjsicam.blog.gateway.posts;
 
+import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import com.benjsicam.blog.gateway.users.PublicUserDto;
 import com.benjsicam.blog.proto.post.Post;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -15,7 +16,7 @@ public record PostDto(
         @Schema(description = "Whether the post is out, or still a draft", requiredMode = RequiredMode.REQUIRED)
                 boolean published,
         @Schema(format = "uuid", requiredMode = RequiredMode.REQUIRED) String authorId,
-        @Schema(description = "The author, with `expand=author`") @JsonInclude(JsonInclude.Include.NON_NULL)
+        @JsonPropertyDescription("The author, with `expand=author`") @JsonInclude(JsonInclude.Include.NON_NULL)
                 PublicUserDto author,
         @Schema(format = "date-time", requiredMode = RequiredMode.REQUIRED) String createdAt,
         @Schema(format = "date-time", requiredMode = RequiredMode.REQUIRED) String updatedAt,

@@ -60,6 +60,9 @@ public class PlatformEnvironmentPostProcessor implements EnvironmentPostProcesso
         // Every trace that starts is kept, unless OTEL_TRACES_SAMPLER_ARG says otherwise: the ratio applies where a
         // trace starts, at the gateway, and the microservices follow their caller's decision
         defaults.put("management.tracing.sampling.probability", "1.0");
+        // Only spans go over OTLP: logs go to stdout, and no metrics are pushed (the collector takes traces only)
+        defaults.put("management.otlp.metrics.export.enabled", "false");
+        defaults.put("management.logging.export.otlp.enabled", "false");
         defaults.put(RESOURCE_ATTRIBUTES + "service.namespace", SERVICE_NAMESPACE);
         defaults.put(RESOURCE_ATTRIBUTES + "service.version", serviceVersion(environment, application));
         defaults.put(RESOURCE_ATTRIBUTES + "deployment.environment.name", deploymentEnvironment(environment));

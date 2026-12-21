@@ -66,7 +66,7 @@ public class SearchController {
                     + " by name. Drafts, and the comments on them, are found by their author only. Changes are found"
                     + " within a few seconds.")
     @SignedIn(optional = true)
-    @ApiErrors({400, 429, 503})
+    @ApiErrors({400, 401, 429, 503})
     public SearchPage search(
             HttpServletRequest request,
             @AuthenticationPrincipal UserDto viewer,

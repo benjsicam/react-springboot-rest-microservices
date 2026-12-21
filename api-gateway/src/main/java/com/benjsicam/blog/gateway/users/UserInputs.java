@@ -42,9 +42,9 @@ public final class UserInputs {
     /** The parameters of GET /users. */
     public record UsersQuery(
             @Parameter(description = QueryDocs.Q) String q,
-            @Parameter(description = QueryDocs.FIRST, schema = @Schema(minimum = "1", maximum = "100")) @Min(1)
+            @Parameter(description = QueryDocs.FIRST, schema = @Schema(type = "integer", minimum = "1", maximum = "100")) @Min(1)
                     Integer first,
-            @Parameter(description = QueryDocs.LAST, schema = @Schema(minimum = "1", maximum = "100")) @Min(1)
+            @Parameter(description = QueryDocs.LAST, schema = @Schema(type = "integer", minimum = "1", maximum = "100")) @Min(1)
                     Integer last,
             @Parameter(description = QueryDocs.BEFORE) String before,
             @Parameter(description = QueryDocs.AFTER) String after,

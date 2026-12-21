@@ -1,5 +1,6 @@
 package com.benjsicam.blog.gateway.http;
 
+import io.swagger.v3.oas.annotations.Hidden;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.boot.webmvc.error.ErrorController;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Answers the errors that never reach a controller, such as a request the servlet container refuses, with an
  * {@link ErrorBody} like every other error, instead of Spring Boot's own error page.
  */
+@Hidden
 @RestController
 public class FallbackErrorController implements ErrorController {
 
