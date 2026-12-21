@@ -40,7 +40,8 @@ public class GrpcServerCallInterceptor implements ServerInterceptor {
 
     /**
      * @param quietMethods the full names of the methods whose successful calls are logged at debug
-     *     level: the ones that probes and pollers call every few seconds
+     *     level, and that run as {@link QuietCalls#isServing() quiet calls}: the ones that probes
+     *     and pollers call every few seconds
      * @param spanTagger puts the request id on the span of the call, if the service traces its
      *     calls
      */
@@ -57,15 +58,17 @@ public class GrpcServerCallInterceptor implements ServerInterceptor {
         String requestId = RequestIds.fromOrNew(headers.get(GrpcMetadataKeys.REQUEST_ID));
         String user = headers.get(GrpcMetadataKeys.USER);
         String method = call.getMethodDescriptor().getFullMethodName();
-        LoggingServerCall<ReqT, RespT> loggingCall =
-                new LoggingServerCall<>(call, method, quietMethods.contains(method));
+        boolean quiet = quietMethods.contains(method);
+        LoggingServerCall<ReqT, RespT> loggingCall = new LoggingServerCall<>(call, method, quiet);
         Context context =
                 Context.current()
                         .withValues(
                                 GrpcMetadataKeys.REQUEST_ID_CONTEXT,
                                 requestId,
                                 GrpcMetadataKeys.USER_CONTEXT,
-                                user == null ? "" : user);
+                                user == null ? "" : user,
+                                QuietCalls.SERVING,
+                                quiet);
 
         ServerCall.Listener<ReqT> listener =
                 withRequestId(

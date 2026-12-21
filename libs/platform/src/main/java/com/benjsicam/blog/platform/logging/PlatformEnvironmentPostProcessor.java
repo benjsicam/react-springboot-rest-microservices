@@ -65,12 +65,10 @@ public class PlatformEnvironmentPostProcessor implements EnvironmentPostProcesso
             defaults.put("logging.level.root", toLogLevel(level));
         }
 
-        // Every trace that starts is kept, unless OTEL_TRACES_SAMPLER_ARG says otherwise: the ratio
-        // applies where a trace starts, at the gateway, and the microservices follow their caller's
-        // decision
-        defaults.put("management.tracing.sampling.probability", "1.0");
+        tracing(environment, defaults);
         // Only spans go over OTLP: logs go to stdout, and no metrics are pushed (the collector
-        // takes traces only)
+        // takes
+        // traces only)
         defaults.put("management.otlp.metrics.export.enabled", "false");
         defaults.put("management.logging.export.otlp.enabled", "false");
         defaults.put(RESOURCE_ATTRIBUTES + "service.namespace", SERVICE_NAMESPACE);
@@ -83,6 +81,80 @@ public class PlatformEnvironmentPostProcessor implements EnvironmentPostProcesso
         environment
                 .getPropertySources()
                 .addLast(new MapPropertySource(PROPERTY_SOURCE_NAME, defaults));
+    }
+
+    /**
+     * The tracing settings of OpenTelemetry's standard variables, which Spring Boot does not read:
+     *
+     * <ul>
+     *   <li>{@code OTEL_EXPORTER_OTLP_TRACES_ENDPOINT}, or {@code OTEL_EXPORTER_OTLP_ENDPOINT} with
+     *       {@code /v1/traces} added for OTLP/HTTP: where spans go. Without either (or Spring
+     *       Boot's own property), spans are not exported, though logs still carry trace ids.
+     *   <li>{@code OTEL_EXPORTER_OTLP_PROTOCOL}: {@code http/protobuf} (the default) or {@code
+     *       grpc}.
+     *   <li>{@code OTEL_TRACES_SAMPLER} and {@code OTEL_TRACES_SAMPLER_ARG}: the sampler and its
+     *       ratio, {@code parentbased_always_on} by default. The parent-based samplers follow the
+     *       caller's decision, so that a trace is kept or dropped as a whole across the services:
+     *       the ratio applies where a trace starts, at the gateway.
+     *   <li>{@code OTEL_SDK_DISABLED=true}: no tracing at all.
+     * </ul>
+     */
+    private static void tracing(ConfigurableEnvironment environment, Map<String, Object> defaults) {
+        if ("true".equalsIgnoreCase(text(environment, "OTEL_SDK_DISABLED", "false"))) {
+            defaults.put("management.tracing.enabled", "false");
+        }
+        boolean grpc =
+                "grpc".equalsIgnoreCase(text(environment, "OTEL_EXPORTER_OTLP_PROTOCOL", ""));
+        if (grpc) {
+            defaults.put("management.opentelemetry.tracing.export.otlp.transport", "grpc");
+        }
+        String endpoint = text(environment, "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT", null);
+        String base = text(environment, "OTEL_EXPORTER_OTLP_ENDPOINT", null);
+        if (endpoint == null && base != null) {
+            String trimmed = base.endsWith("/") ? base.substring(0, base.length() - 1) : base;
+            endpoint = grpc ? trimmed : trimmed + "/v1/traces";
+        }
+        if (endpoint != null) {
+            defaults.put("management.opentelemetry.tracing.export.otlp.endpoint", endpoint);
+        } else if (!environment.containsProperty(
+                "management.opentelemetry.tracing.export.otlp.endpoint")) {
+            defaults.put("management.tracing.export.enabled", "false");
+        }
+        String sampler = text(environment, "OTEL_TRACES_SAMPLER", "parentbased_always_on");
+        defaults.put("management.opentelemetry.tracing.sampler", toSampler(sampler));
+        defaults.put(
+                "management.tracing.sampling.probability",
+                samplerRatio(text(environment, "OTEL_TRACES_SAMPLER_ARG", null)));
+    }
+
+    /**
+     * Spring Boot's name for the sampler that OTEL_TRACES_SAMPLER names, as the specification
+     * defines them, or parent-based-always-on.
+     */
+    static String toSampler(String name) {
+        return switch (name.toLowerCase(Locale.ROOT)) {
+            case "always_on" -> "always-on";
+            case "always_off" -> "always-off";
+            case "traceidratio" -> "trace-id-ratio";
+            case "parentbased_always_off" -> "parent-based-always-off";
+            case "parentbased_traceidratio" -> "parent-based-trace-id-ratio";
+            default -> "parent-based-always-on";
+        };
+    }
+
+    /**
+     * OTEL_TRACES_SAMPLER_ARG, the share of traces to keep, if it is a number from 0 to 1, or 1.
+     */
+    static String samplerRatio(String argument) {
+        if (argument == null) {
+            return "1.0";
+        }
+        try {
+            double ratio = Double.parseDouble(argument);
+            return ratio >= 0 && ratio <= 1 ? String.valueOf(ratio) : "1.0";
+        } catch (NumberFormatException e) {
+            return "1.0";
+        }
     }
 
     /**

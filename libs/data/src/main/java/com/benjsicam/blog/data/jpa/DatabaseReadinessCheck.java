@@ -1,6 +1,7 @@
 package com.benjsicam.blog.data.jpa;
 
 import com.benjsicam.blog.platform.grpc.ReadinessCheck;
+import io.grpc.Context;
 import java.time.Duration;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -31,8 +32,11 @@ public class DatabaseReadinessCheck implements ReadinessCheck {
 
     @Override
     public boolean isReady() {
+        // In the call's gRPC context, which tells the query it serves a probe's quiet call
         Future<Integer> answer =
-                executor.submit(() -> jdbc.sql("SELECT 1").query(Integer.class).single());
+                executor.submit(
+                        Context.current()
+                                .wrap(() -> jdbc.sql("SELECT 1").query(Integer.class).single()));
         try {
             return answer.get(timeout.toMillis(), TimeUnit.MILLISECONDS) == 1;
         } catch (TimeoutException error) {

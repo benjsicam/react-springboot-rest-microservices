@@ -14,6 +14,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
@@ -37,6 +38,12 @@ public class HealthController {
 
     /** How long each microservice has to answer. */
     static final Duration TIMEOUT = Duration.ofSeconds(3);
+
+    /**
+     * The paths that the probes call every few seconds, whose requests are neither logged nor
+     * traced.
+     */
+    public static final Set<String> PROBE_PATHS = Set.of("/healthz", "/readyz");
 
     private static final Logger log = LoggerFactory.getLogger(HealthController.class);
 

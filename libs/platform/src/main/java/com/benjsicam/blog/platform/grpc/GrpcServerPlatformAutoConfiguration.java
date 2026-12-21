@@ -5,7 +5,6 @@ import io.grpc.BindableService;
 import io.grpc.health.v1.HealthGrpc;
 import io.micrometer.tracing.Span;
 import io.micrometer.tracing.Tracer;
-import java.util.Set;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 import org.springframework.beans.factory.ObjectProvider;
@@ -34,16 +33,6 @@ import org.springframework.grpc.server.GlobalServerInterceptor;
         name = "org.springframework.boot.grpc.server.autoconfigure.GrpcServerAutoConfiguration")
 public class GrpcServerPlatformAutoConfiguration {
 
-    /**
-     * The calls that probes and search-svc make every few seconds: logged at debug level when they
-     * succeed.
-     */
-    public static final Set<String> QUIET_METHODS =
-            Set.of(
-                    HealthGrpc.getCheckMethod().getFullMethodName(),
-                    HealthGrpc.getWatchMethod().getFullMethodName(),
-                    "search.SearchFeedService/listChanges");
-
     // After the observation interceptor (order 0), so that the call's span is current when the
     // request id tags it
     private static final int CALL_INTERCEPTOR_ORDER = 10;
@@ -60,7 +49,7 @@ public class GrpcServerPlatformAutoConfiguration {
     GrpcServerCallInterceptor grpcServerCallInterceptor(
             GrpcErrorTranslator translator, ObjectProvider<RequestIdSpanTagger> spanTagger) {
         Consumer<String> tagger = spanTagger.getIfAvailable(() -> requestId -> {});
-        return new GrpcServerCallInterceptor(translator, QUIET_METHODS, tagger);
+        return new GrpcServerCallInterceptor(translator, QuietCalls.METHODS, tagger);
     }
 
     @Bean

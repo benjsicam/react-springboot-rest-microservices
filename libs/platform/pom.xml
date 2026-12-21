@@ -46,6 +46,12 @@
       <artifactId>spring-boot-grpc-server</artifactId>
       <optional>true</optional>
     </dependency>
+    <!-- Optional: the services that observe their gRPC calls bring it, and the probes' calls are then left out. -->
+    <dependency>
+      <groupId>io.micrometer</groupId>
+      <artifactId>micrometer-core</artifactId>
+      <optional>true</optional>
+    </dependency>
 
     <dependency>
       <groupId>org.springframework.boot</groupId>

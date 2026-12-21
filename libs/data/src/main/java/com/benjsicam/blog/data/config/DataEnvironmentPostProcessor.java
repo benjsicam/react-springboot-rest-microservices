@@ -67,6 +67,10 @@ public class DataEnvironmentPostProcessor implements EnvironmentPostProcessor, O
         defaults.put("spring.jpa.hibernate.ddl-auto", "none");
         defaults.put("spring.jpa.open-in-view", "false");
         defaults.put("blog.data.schema", schema);
+        // A span for each query, under the call that made it, and none for each connection taken
+        // from the pool or result set read, which would triple the spans of a call (and start
+        // traces of their own when the pool opens connections in the background)
+        defaults.put("jdbc.includes", "query");
 
         defaults.put("spring.data.redis.host", text(environment, "REDIS_HOST", "localhost"));
         defaults.put("spring.data.redis.port", text(environment, "REDIS_PORT", "6379"));

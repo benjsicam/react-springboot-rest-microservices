@@ -27,6 +27,7 @@ class DataEnvironmentPostProcessorTest {
         assertThat(environment.getProperty("spring.data.redis.host")).isEqualTo("localhost");
         assertThat(environment.getProperty("spring.data.redis.password")).isNull();
         assertThat(environment.getProperty("blog.data.cache-ttl")).isEqualTo("300s");
+        assertThat(environment.getProperty("jdbc.includes")).isEqualTo("query");
         assertThat(processor.getOrder()).isEqualTo(Integer.MAX_VALUE);
     }
 

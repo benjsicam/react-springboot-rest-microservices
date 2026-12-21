@@ -1,12 +1,12 @@
 package com.benjsicam.blog.gateway.http;
 
+import com.benjsicam.blog.gateway.health.HealthController;
 import com.benjsicam.blog.platform.RequestIds;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -31,9 +31,6 @@ public class RequestTrackingFilter extends OncePerRequestFilter {
     /** The request attribute that holds the request's id. */
     public static final String REQUEST_ID_ATTRIBUTE =
             RequestTrackingFilter.class.getName() + ".requestId";
-
-    /** Paths whose requests are not logged: the probes call them every few seconds. */
-    private static final Set<String> UNLOGGED_PATHS = Set.of("/healthz", "/readyz");
 
     private static final Logger log = LoggerFactory.getLogger(RequestTrackingFilter.class);
 
@@ -62,7 +59,8 @@ public class RequestTrackingFilter extends OncePerRequestFilter {
         try {
             chain.doFilter(request, response);
         } finally {
-            if (!request.isAsyncStarted() && !UNLOGGED_PATHS.contains(request.getRequestURI())) {
+            if (!request.isAsyncStarted()
+                    && !HealthController.PROBE_PATHS.contains(request.getRequestURI())) {
                 logRequest(request, response, clientAddress, start);
             }
             MDC.remove(RequestIds.MDC_KEY);

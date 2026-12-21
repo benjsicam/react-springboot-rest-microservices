@@ -2,6 +2,8 @@ package com.benjsicam.blog.platform.grpc;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.benjsicam.blog.platform.tracing.QuietCallsObservationPredicate;
+import com.benjsicam.blog.platform.tracing.TracingPlatformAutoConfiguration;
 import io.grpc.Status;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -16,7 +18,8 @@ class PlatformAutoConfigurationTest {
                     .withConfiguration(
                             AutoConfigurations.of(
                                     GrpcServerPlatformAutoConfiguration.class,
-                                    GrpcClientPlatformAutoConfiguration.class));
+                                    GrpcClientPlatformAutoConfiguration.class,
+                                    TracingPlatformAutoConfiguration.class));
 
     @Test
     void setsUpTheServerAndClientSides() {
@@ -26,6 +29,7 @@ class PlatformAutoConfigurationTest {
                     assertThat(context).hasSingleBean(GrpcServerCallInterceptor.class);
                     assertThat(context).hasSingleBean(GrpcHealthService.class);
                     assertThat(context).hasSingleBean(GrpcClientCallInterceptor.class);
+                    assertThat(context).hasSingleBean(QuietCallsObservationPredicate.class);
                     assertThat(context).doesNotHaveBean(GrpcServerExecutorProvider.class);
                     assertThat(
                                     context.getBean(GrpcErrorTranslator.class)
