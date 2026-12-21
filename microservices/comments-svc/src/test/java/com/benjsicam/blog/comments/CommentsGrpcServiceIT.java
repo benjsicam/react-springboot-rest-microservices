@@ -148,6 +148,50 @@ class CommentsGrpcServiceIT {
     }
 
     @Test
+    void keepsCommentsWithoutTheirRelations() {
+        Comment bare = comments.create(CreateCommentInput.newBuilder().build());
+        Comment cleared = comments.create(CreateCommentInput.newBuilder().setAuthor(BOB).setText("x").build());
+        Comment withoutText = as(BOB).update(UpdateCommentInput.newBuilder()
+                .setId(cleared.getId())
+                .setUpdateMask(com.google.protobuf.FieldMask.newBuilder().addPaths("text"))
+                .build());
+        List<SearchChange> changes = SearchFeedServiceGrpc.newBlockingStub(channel)
+                .listChanges(ListChangesInput.getDefaultInstance())
+                .getChangesList();
+
+        assertThat(bare.hasAuthor()).isFalse();
+        assertThat(bare.hasPost()).isFalse();
+        assertThat(bare.hasPostAuthor()).isFalse();
+        assertThat(bare.getText()).isEmpty();
+        assertThat(withoutText.hasText()).isFalse();
+        assertThat(changes.getFirst().getDocument().getAuthor()).isEmpty();
+        assertThat(changes.getLast().getDocument().getText()).isEmpty();
+        assertStatus(
+                () -> comments.setPostVisibility(PostVisibility.newBuilder().setAuthor(ALICE).build()),
+                Status.Code.INVALID_ARGUMENT,
+                "Invalid data.");
+    }
+
+    @Test
+    void recordsTheVisibilityOfManyCommentsInBatches() {
+        for (int index = 0; index < PostVisibilityService.BATCH_SIZE + 5; index++) {
+            jdbc.sql("INSERT INTO comments (id, text, post, created_at, updated_at) "
+                            + "VALUES (gen_random_uuid(), 'c', CAST(:post AS uuid), now(), now())")
+                    .param("post", POST)
+                    .update();
+        }
+
+        int changed = comments.setPostVisibility(PostVisibility.newBuilder()
+                        .setPost(POST)
+                        .setDraft(false)
+                        .setAuthor(ALICE)
+                        .build())
+                .getCount();
+
+        assertThat(changed).isEqualTo(PostVisibilityService.BATCH_SIZE + 5);
+    }
+
+    @Test
     void deletesTheCommentsOfAPost() {
         create("One", BOB, POST, false, ALICE);
         create("Two", BOB, POST, false, ALICE);
