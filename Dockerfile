@@ -42,8 +42,9 @@ COPY --from=build /workspace/extracted/application/ ./
 
 USER ubuntu
 
-# The heap takes up to three quarters of the container's memory limit; an OutOfMemoryError restarts the container
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-XX:+ExitOnOutOfMemoryError", "-jar", "application.jar"]
+# The heap takes up to 60% of the container's memory limit, leaving the rest to metaspace, the code cache, thread stacks
+# and Netty's direct buffers; an OutOfMemoryError restarts the container
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=60", "-XX:+ExitOnOutOfMemoryError", "-jar", "application.jar"]
 
 # A microservice: gRPC on 50051, and grpc_health_probe for docker compose's health checks
 FROM runtime AS microservice
