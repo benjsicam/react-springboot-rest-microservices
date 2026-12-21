@@ -1,10 +1,10 @@
 package com.benjsicam.blog.gateway.query;
 
+import com.benjsicam.blog.gateway.http.RecordId;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import java.util.List;
-import org.hibernate.validator.constraints.UUID;
 
 /**
  * The filters of the {@code where} inputs, one per type of field. They mirror Prisma Client's, and
@@ -17,9 +17,9 @@ public final class Filters {
 
     @Schema(name = "UuidFilter")
     public record UuidFilter(
-            @Schema(format = "uuid") @UUID String equals,
-            @ArraySchema(schema = @Schema(format = "uuid")) List<@UUID String> in,
-            @ArraySchema(schema = @Schema(format = "uuid")) List<@UUID String> notIn,
+            @Schema(format = "uuid") @RecordId String equals,
+            @ArraySchema(schema = @Schema(format = "uuid")) List<@RecordId String> in,
+            @ArraySchema(schema = @Schema(format = "uuid")) List<@RecordId String> notIn,
             @Valid UuidFilter not) {}
 
     @Schema(name = "NestedStringFilter")

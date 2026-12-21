@@ -1,5 +1,6 @@
 package com.benjsicam.blog.gateway.search;
 
+import com.benjsicam.blog.gateway.http.RecordId;
 import com.benjsicam.blog.gateway.query.DateTime;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -8,7 +9,6 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.List;
-import org.hibernate.validator.constraints.UUID;
 
 /** The parameters of GET /search. */
 public record SearchParams(
@@ -26,7 +26,7 @@ public record SearchParams(
         @Parameter(
                         description = "Only posts and comments by this user",
                         schema = @Schema(format = "uuid"))
-                @UUID
+                @RecordId
                 String author,
         @Parameter(
                         description = "Only records created at or after this time",

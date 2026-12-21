@@ -7,6 +7,7 @@ import com.google.protobuf.InvalidProtocolBufferException;
 import com.google.protobuf.Message;
 import com.google.protobuf.util.JsonFormat;
 import io.grpc.Status;
+import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -42,6 +43,8 @@ public final class FakeTable<M extends Message> {
     private final Supplier<Message.Builder> builders;
     private final Set<String> hiddenFromFindUnique;
     private final List<ObjectNode> rows = new CopyOnWriteArrayList<>();
+    private static final SecureRandom RANDOM = new SecureRandom();
+
     private final List<Call> calls = new CopyOnWriteArrayList<>();
 
     /**
@@ -150,7 +153,7 @@ public final class FakeTable<M extends Message> {
     public M create(Message input) {
         ObjectNode row = JSON.createObjectNode();
         String now = Instant.now().toString();
-        row.put("id", UUID.randomUUID().toString());
+        row.put("id", uuidV7());
         row.setAll(toJson(input));
         row.put("createdAt", now);
         row.put("updatedAt", now);
@@ -196,6 +199,14 @@ public final class FakeTable<M extends Message> {
         List<ObjectNode> doomed = matching(query.getWhere());
         rows.removeAll(doomed);
         return doomed.size();
+    }
+
+    /** A new id as the services make them: a UUIDv7 (RFC 9562), its first 48 bits the time. */
+    public static String uuidV7() {
+        long millis = System.currentTimeMillis();
+        long mostSignificant = (millis << 16) | 0x7000L | (RANDOM.nextLong() & 0x0FFFL);
+        long leastSignificant = (RANDOM.nextLong() & 0x3FFFFFFFFFFFFFFFL) | 0x8000000000000000L;
+        return new UUID(mostSignificant, leastSignificant).toString();
     }
 
     public static RuntimeException notFound() {

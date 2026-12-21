@@ -7,6 +7,7 @@ import com.benjsicam.blog.gateway.expand.RecordExpander;
 import com.benjsicam.blog.gateway.grpc.UserMetadata;
 import com.benjsicam.blog.gateway.http.ApiError;
 import com.benjsicam.blog.gateway.http.ErrorMessages;
+import com.benjsicam.blog.gateway.http.RecordId;
 import com.benjsicam.blog.gateway.openapi.ApiErrors;
 import com.benjsicam.blog.gateway.openapi.EventStream;
 import com.benjsicam.blog.gateway.openapi.SignedIn;
@@ -39,7 +40,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.Map;
 import java.util.Optional;
-import org.hibernate.validator.constraints.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springdoc.core.annotations.ParameterObject;
@@ -144,7 +144,7 @@ public class PostsController {
     @ApiErrors({400, 404})
     public PostDto getPost(
             @AuthenticationPrincipal UserDto viewer,
-            @PathVariable @UUID(message = ErrorMessages.UUID_EXPECTED) String id,
+            @PathVariable @RecordId(message = ErrorMessages.UUID_EXPECTED) String id,
             @Valid @ParameterObject PostExpandQuery query) {
         Post post = posts.findUnique(Id.newBuilder().setId(id).build());
         if (!PostAccess.isVisibleTo(post, viewer)) {
@@ -176,7 +176,7 @@ public class PostsController {
     @ApiErrors(400)
     public PostsPage getUserPosts(
             @AuthenticationPrincipal UserDto viewer,
-            @PathVariable @UUID(message = ErrorMessages.UUID_EXPECTED) String id,
+            @PathVariable @RecordId(message = ErrorMessages.UUID_EXPECTED) String id,
             @Valid @ParameterObject PostsQuery query) {
         ObjectNode scope = Json.object();
         scope.putArray("AND")
@@ -222,7 +222,7 @@ public class PostsController {
     @ApiErrors({400, 403, 404})
     public PostDto updatePost(
             @AuthenticationPrincipal UserDto user,
-            @PathVariable @UUID(message = ErrorMessages.UUID_EXPECTED) String id,
+            @PathVariable @RecordId(message = ErrorMessages.UUID_EXPECTED) String id,
             @Valid @RequestBody UpdatePostRequest data,
             @Valid @ParameterObject PostExpandQuery query) {
         boolean publishing = Boolean.TRUE.equals(data.published());
@@ -300,7 +300,7 @@ public class PostsController {
     @ApiErrors({400, 404})
     public void deletePost(
             @AuthenticationPrincipal UserDto user,
-            @PathVariable @UUID(message = ErrorMessages.UUID_EXPECTED) String id) {
+            @PathVariable @RecordId(message = ErrorMessages.UUID_EXPECTED) String id) {
         String where = Json.write(Map.of("id", id, "author", user.id()));
         if (posts.deleteMany(Query.newBuilder().setWhere(where).build()).getCount() == 0) {
             throw ApiError.notFound();

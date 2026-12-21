@@ -19,19 +19,25 @@ import com.benjsicam.blog.proto.user.User;
 import com.benjsicam.blog.proto.user.UserEdge;
 import com.benjsicam.blog.proto.user.UsersServiceGrpc;
 import io.grpc.stub.StreamObserver;
+import java.util.List;
 import java.util.Set;
 import org.springframework.grpc.server.service.GrpcService;
 
 /**
  * The UsersService: Prisma-style queries and writes on the users. The gateway checks who may do
- * what; this service keeps the accounts, and never sends a password hash unless the caller selects
- * it.
+ * what; this service keeps the accounts. The password hash goes out in findFirst's answer, which
+ * the gateway signs users in with, and in findMany's when the caller selects it; never in
+ * findUnique's, nor in the cache.
  */
 @GrpcService
 public class UsersGrpcService extends UsersServiceGrpc.UsersServiceImplBase {
 
     /** What an update may change. */
     static final Set<String> WRITABLE_FIELDS = Set.of("name", "email", "password", "age");
+
+    /** Every field of an account, its password hash included: findFirst's answer by default. */
+    static final List<String> ALL_FIELDS =
+            List.of("id", "name", "email", "password", "age", "createdAt", "updatedAt", "version");
 
     private final RecordStore<UserEntity, User> users;
 
@@ -58,9 +64,14 @@ public class UsersGrpcService extends UsersServiceGrpc.UsersServiceImplBase {
         replyFound(responseObserver, users.findUnique(request.getId()));
     }
 
+    /** The first account that matches: the whole account, unless the caller selects fields. */
     @Override
     public void findFirst(Query request, StreamObserver<User> responseObserver) {
-        replyFound(responseObserver, users.findFirst(QueryArguments.from(request)));
+        Query query =
+                request.getSelectCount() == 0
+                        ? request.toBuilder().addAllSelect(ALL_FIELDS).build()
+                        : request;
+        replyFound(responseObserver, users.findFirst(QueryArguments.from(query)));
     }
 
     @Override

@@ -84,8 +84,12 @@ class UsersGrpcServiceIT {
     }
 
     @Test
-    void sendsThePasswordHashOnlyWhenSelected() {
-        User withHash =
+    void sendsThePasswordHashFromFindFirstAndWhenSelected() {
+        // The gateway signs users in with findFirst's whole account
+        User account =
+                users.findFirst(
+                        Query.newBuilder().setWhere("{\"email\":\"alice@example.com\"}").build());
+        User selected =
                 users.findFirst(
                         Query.newBuilder()
                                 .setWhere("{\"email\":\"alice@example.com\"}")
@@ -94,12 +98,23 @@ class UsersGrpcServiceIT {
                                 .build());
         User withoutHash =
                 users.findFirst(
-                        Query.newBuilder().setWhere("{\"email\":\"alice@example.com\"}").build());
+                        Query.newBuilder()
+                                .setWhere("{\"email\":\"alice@example.com\"}")
+                                .addSelect("name")
+                                .build());
 
-        assertThat(withHash.getPassword()).isEqualTo("$2b$10$hash-of-alice");
-        assertThat(withHash.hasName()).isFalse();
+        assertThat(account.getPassword()).isEqualTo("$2b$10$hash-of-alice");
+        assertThat(account.getName()).isEqualTo("alice");
+        assertThat(account.getEmail()).isEqualTo("alice@example.com");
+        assertThat(account.getVersion()).isZero();
+        assertThat(selected.getPassword()).isEqualTo("$2b$10$hash-of-alice");
+        assertThat(selected.hasName()).isFalse();
         assertThat(withoutHash.hasPassword()).isFalse();
         assertThat(withoutHash.getName()).isEqualTo("alice");
+        assertThat(users.findUnique(Id.newBuilder().setId(account.getId()).build()).hasPassword())
+                .isFalse();
+        assertThat(users.findMany(Query.getDefaultInstance()).getEdgesList())
+                .allSatisfy(edge -> assertThat(edge.getNode().hasPassword()).isFalse());
     }
 
     @Test

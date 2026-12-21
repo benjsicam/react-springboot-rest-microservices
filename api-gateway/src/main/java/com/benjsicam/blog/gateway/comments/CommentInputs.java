@@ -1,5 +1,6 @@
 package com.benjsicam.blog.gateway.comments;
 
+import com.benjsicam.blog.gateway.http.RecordId;
 import com.benjsicam.blog.gateway.query.Filters.DateTimeFilter;
 import com.benjsicam.blog.gateway.query.Filters.IntFilter;
 import com.benjsicam.blog.gateway.query.Filters.StringFilter;
@@ -18,7 +19,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.Map;
-import org.hibernate.validator.constraints.UUID;
 
 /** The bodies, filters, orders and query parameters of the comment endpoints. */
 public final class CommentInputs {
@@ -49,7 +49,7 @@ public final class CommentInputs {
                             format = "uuid",
                             description = "The post to comment on",
                             requiredMode = RequiredMode.REQUIRED)
-                    @NotNull @UUID
+                    @NotNull @RecordId
                     String postId) {}
 
     @Schema(name = "UpdateCommentInput")

@@ -1,6 +1,7 @@
 package com.benjsicam.blog.gateway.users;
 
 import com.benjsicam.blog.gateway.http.ErrorMessages;
+import com.benjsicam.blog.gateway.http.RecordId;
 import com.benjsicam.blog.gateway.openapi.ApiErrors;
 import com.benjsicam.blog.gateway.openapi.SignedIn;
 import com.benjsicam.blog.gateway.query.CountDto;
@@ -19,7 +20,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.Map;
-import org.hibernate.validator.constraints.UUID;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -81,7 +81,7 @@ public class UsersController {
     @SignedIn
     @ApiErrors({400, 404})
     public PublicUserDto getUser(
-            @PathVariable @UUID(message = ErrorMessages.UUID_EXPECTED) String id) {
+            @PathVariable @RecordId(message = ErrorMessages.UUID_EXPECTED) String id) {
         return PublicUserDto.from(users.findUnique(Id.newBuilder().setId(id).build()));
     }
 }
