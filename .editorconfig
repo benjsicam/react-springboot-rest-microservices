@@ -1,0 +1,19 @@
+root = true
+
+[*]
+indent_style = space
+indent_size = 2
+end_of_line = lf
+charset = utf-8
+trim_trailing_whitespace = true
+insert_final_newline = true
+
+[*.md]
+trim_trailing_whitespace = false
+# Java is formatted by Spotless (google-java-format, AOSP style): ./mvnw spotless:apply
+[*.java]
+indent_size = 4
+max_line_length = 100
+
+[pom.xml]
+indent_size = 2
