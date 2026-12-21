@@ -35,7 +35,7 @@
     <module>microservices/users-svc</module>
     <module>microservices/posts-svc</module>
     <module>microservices/comments-svc</module>
-    <!--<module>microservices/search-svc</module>-->
+    <module>microservices/search-svc</module>
     <!--<module>microservices/mailer-svc</module>-->
     <!--<module>api-gateway</module>-->
   </modules>
