@@ -3,6 +3,7 @@ package com.benjsicam.blog.search.opensearch;
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
 import io.micrometer.observation.transport.SenderContext;
+import jakarta.json.stream.JsonParser;
 import java.io.IOException;
 import java.io.InterruptedIOException;
 import java.io.StringReader;
@@ -10,8 +11,10 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import org.apache.hc.core5.http.impl.EnglishReasonPhraseCatalog;
 import org.opensearch.client.json.JsonData;
 import org.opensearch.client.json.JsonpDeserializer;
 import org.opensearch.client.json.JsonpMapper;
@@ -29,7 +32,6 @@ import org.opensearch.client.opensearch.indices.IndexSettings;
 import org.opensearch.client.opensearch.indices.update_aliases.Action;
 import org.opensearch.client.opensearch.indices.get_mapping.IndexMappingRecord;
 import org.opensearch.client.transport.httpclient5.ResponseException;
-import jakarta.json.stream.JsonParser;
 import tools.jackson.databind.JsonNode;
 
 /**
@@ -261,7 +263,7 @@ public class SearchCluster implements AutoCloseable {
             } catch (IOException error) {
                 ResponseException response = responseOf(error);
                 if (response != null) {
-                    failure = answer(observation, response.status(), String.valueOf(response.status()));
+                    failure = answer(observation, response.status(), typeOf(response));
                 } else if (isTimeout(error) || attempt == MAX_RETRIES) {
                     throw new SearchUnavailableException(error);
                 } else {
@@ -291,6 +293,15 @@ public class SearchCluster implements AutoCloseable {
             }
         }
         return null;
+    }
+
+    /**
+     * The type of an answer that the transport does not read (the statuses of an overloaded or unreachable node, such as
+     * 502 and 503): the reason phrase of its status.
+     */
+    private static String typeOf(ResponseException error) {
+        String reason = EnglishReasonPhraseCatalog.INSTANCE.getReason(error.status(), Locale.ENGLISH);
+        return reason != null ? reason : String.valueOf(error.status());
     }
 
     /** Whether a request was cut short by its timeout, to connect or for the answer. */
