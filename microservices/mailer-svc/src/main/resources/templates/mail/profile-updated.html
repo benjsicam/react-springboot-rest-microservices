@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{mail/layout :: layout(~{::content})}">
+<body>
+<th:block th:fragment="content">
+  <p th:text="|Hi ${name},|">Hi name,</p>
+  <p th:text="'Your REST Blog profile was updated. Changed: ' + ${#strings.listJoin(changes, ', ')} + '.'">Your profile was updated.</p>
+  <p>If you did not make this change, change your password, as someone else may have access to your account.</p>
+</th:block>
+</body>
+</html>

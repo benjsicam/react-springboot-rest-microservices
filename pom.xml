@@ -36,7 +36,7 @@
     <module>microservices/posts-svc</module>
     <module>microservices/comments-svc</module>
     <module>microservices/search-svc</module>
-    <!--<module>microservices/mailer-svc</module>-->
+    <module>microservices/mailer-svc</module>
     <!--<module>api-gateway</module>-->
   </modules>
 
@@ -47,6 +47,7 @@
 
     <springdoc.version>3.3.0</springdoc.version>
     <opensearch-java.version>3.11.0</opensearch-java.version>
+    <greenmail.version>2.1.18</greenmail.version>
     <opensearch-testcontainers.version>4.1.1</opensearch-testcontainers.version>
     <datasource-micrometer.version>2.3.1</datasource-micrometer.version>
     <jacoco.version>0.8.16</jacoco.version>
@@ -91,6 +92,11 @@
         <groupId>org.opensearch.client</groupId>
         <artifactId>opensearch-java</artifactId>
         <version>${opensearch-java.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.icegreen</groupId>
+        <artifactId>greenmail-junit5</artifactId>
+        <version>${greenmail.version}</version>
       </dependency>
       <dependency>
         <groupId>org.opensearch</groupId>
