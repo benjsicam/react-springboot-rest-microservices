@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -83,6 +84,16 @@ class RecordStoreIT {
     static void stopRedis() {
         connections.destroy();
         REDIS.stop();
+    }
+
+    /**
+     * Its writes commit, unlike those of the other test classes that share the database, which
+     * expect no notes or queued changes: it takes them back after each test.
+     */
+    @AfterEach
+    void deleteNotes() {
+        jdbc.sql("DELETE FROM notes").update();
+        jdbc.sql("DELETE FROM search_outbox").update();
     }
 
     @BeforeEach
