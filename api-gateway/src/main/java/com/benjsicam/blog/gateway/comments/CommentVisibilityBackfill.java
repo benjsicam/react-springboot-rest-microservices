@@ -24,7 +24,9 @@ import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.SmartLifecycle;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -82,6 +84,21 @@ public class CommentVisibilityBackfill implements SmartLifecycle {
         this.comments = comments;
         this.posts = posts;
         this.retryDelay = retryDelay;
+    }
+
+    /**
+     * Starts once the gateway is up, not with the other beans: a call made while a service (an
+     * in-process one in the tests) is still starting would fail every call on its channel for a
+     * second or more after it.
+     */
+    @EventListener(ApplicationReadyEvent.class)
+    void onReady() {
+        start();
+    }
+
+    @Override
+    public boolean isAutoStartup() {
+        return false;
     }
 
     /** Starts in the background: the gateway answers meanwhile. */

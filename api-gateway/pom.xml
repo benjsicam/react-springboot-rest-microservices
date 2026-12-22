@@ -140,10 +140,6 @@
               <excludes>
                 <exclude>**/ProductionE2eIT.java</exclude>
               </excludes>
-              <summaryFiles>
-                <summaryFile>${project.build.directory}/failsafe-reports/failsafe-summary.xml</summaryFile>
-                <summaryFile>${project.build.directory}/failsafe-reports/failsafe-summary-production.xml</summaryFile>
-              </summaryFiles>
             </configuration>
           </execution>
           <execution>
@@ -155,7 +151,6 @@
               <includes>
                 <include>**/ProductionE2eIT.java</include>
               </includes>
-              <summaryFile>${project.build.directory}/failsafe-reports/failsafe-summary-production.xml</summaryFile>
             </configuration>
           </execution>
         </executions>

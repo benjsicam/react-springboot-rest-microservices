@@ -30,6 +30,9 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -167,8 +170,8 @@ class CommentVisibilityBackfillTest {
 
     @Test
     void goesThroughEveryPageByIdPastCommentsThatStayWithoutTheirPostAuthor() throws IOException {
-        // A comments service that does not record the author of p0's comments, as one that never
-        // should
+        // A comments service that does not record the author of p0's
+        // comments, as one that never should
         comments =
                 new FakeComments() {
                     @Override
@@ -182,8 +185,8 @@ class CommentVisibilityBackfillTest {
                         }
                     }
                 };
-        // A first page of comments that stay without their post author, then the comments of other
-        // posts
+        // A first page of comments that stay without their post
+        // author, then the comments of other posts
         for (int i = 0; i < CommentVisibilityBackfill.PAGE_SIZE; i++) {
             add(
                     comments.table,
@@ -222,8 +225,8 @@ class CommentVisibilityBackfillTest {
                 posts.table,
                 "{\"id\":\"p1\",\"author\":\"alice\",\"published\":%s}".formatted(published));
         add(comments.table, "{\"id\":\"c1\",\"post\":\"p1\",\"postAuthor\":null}");
-        // A publish or unpublish that runs right after the read: it changes the post, then its
-        // comments' visibility
+        // A publish or unpublish that runs right after the read: it changes
+        // the post, then its comments' visibility
         comments.hooks.runOnce(
                 "setPostVisibility",
                 () -> {
@@ -385,6 +388,26 @@ class CommentVisibilityBackfillTest {
         assertThat(backfill.isRunning()).isTrue();
 
         backfill.stop();
+
+        assertThat(backfill.isRunning()).isFalse();
+    }
+
+    @Test
+    void startsOnceTheGatewayIsReadyAndStopsWithIt() throws IOException {
+        CommentVisibilityBackfill backfill = connect();
+        AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext();
+        context.registerBean(CommentVisibilityBackfill.class, () -> backfill);
+        context.refresh();
+
+        assertThat(backfill.isRunning()).isFalse();
+
+        context.publishEvent(
+                new ApplicationReadyEvent(
+                        new SpringApplication(), new String[0], context, Duration.ZERO));
+
+        assertThat(backfill.isRunning()).isTrue();
+
+        context.close();
 
         assertThat(backfill.isRunning()).isFalse();
     }
