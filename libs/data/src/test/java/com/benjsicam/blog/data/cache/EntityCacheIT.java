@@ -115,8 +115,8 @@ class EntityCacheIT {
                         List.of("a"),
                         () -> {
                             database.put("a", post("a", "Alpha 2"));
-                            // A read during the write goes to the database and does not cache what
-                            // it read
+                            // A read during the write goes to the database and
+                            // does not cache what it read
                             assertThat(readMany("a"))
                                     .extracting(Post::getTitle)
                                     .containsExactly("Alpha 2");

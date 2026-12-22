@@ -181,8 +181,8 @@ public class Indexer implements SmartLifecycle {
                         .setCause(error)
                         .log("Failed to index changes; retrying");
 
-                // The index is gone (deleted by hand, a cluster restored empty): it is created and
-                // filled again
+                // The index is gone (deleted by hand, a cluster restored
+                // empty): it is created and filled again
                 if (SearchUnavailableException.isStatus(error, 404)) {
                     prepareAgain();
                 }
@@ -268,8 +268,8 @@ public class Indexer implements SmartLifecycle {
             }
         }
 
-        // Should the acknowledgment fail, the changes are indexed again with the next batch, which
-        // changes nothing
+        // Should the acknowledgment fail, the changes are indexed again
+        // with the next batch, which changes nothing
         feed.client().ackChanges(acked);
 
         if (acked.size() == changes.size()) {

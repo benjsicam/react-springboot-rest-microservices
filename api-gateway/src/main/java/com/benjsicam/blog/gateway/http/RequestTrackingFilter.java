@@ -50,8 +50,8 @@ public class RequestTrackingFilter extends OncePerRequestFilter {
         request.setAttribute(ClientAddresses.ATTRIBUTE, clientAddress);
         // Every response tells its request id, for a client to quote when it reports a problem
         response.setHeader(RequestIds.HEADER, requestId);
-        // Whether a response may be shared depends on the Origin header (see
-        // SecurityConfiguration's CORS)
+        // Whether a response may be shared depends on the Origin
+        // header (see SecurityConfiguration's CORS)
         response.addHeader(HttpHeaders.VARY, HttpHeaders.ORIGIN);
 
         long start = System.nanoTime();

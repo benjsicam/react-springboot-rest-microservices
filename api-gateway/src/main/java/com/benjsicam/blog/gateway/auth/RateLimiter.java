@@ -28,8 +28,8 @@ public class RateLimiter {
     /** A hit of a limit for a key. */
     public record Hit(RateLimit limit, String subject) {}
 
-    // The first hit of a window starts its expiry. Returns the count and the time left in the
-    // window.
+    // The first hit of a window starts its expiry. Returns the
+    // count and the time left in the window.
     @SuppressWarnings("rawtypes")
     private static final RedisScript<List> HIT =
             RedisScript.of(

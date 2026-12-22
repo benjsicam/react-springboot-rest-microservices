@@ -52,8 +52,8 @@ public class Mailer {
                     try {
                         mailSender.send(message);
                     } catch (MailException failure) {
-                        // Recorded on the span, and logged, without the addresses the mail server
-                        // quoted
+                        // Recorded on the span, and logged, without the
+                        // addresses the mail server quoted
                         throw new MailDeliveryException(failure, mail.to());
                     }
                 });

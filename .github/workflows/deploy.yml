@@ -1,6 +1,6 @@
 name: Deploy
 
-# Builds the six images, pushes them to GitHub Container Registry and rolls them out
+# Builds the seven images, pushes them to GitHub Container Registry and rolls them out
 # to dev, then staging, then prod. It starts once CI has passed for a push to main,
 # or by hand (Actions > Deploy > Run workflow) for the commit at the tip of main.
 # Staging and prod wait for whatever protection rules their GitHub Environments have,

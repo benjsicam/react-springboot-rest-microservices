@@ -194,8 +194,8 @@ public class EntityCache {
             redis.executePipelined(
                     (RedisCallback<Object>)
                             connection -> {
-                                // NX: a write that started since the miss has marked the key, and
-                                // wins
+                                // NX: a write that started since the miss has
+                                // marked the key, and wins
                                 for (M record : records) {
                                     connection
                                             .stringCommands()
@@ -235,8 +235,8 @@ public class EntityCache {
         }
     }
 
-    // One line when the cache goes away and one when it is back, rather than one for each failed
-    // command
+    // One line when the cache goes away and one when it is back,
+    // rather than one for each failed command
     private void markUnavailable(Exception error) {
         if (available.compareAndSet(true, false)) {
             log.atWarn().setCause(error).log("Cache unavailable: reading from the database");

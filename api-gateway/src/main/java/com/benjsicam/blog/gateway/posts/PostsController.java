@@ -227,8 +227,8 @@ public class PostsController {
             @Valid @ParameterObject PostExpandQuery query) {
         boolean publishing = Boolean.TRUE.equals(data.published());
         boolean unpublishing = Boolean.FALSE.equals(data.published());
-        // A draft that this update publishes is announced then, as createPost announces a post
-        // created published
+        // A draft that this update publishes is announced then, as
+        // createPost announces a post created published
         boolean wasDraft = publishing && isDraft(id);
 
         // The comments of a post that becomes a draft are hidden before it changes, and only when
@@ -281,8 +281,8 @@ public class PostsController {
                         .log("Failed to announce a published post");
             }
         }
-        // Shown again once it is published. A failure is answered as one, so that the client
-        // retries
+        // Shown again once it is published. A failure is answered
+        // as one, so that the client retries
         if (post.getPublished() && publishing) {
             setCommentVisibility(id, false, post.getAuthor());
         }

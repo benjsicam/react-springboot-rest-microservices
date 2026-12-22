@@ -79,8 +79,8 @@ public class SearchController {
         List<SearchHit> hits = payload.getHitsList();
         List<SearchResultDto> data = results(hits, viewer);
 
-        // The cursors are those of the hits searched, shown or not, so that the next page starts
-        // after them
+        // The cursors are those of the hits searched, shown or not, so
+        // that the next page starts after them
         PageInfoDto pageInfo =
                 new PageInfoDto(
                         hits.isEmpty() ? "" : hits.getFirst().getCursor(),

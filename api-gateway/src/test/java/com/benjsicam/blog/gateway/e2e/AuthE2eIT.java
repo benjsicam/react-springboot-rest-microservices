@@ -331,8 +331,8 @@ class AuthE2eIT extends E2eTestBase {
 
         @Test
         void rejectsTheSecondOfTwoSignupsThatRacedForOneEmail() {
-            // As if both had found the email free: the users service's unique index refuses the
-            // second
+            // As if both had found the email free: the users service's
+            // unique index refuses the second
             users.hooks.failOnce(
                     "create", Status.ALREADY_EXISTS.withDescription("Record already exists."));
 

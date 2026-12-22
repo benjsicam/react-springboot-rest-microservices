@@ -30,8 +30,8 @@ public final class UserMapper {
         if (user.getAge() != null) {
             message.setAge(user.getAge());
         }
-        // Signing in and checking the current password select it, from the database: it is never
-        // cached
+        // Signing in and checking the current password select it,
+        // from the database: it is never cached
         if (select.contains(PASSWORD) && user.getPassword() != null) {
             message.setPassword(user.getPassword());
         }

@@ -51,11 +51,12 @@ jobs:
         if: matrix.name == 'libs'
         run: ./mvnw --batch-mode --no-transfer-progress spotless:check
 
-      # The modules it depends on, built once and without their tests, which their own job runs
+      # The modules it depends on, built once and without their tests, which their own job runs (Failsafe 3.6 no
+      # longer reads -DskipTests: -DskipITs skips the integration tests)
       - name: Build dependencies
         run: >-
           ./mvnw --batch-mode --no-transfer-progress install --projects ${{ matrix.modules }} --also-make
-          -DskipTests -Djacoco.skip=true
+          -DskipTests -DskipITs -Djacoco.skip=true
 
       # Compiles with the lint warnings on (-Xlint:all), runs the unit tests (Surefire) and the integration tests
       # (Failsafe), and fails when JaCoCo's line or branch coverage drops below 85%

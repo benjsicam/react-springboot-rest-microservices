@@ -101,8 +101,8 @@ public class SearchCluster implements AutoCloseable {
         List<String> failed = new ArrayList<>();
         Map<String, Integer> failures = new LinkedHashMap<>();
         for (BulkResponseItem item : response.items()) {
-            // 409: an older version, which changes nothing; 404 not_found: a delete of a document
-            // never indexed
+            // 409: an older version, which changes nothing; 404 not_found:
+            // a delete of a document never indexed
             boolean ignored =
                     item.status() < 300
                             || item.status() == 409

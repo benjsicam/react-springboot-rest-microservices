@@ -100,8 +100,8 @@ public class AuthController {
         if (data.age() != null) {
             input.setAge(data.age());
         }
-        // The users service's unique index on email refuses a signup that raced another for the
-        // same email
+        // The users service's unique index on email refuses a signup
+        // that raced another for the same email
         User user =
                 GrpcErrors.unlessAlreadyExists(
                         () -> users.create(input.build()),
@@ -224,8 +224,8 @@ public class AuthController {
         rateLimiter.consume(
                 RateLimit.FORGOT_PASSWORD_PER_IP.hit(ClientAddresses.of(request)),
                 RateLimit.FORGOT_PASSWORD_PER_ACCOUNT.hit(RateLimiter.accountKey(data.email())));
-        // Answered before the account is looked up, so that the response time does not tell whether
-        // it exists
+        // Answered before the account is looked up, so that the response
+        // time does not tell whether it exists
         CompletableFuture.runAsync(() -> mailPasswordReset(data.email()), executor);
     }
 
@@ -292,8 +292,8 @@ public class AuthController {
         // And again once it has: a login that checked the old password while it was changing gets
         // no lasting session
         auth.revokeSessions(userId);
-        // Whoever locked the account out with wrong passwords no longer stops its owner from
-        // logging in
+        // Whoever locked the account out with wrong passwords no
+        // longer stops its owner from logging in
         String account = RateLimiter.accountKey(user.get().getEmail());
         rateLimiter.reset(RateLimit.LOGIN_FAILURES_PER_ACCOUNT.hit(account));
         rateLimiter.reset(RateLimit.LOGIN_FAILURES_PER_ACCOUNT_AND_IP.hit(account + ":" + ip));

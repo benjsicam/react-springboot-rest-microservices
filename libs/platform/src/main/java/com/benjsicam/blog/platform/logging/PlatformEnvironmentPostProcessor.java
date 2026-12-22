@@ -23,8 +23,9 @@ import org.springframework.util.StringUtils;
  *   <li>{@code GRPC_HOST} and {@code GRPC_PORT}: where a microservice serves gRPC ({@code
  *       0.0.0.0:50051} by default).
  *   <li>{@code SERVICE_VERSION} and {@code DEPLOYMENT_ENVIRONMENT}: the {@code service.version} and
- *       {@code deployment.environment.name} of the spans. OpenTelemetry's own {@code OTEL_*}
- *       variables are mapped by Spring Boot.
+ *       {@code deployment.environment.name} of the spans.
+ *   <li>OpenTelemetry's standard {@code OTEL_*} tracing variables, which Spring Boot does not read
+ *       itself (see {@link #tracing}).
  * </ul>
  */
 public class PlatformEnvironmentPostProcessor implements EnvironmentPostProcessor, Ordered {
@@ -46,8 +47,8 @@ public class PlatformEnvironmentPostProcessor implements EnvironmentPostProcesso
             ConfigurableEnvironment environment, SpringApplication application) {
         Map<String, Object> defaults = new HashMap<>();
 
-        // The services serve on virtual threads: they block on databases and other services while
-        // they serve
+        // The services serve on virtual threads: they block on
+        // databases and other services while they serve
         defaults.put("spring.threads.virtual.enabled", "true");
         // The microservices answer grpc.health.v1 themselves (see GrpcHealthService)
         defaults.put("spring.grpc.server.health.enabled", "false");
@@ -67,8 +68,7 @@ public class PlatformEnvironmentPostProcessor implements EnvironmentPostProcesso
 
         tracing(environment, defaults);
         // Only spans go over OTLP: logs go to stdout, and no metrics are pushed (the collector
-        // takes
-        // traces only)
+        // takes traces only)
         defaults.put("management.otlp.metrics.export.enabled", "false");
         defaults.put("management.logging.export.otlp.enabled", "false");
         defaults.put(RESOURCE_ATTRIBUTES + "service.namespace", SERVICE_NAMESPACE);
@@ -99,7 +99,7 @@ public class PlatformEnvironmentPostProcessor implements EnvironmentPostProcesso
      *   <li>{@code OTEL_SDK_DISABLED=true}: no tracing at all.
      * </ul>
      */
-    private static void tracing(ConfigurableEnvironment environment, Map<String, Object> defaults) {
+    static void tracing(ConfigurableEnvironment environment, Map<String, Object> defaults) {
         if ("true".equalsIgnoreCase(text(environment, "OTEL_SDK_DISABLED", "false"))) {
             defaults.put("management.tracing.enabled", "false");
         }

@@ -88,8 +88,8 @@ public class DataErrorMapper implements GrpcErrorMapper {
             default:
                 break;
         }
-        // Data exceptions (a value too long, out of range, or not of the column's type) and
-        // connection exceptions
+        // Data exceptions (a value too long, out of range, or not of the
+        // column's type) and connection exceptions
         if (sqlState.startsWith("22")) {
             return invalidData();
         }

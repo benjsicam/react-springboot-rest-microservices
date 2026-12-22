@@ -49,8 +49,8 @@ public class PasswordResets {
                     """,
                     Long.class);
 
-    // Forgets a used token once its reset has succeeded, unless another reset has used a newer one
-    // since
+    // Forgets a used token once its reset has succeeded, unless
+    // another reset has used a newer one since
     private static final RedisScript<Long> DISCARD =
             RedisScript.of(
                     """
