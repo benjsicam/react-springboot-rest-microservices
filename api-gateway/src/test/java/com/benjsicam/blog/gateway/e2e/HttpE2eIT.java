@@ -95,6 +95,15 @@ class HttpE2eIT extends E2eTestBase {
             assertThat(document.path("paths").propertyNames())
                     .contains("/auth/login", "/posts", "/posts/{id}/comments/events", "/search");
         }
+
+        @Test
+        void servesTheDocumentAsYaml() {
+            Api.Response response = api.get("/docs/openapi.yaml");
+
+            assertThat(response.status()).isEqualTo(200);
+            assertThat(response.header("content-type")).startsWith("application/vnd.oai.openapi");
+            assertThat(response.text()).startsWith("openapi: ").contains("title: REST Blog API");
+        }
     }
 
     @Nested
