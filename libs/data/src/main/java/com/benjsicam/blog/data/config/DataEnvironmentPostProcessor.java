@@ -13,8 +13,8 @@ import org.springframework.util.StringUtils;
 
 /**
  * The database and cache settings of a service that keeps records, from the environment variables
- * the services have always read, which Spring's own properties ({@code SPRING_DATASOURCE_URL}, for
- * instance) override:
+ * the services share, which Spring's own properties ({@code SPRING_DATASOURCE_URL}, for instance)
+ * override:
  *
  * <ul>
  *   <li>{@code DB_HOST}, {@code DB_PORT}, {@code DB_DATABASE}, {@code DB_USERNAME}, {@code

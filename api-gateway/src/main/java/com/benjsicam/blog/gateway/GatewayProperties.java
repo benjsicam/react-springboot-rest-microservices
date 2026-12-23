@@ -7,8 +7,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /**
- * The settings of the gateway, from the environment variables the gateway has always read (see
- * application.yaml).
+ * The settings of the gateway, from its environment variables (see application.yaml).
  *
  * @param corsOrigins the origins (scheme, host and port) other than the gateway's own that browsers
  *     may call the API from with the user's cookies, from the comma-separated {@code CORS_ORIGINS};

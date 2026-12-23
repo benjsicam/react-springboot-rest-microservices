@@ -19,8 +19,7 @@ import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Turns a Prisma where input into a JPA predicate, with Prisma's semantics, for the fields of one
- * entity:
+ * Turns a where input into a JPA predicate, for the fields of one entity:
  *
  * <ul>
  *   <li>{@code AND}, {@code OR} and {@code NOT}, each an object or a list of them ({@code NOT} of a
@@ -32,8 +31,8 @@ import tools.jackson.databind.JsonNode;
  *       "insensitive"} for strings.
  * </ul>
  *
- * Any other field, operator or value type is an invalid query. As in SQL (and Prisma), a filter on
- * a value never matches a null field, {@code not} included.
+ * Any other field, operator or value type is an invalid query. As in SQL, a filter on a value never
+ * matches a null field, {@code not} included.
  */
 public final class WhereTranslator {
 
@@ -179,7 +178,8 @@ public final class WhereTranslator {
                 throw invalidQuery();
             }
             if (list.isEmpty()) {
-                // Prisma: in [] matches nothing (and notIn [] everything)
+                // in [] matches nothing (and notIn [] everything), rather than being an invalid
+                // query
                 return cb.disjunction();
             }
             CriteriaBuilder.In<Object> in = cb.in(expression(path, insensitive));

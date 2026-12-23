@@ -24,10 +24,10 @@ import java.util.Set;
 import org.springframework.grpc.server.service.GrpcService;
 
 /**
- * The UsersService: Prisma-style queries and writes on the users. The gateway checks who may do
- * what; this service keeps the accounts. The password hash goes out in findFirst's answer, which
- * the gateway signs users in with, and in findMany's when the caller selects it; never in
- * findUnique's, nor in the cache.
+ * The UsersService: queries and writes on the users. The gateway checks who may do what; this
+ * service keeps the accounts. The password hash goes out in findFirst's answer, which the gateway
+ * signs users in with, and in findMany's when the caller selects it; never in findUnique's, nor in
+ * the cache.
  */
 @GrpcService
 public class UsersGrpcService extends UsersServiceGrpc.UsersServiceImplBase {

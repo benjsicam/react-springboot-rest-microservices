@@ -26,9 +26,9 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * An in-memory table of a fake microservice, used by the gateway's end-to-end tests. It understands
- * just enough of Prisma's where input (equality, null, {@code equals}, {@code in}, {@code
- * contains}, {@code gt}/{@code lt}, {@code not}, {@code AND}, {@code OR} and {@code NOT}) and
- * orderBy input (the first field) to exercise the controllers.
+ * just enough of the where input (equality, null, {@code equals}, {@code in}, {@code contains},
+ * {@code gt}/{@code lt}, {@code not}, {@code AND}, {@code OR} and {@code NOT}) and orderBy input
+ * (the first field) to exercise the controllers.
  *
  * <p>Rows are JSON objects, as the messages print: proto3 leaves out a field without presence at
  * its default (a false bool, an empty string), which the services then read as that default.
