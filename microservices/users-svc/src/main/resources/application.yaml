@@ -1,0 +1,5 @@
+# users-svc: the database, cache, gRPC and tracing settings come from the environment variables the services share
+# (DB_*, REDIS_*, CACHE_TTL_SECONDS, GRPC_*, LOG_*, OTEL_*): see the README.
+spring:
+  application:
+    name: users-svc

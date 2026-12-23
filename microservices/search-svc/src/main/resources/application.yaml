@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: search-svc
+  grpc:
+    client:
+      channel:
+        # The services whose records are indexed: required, the service does not start without them
+        users:
+          target: ${USERS_SVC_URL}
+        posts:
+          target: ${POSTS_SVC_URL}
+        comments:
+          target: ${COMMENTS_SVC_URL}
+
+blog:
+  search:
+    index: ${SEARCH_INDEX:blog-search}
+    poll-interval: ${SEARCH_POLL_INTERVAL_MS:1000}ms
+    opensearch:
+      url: ${OPENSEARCH_URL:http://localhost:9200}
+      username: ${OPENSEARCH_USERNAME:}
+      password: ${OPENSEARCH_PASSWORD:}

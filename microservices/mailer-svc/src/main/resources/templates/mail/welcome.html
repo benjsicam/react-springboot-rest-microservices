@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{mail/layout :: layout(~{::content})}">
+<body>
+<th:block th:fragment="content">
+  <p th:text="|Hi ${name},|">Hi name,</p>
+  <p>Welcome to REST Blog! Your account is ready: you can log in with this email address and start writing posts.</p>
+</th:block>
+</body>
+</html>

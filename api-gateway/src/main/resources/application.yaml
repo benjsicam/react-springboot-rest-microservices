@@ -1,0 +1,74 @@
+# api-gateway: the REST API of the blog, over the gRPC microservices. Every setting comes from the environment variables
+# the gateway has always read (see the README); LOG_*, OTEL_*, SERVICE_VERSION and DEPLOYMENT_ENVIRONMENT are mapped by
+# blog-platform for every service.
+spring:
+  application:
+    name: api-gateway
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2s
+      connect-timeout: 2s
+  grpc:
+    client:
+      channel:
+        users:
+          target: ${USERS_SVC_URL:localhost:50051}
+        posts:
+          target: ${POSTS_SVC_URL:localhost:50052}
+        comments:
+          target: ${COMMENTS_SVC_URL:localhost:50053}
+        mailer:
+          target: ${MAILER_SVC_URL:localhost:50054}
+        search:
+          target: ${SEARCH_SVC_URL:localhost:50055}
+  jackson:
+    # Bodies are checked as strictly as the reference's class-validator whitelist: no unknown property, and no "1" for 1
+    deserialization:
+      fail-on-unknown-properties: true
+    mapper:
+      allow-coercion-of-scalars: false
+  mvc:
+    problemdetails:
+      enabled: false
+
+server:
+  port: ${HTTP_PORT:3000}
+  shutdown: graceful
+  error:
+    whitelabel:
+      enabled: false
+  # The client's address and scheme come from TRUST_PROXY alone (see ClientAddresses), never from Tomcat's own reading
+  forward-headers-strategy: none
+  tomcat:
+    # An event stream lasts as long as its client keeps it open
+    connection-timeout: 20s
+
+blog:
+  grpc:
+    client:
+      timeout: ${GRPC_TIMEOUT_MS:10000}ms
+  gateway:
+    cors-origins: ${CORS_ORIGINS:}
+    trust-proxy: ${TRUST_PROXY:}
+    password-reset-url: ${PASSWORD_RESET_URL:http://localhost:8080/reset-password}
+    events-channel: "${DEPLOYMENT_ENVIRONMENT:development}:events:"
+    jwt:
+      access-token-secret: ${JWT_ACCESSTOKEN_SECRET:}
+      refresh-token-secret: ${JWT_REFRESHTOKEN_SECRET:}
+      issuer: ${JWT_ISSUER:application}
+      audience: ${JWT_AUDIENCE:public}
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /docs/openapi.json
+    version: openapi_3_0
+  swagger-ui:
+    enabled: true
+    path: /docs
+    with-credentials: true
+  default-produces-media-type: application/json
+  writer-with-order-by-keys: true

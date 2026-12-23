@@ -1,0 +1,3 @@
+com.benjsicam.blog.platform.grpc.GrpcServerPlatformAutoConfiguration
+com.benjsicam.blog.platform.grpc.GrpcClientPlatformAutoConfiguration
+com.benjsicam.blog.platform.tracing.TracingPlatformAutoConfiguration

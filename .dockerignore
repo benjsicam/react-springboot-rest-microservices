@@ -1,0 +1,11 @@
+# The images build from the Maven sources only
+**/target/
+.git/
+.github/
+.idea/
+.vscode/
+web-app/
+k8s/
+docs/
+observability/
+*.md
