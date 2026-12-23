@@ -13,7 +13,7 @@ import org.springframework.util.StringUtils;
 
 /**
  * The defaults every service of the blog shares, which its own configuration and the environment
- * can override, and the environment variables the services have always read:
+ * can override, and the environment variables the services share:
  *
  * <ul>
  *   <li>{@code LOG_FORMAT}: {@code json} (the default), one JSON object per line on stdout (Elastic

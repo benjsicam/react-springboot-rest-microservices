@@ -196,7 +196,7 @@ class PlatformEnvironmentPostProcessorTest {
     }
 
     @Test
-    void mapsPinoLogLevels() {
+    void mapsLogLevelsThatSpringBootDoesNotHave() {
         assertThat(PlatformEnvironmentPostProcessor.toLogLevel("silent")).isEqualTo("off");
         assertThat(PlatformEnvironmentPostProcessor.toLogLevel(" Fatal ")).isEqualTo("error");
         assertThat(PlatformEnvironmentPostProcessor.toLogLevel("debug")).isEqualTo("debug");

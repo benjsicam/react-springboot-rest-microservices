@@ -2,8 +2,9 @@
 # Major releases come one by one, since they can break things. CI checks every one of them.
 version: 2
 updates:
-  # Every Maven module, through the parent POM: Spring Boot's BOM manages most versions, the parent's <properties> the rest
-  - package-ecosystem: maven
+  # Every Gradle project, through the version catalog (gradle/libs.versions.toml): Spring Boot's BOM manages most
+  # versions, the catalog the rest and the plugins. The Gradle wrapper too.
+  - package-ecosystem: gradle
     directory: "/"
     schedule:
       interval: weekly
@@ -20,7 +21,8 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
   # The web app's images. The Spring Boot images use eclipse-temurin's 27-jdk and 27-jre tags, which follow Java 27's
-  # updates by themselves: a new Java version is a change of JAVA_VERSION in the Dockerfile (and the POM).
+  # updates by themselves: a new Java version is a change of JAVA_VERSION in the Dockerfile
+  # (and of the Java version in build-logic's blog.java-conventions).
   - package-ecosystem: docker
     directory: "/web-app"
     schedule:

@@ -45,8 +45,8 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        # The Spring Boot images come from the root Dockerfile, which builds the Maven module MODULE (and the modules
-        # it uses) and stops at the target of its kind; the web app has a Dockerfile of its own.
+        # The Spring Boot images come from the root Dockerfile, which builds the Gradle project in the folder MODULE
+        # (and the projects it uses) and stops at the target of its kind; the web app has a Dockerfile of its own.
         include:
           - image: api-gateway
             context: .
@@ -116,7 +116,7 @@ jobs:
           target: ${{ matrix.target }}
           push: true
           tags: ${{ steps.name.outputs.tags }}
-          # The Maven module to build, and the service.version of the traces (the web app has no use for either)
+          # The Gradle project to build, and the service.version of the traces (the web app has no use for either)
           build-args: |
             MODULE=${{ matrix.module }}
             SERVICE_VERSION=${{ env.SHA }}

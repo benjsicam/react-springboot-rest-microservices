@@ -1,7 +1,8 @@
 # syntax=docker/dockerfile:1
 #
-# The image of one Spring Boot module of the Maven build: the gateway or a microservice. Built from the
-# repository's root, as every module needs the shared proto and libs modules:
+# The image of one Spring Boot application of the Gradle build: the gateway or a microservice. Built from the
+# repository's root, as every application needs the shared proto and libs projects. MODULE is the application's
+# folder:
 #
 #   docker build --build-arg MODULE=microservices/users-svc --target microservice -t users-svc .
 #   docker build --build-arg MODULE=api-gateway --target api-gateway -t api-gateway .
@@ -16,18 +17,24 @@ ARG MODULE
 
 WORKDIR /workspace
 
-COPY .mvn/ .mvn/
-COPY mvnw pom.xml ./
+COPY gradlew gradle.properties settings.gradle.kts build.gradle.kts ./
+COPY gradle/ gradle/
+COPY build-logic/ build-logic/
 COPY proto/ proto/
 COPY libs/ libs/
 COPY microservices/ microservices/
 COPY api-gateway/ api-gateway/
 
-# The module and the modules it needs; the tests run in CI, not here. The Maven repository is kept between builds.
-RUN --mount=type=cache,target=/root/.m2,sharing=locked \
-    ./mvnw --batch-mode --no-transfer-progress --projects "${MODULE}" --also-make package \
-      -DskipTests -Djacoco.skip=true -Dspotless.check.skip=true \
-  && cp "${MODULE}"/target/*.jar application.jar \
+# The application's executable jar and the projects it needs; the tests run in CI, not here.
+#
+# The Gradle home (the distribution, the dependencies and the build cache) is kept between builds, and used by one
+# build at a time: docker compose builds the images in parallel, and Gradle cannot share its caches across
+# containers (it asks the process that holds a lock to release it over the loopback interface, and each container has
+# its own), so the other builds would time out waiting. The first build downloads and compiles what the others reuse.
+RUN --mount=type=cache,target=/root/.gradle,sharing=locked \
+    test -n "${MODULE}" || { echo "MODULE is required, e.g. --build-arg MODULE=microservices/users-svc" >&2; exit 1; } \
+  && ./gradlew --no-daemon --console=plain ":$(echo "${MODULE}" | tr / :):bootJar" \
+  && cp "${MODULE}"/build/libs/app.jar application.jar \
   && java -Djarmode=tools -jar application.jar extract --layers --destination extracted
 
 # The runtime: a JRE, the application's layers (dependencies first, as they change least) and a non-root user

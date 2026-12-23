@@ -18,8 +18,8 @@ import tools.jackson.databind.json.JsonMapper;
  * The OpenAPI document is code first, built from the annotated controllers and records when the
  * gateway starts. It is kept in api-gateway/openapi.json, where clients (the web app's
  * openapi-typescript) read it: this test fails when the file no longer matches the code. Update the
- * file with {@code make openapi}, or with {@code ./mvnw -pl api-gateway verify
- * -Dit.test=OpenApiDocumentE2eIT -Dopenapi.update=true}.
+ * file with {@code make openapi}, or with {@code ./gradlew :api-gateway:integrationTest --tests
+ * '*.OpenApiDocumentE2eIT' -Popenapi.update=true}.
  */
 class OpenApiDocumentE2eIT extends E2eTestBase {
 
@@ -50,11 +50,10 @@ class OpenApiDocumentE2eIT extends E2eTestBase {
         }
 
         assertThat(Files.exists(DOCUMENT))
-                .as("api-gateway/openapi.json exists (write it with -Dopenapi.update=true)")
+                .as("api-gateway/openapi.json exists (write it with make openapi)")
                 .isTrue();
         assertThat(Files.readString(DOCUMENT, StandardCharsets.UTF_8))
-                .as(
-                        "api-gateway/openapi.json matches the code (update it with -Dopenapi.update=true)")
+                .as("api-gateway/openapi.json matches the code (update it with make openapi)")
                 .isEqualTo(expected);
     }
 }

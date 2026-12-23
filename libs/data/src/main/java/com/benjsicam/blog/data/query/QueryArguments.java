@@ -14,9 +14,9 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The arguments of a query, from the {@code commons.Query} message: the fields to select, the where
- * and orderBy arguments (JSON-encoded Prisma inputs, which the gateway passes through), the page
- * size and the cursor to page after or before. Their shape is checked here; {@link WhereTranslator}
- * and {@link RecordQueries} check the fields and filters.
+ * and orderBy arguments (JSON-encoded, as the gateway passes them through), the page size and the
+ * cursor to page after or before. Their shape is checked here; {@link WhereTranslator} and {@link
+ * RecordQueries} check the fields and filters.
  *
  * @param select the fields to answer with, all of them when empty
  * @param where the filter, null for none
@@ -56,7 +56,7 @@ public record QueryArguments(
                 emptyToNull(query.getAfter()));
     }
 
-    /** Parses a JSON-encoded Prisma where input: an object, or null when empty. */
+    /** Parses a JSON-encoded where input: an object, or null when empty. */
     public static @Nullable JsonNode parseWhere(@Nullable String json) {
         JsonNode where = parse("where", json);
         if (where == null) {
@@ -69,8 +69,8 @@ public record QueryArguments(
     }
 
     /**
-     * Parses a JSON-encoded Prisma orderBy input: one {@code {field: "asc" | "desc"}} object or a
-     * list of them.
+     * Parses a JSON-encoded orderBy input: one {@code {field: "asc" | "desc"}} object or a list of
+     * them.
      */
     public static List<SortField> parseOrderBy(@Nullable String json) {
         JsonNode orderBy = parse("orderBy", json);

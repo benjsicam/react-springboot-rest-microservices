@@ -10,10 +10,10 @@ insert_final_newline = true
 
 [*.md]
 trim_trailing_whitespace = false
-# Java is formatted by Spotless (google-java-format, AOSP style): ./mvnw spotless:apply
+# Java is formatted by Spotless (google-java-format, AOSP style): ./gradlew spotlessApply
 [*.java]
 indent_size = 4
 max_line_length = 100
 
-[pom.xml]
-indent_size = 2
+[*.{kt,kts}]
+indent_size = 4
