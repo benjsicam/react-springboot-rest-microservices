@@ -43,15 +43,15 @@
     <maven.compiler.release>27</maven.compiler.release>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-    <springdoc.version>3.3.0</springdoc.version>
-    <opensearch-java.version>3.11.0</opensearch-java.version>
+    <springdoc.version>3.3.1</springdoc.version>
+    <opensearch-java.version>3.11.1</opensearch-java.version>
     <greenmail.version>2.1.18</greenmail.version>
     <opensearch-testcontainers.version>4.1.1</opensearch-testcontainers.version>
     <datasource-micrometer.version>2.3.1</datasource-micrometer.version>
     <jacoco.version>0.8.16</jacoco.version>
     <spotless.version>3.12.0</spotless.version>
     <google-java-format.version>2.0.0</google-java-format.version>
-    <enforcer.version>3.7.0</enforcer.version>
+    <enforcer.version>3.8.0</enforcer.version>
 
     <!-- The share of lines and branches that the unit and integration tests of each module must cover: `mvn verify`
          fails below it. -->
