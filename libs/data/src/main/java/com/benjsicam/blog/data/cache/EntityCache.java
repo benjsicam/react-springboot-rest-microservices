@@ -18,7 +18,7 @@ import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
-import org.springframework.data.redis.connection.RedisStringCommands.SetOption;
+import org.springframework.data.redis.connection.SetCondition;
 import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.types.Expiration;
@@ -202,8 +202,8 @@ public class EntityCache {
                                             .set(
                                                     bytes(key(entity, idOf.apply(record))),
                                                     bytes(print(record)),
-                                                    Expiration.from(ttl),
-                                                    SetOption.ifAbsent());
+                                                    SetCondition.ifAbsent(),
+                                                    Expiration.from(ttl));
                                 }
                                 return null;
                             });
@@ -223,8 +223,8 @@ public class EntityCache {
                                             .set(
                                                     bytes(key(entity, id)),
                                                     bytes(GUARD_VALUE),
-                                                    Expiration.from(WRITE_GUARD),
-                                                    SetOption.upsert());
+                                                    SetCondition.upsert(),
+                                                    Expiration.from(WRITE_GUARD));
                                 }
                                 return null;
                             });

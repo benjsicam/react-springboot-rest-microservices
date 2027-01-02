@@ -48,7 +48,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @Import(RecordStoreIT.Containers.class)
 class RecordStoreIT {
 
-    private static final RedisContainer REDIS = new RedisContainer("redis:8-alpine");
+    private static final RedisContainer REDIS = new RedisContainer("redis:8.12-alpine");
     private static LettuceConnectionFactory connections;
 
     @TestConfiguration(proxyBeanMethods = false)

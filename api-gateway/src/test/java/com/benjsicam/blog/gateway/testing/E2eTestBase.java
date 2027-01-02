@@ -58,7 +58,7 @@ public abstract class E2eTestBase {
         @Bean
         @ServiceConnection
         RedisContainer redis() {
-            return new RedisContainer("redis:8-alpine");
+            return new RedisContainer("redis:8.12-alpine");
         }
     }
 
