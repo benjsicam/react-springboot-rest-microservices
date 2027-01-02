@@ -8,8 +8,8 @@ import org.springframework.http.server.observation.ServerRequestObservationConte
 import org.springframework.security.config.observation.SecurityObservationSettings;
 
 /**
- * What the gateway leaves out of its traces: the probes' requests, as the reference does (the
- * health checks that /readyz makes are left out by the platform's {@code
+ * What the gateway leaves out of its traces: the probes' requests, which would otherwise make up
+ * most of them (the health checks that /readyz makes are left out by the platform's {@code
  * QuietCallsObservationPredicate}), and Spring Security's own steps, which would add four spans to
  * every request.
  */

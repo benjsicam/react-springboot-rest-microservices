@@ -53,7 +53,7 @@ public class OpenApiConfiguration {
             - **CSRF**: a request that changes data (`POST`, `PUT`, `PATCH`, `DELETE`) must be JSON \
             (`content-type: application/json`) or carry an `%3$s` header.
             - **Lists** are paged with cursors (`first`/`after`, `last`/`before`, from `pageInfo`), and take `q` (a \
-            search), and `where` and `orderBy` as JSON that mirror Prisma Client's inputs.
+            search), and `where` (a filter per field, with `AND`, `OR` and `NOT`) and `orderBy` as JSON.
             - **Errors** answer with an `Error` body: a `code` for programs, a `message` for people, and for \
             unexpected errors the `requestId` to quote (also in every response's `x-request-id` header).\
             """

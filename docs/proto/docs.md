@@ -267,13 +267,13 @@ Whether a post is a draft, and who wrote it, for every comment on it.
 <a name="commons-Query"></a>
 
 ### Query
-Prisma-style query arguments, which the gateway sends as the client wrote them (with the API&#39;s field names mapped
+The arguments of a query, which the gateway sends as the client wrote them (with the API&#39;s field names mapped
 to the services&#39; own) and each service translates into SQL.
 
 
 | Field | Type | Label | Description |
 | ----- | ---- | ----- | ----------- |
-| select | [string](#string) | repeated | Fields to return, as in Prisma&#39;s `select`. All fields when empty. |
+| select | [string](#string) | repeated | Fields to return. All fields when empty. |
 | where | [string](#string) |  | A JSON-encoded where input, e.g. {&#34;name&#34;:{&#34;contains&#34;:&#34;jane&#34;,&#34;mode&#34;:&#34;insensitive&#34;}}. |
 | orderBy | [string](#string) |  | A JSON-encoded orderBy input, e.g. [{&#34;createdAt&#34;:&#34;desc&#34;}]. |
 | take | [int32](#int32) |  | The page size for findMany. 25 when zero. |

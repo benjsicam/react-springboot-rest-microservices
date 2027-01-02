@@ -1,5 +1,7 @@
-# The images build from the Maven sources only
-**/target/
+# The images build from the Gradle sources only
+**/build/
+**/.gradle/
+**/.kotlin/
 .git/
 .github/
 .idea/

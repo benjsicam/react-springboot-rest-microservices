@@ -1,20 +1,21 @@
 # Spring Boot REST microservices blog
 
-Spring Boot 4 on Java 27: a Spring MVC REST gateway (api-gateway) and Spring gRPC microservices (users, posts, comments, search, mailer), JPA and Flyway on PostgreSQL behind PgBouncer, Redis, OpenSearch, a React web app. The API is REST (OpenAPI). One Maven multi-module build; the web app is an npm package.
+Spring Boot 4 on Java 27: a Spring MVC REST gateway (api-gateway) and Spring gRPC microservices (users, posts, comments, search, mailer), JPA and Flyway on PostgreSQL behind PgBouncer, Redis, OpenSearch, a React web app. The API is REST (OpenAPI). One Gradle multi-project build (Kotlin DSL); the web app is an npm package.
 
-This repository is one of the implementations of the same blog, with `react-nestjs-rest-microservices` (the reference it was ported from), `react-nestjs-graphql-microservices`, `react-springboot-graphql-microservices`, `react-golang-rest-microservices` and `react-golang-graphql-microservices`. They keep the same behaviour, limits and conventions, listed below. When you change one of them here, make the same change in the others, or say why not.
+This repository is one of the implementations of the same blog, with `react-springboot-graphql-microservices`, `react-golang-rest-microservices` and `react-golang-graphql-microservices`. They keep the same behaviour, limits and conventions, listed below. When you change one of them here, make the same change in the others, or say why not.
 
 ## Java style
 
 Java 27 is the target, but the code must read like Java 17 to a Java engineer: records, switch expressions, text blocks and `instanceof` patterns are fine; record patterns in `switch`, unnamed variables (`_`), module imports and preview features are not. Prefer plain classes, constructor injection and small methods over clever streams or generics.
 
-Spotless formats the Java code (google-java-format, AOSP style) and the POMs: run `./mvnw spotless:apply` (or `make lint`) before committing; CI runs `spotless:check`.
+Spotless formats the Java code (google-java-format, AOSP style): run `./gradlew spotlessApply` (or `make lint`) before committing; `check` runs `spotlessCheck`.
 
 ## Layout
 
-- `proto/src/main/proto`: the shared .proto files. Maven generates the Java messages and stubs from them at build time (nothing generated is committed); `make proto-docs` regenerates `docs/proto/docs.md`
+- `build-logic`: the convention plugins every Java project applies: `blog.java-conventions` (Java 27, `-Xlint:all`, the `test` and `integrationTest` tasks, the JaCoCo gate, Spotless), `blog.library-conventions`, `blog.service-conventions` (the executable `app.jar`). Versions are in `gradle/libs.versions.toml`
+- `proto/src/main/proto`: the shared .proto files. Gradle generates the Java messages and stubs from them at build time (nothing generated is committed); `make proto-docs` regenerates `docs/proto/docs.md`
 - `libs/platform`: an auto-configuration every service and the gateway depend on: gRPC interceptors (request ids, call logs, error statuses), `QuietCalls` (calls left out of logs and traces), the gRPC health service, and `PlatformEnvironmentPostProcessor` (LOG_*, OTEL_*, GRPC_* variables)
-- `libs/data`: for the database-backed services: Prisma-style queries over JPA (`query/WhereTranslator`, `query/RecordQueries`), `store/RecordStore`, the read cache (`cache/EntityCache`), database error statuses (`errors/`), the readiness check, the search feed (`search/`), and `config/DataEnvironmentPostProcessor` (DB_*, REDIS_*, CACHE_TTL_SECONDS)
+- `libs/data`: for the database-backed services: where/orderBy queries over JPA (`query/WhereTranslator`, `query/RecordQueries`), `store/RecordStore`, the read cache (`cache/EntityCache`), database error statuses (`errors/`), the readiness check, the search feed (`search/`), and `config/DataEnvironmentPostProcessor` (DB_*, REDIS_*, CACHE_TTL_SECONDS)
 - `api-gateway/src/main/java/com/benjsicam/blog/gateway`: a package per resource (`auth`, `users`, `posts`, `comments`, `search`, `events`), `http/` (`ErrorCode` and `ErrorMessages`, the error codes and messages; the CSRF, body size and request tracking filters), `expand/`, `query/`, `security/`, `openapi/`, `comments/CommentVisibilityBackfill.java`, `TracingConfiguration.java`. The input limits are constants on the request records (`AuthRequests`, `PostInputs`, `CommentInputs`, `SearchParams`, `query/ListQueries`)
 - `microservices/*-svc`: the gRPC services; each database-backed one has its entity, repository and gRPC service, and its Flyway migrations in `src/main/resources/db/migration`
 - `microservices/search-svc`: the OpenSearch index (`src/main/resources/search/index.json`, aliases), the indexer that follows the other services' search feeds (`indexing/`), and the queries (`query/`); `api-gateway/.../search` answers `GET /search`
@@ -22,16 +23,15 @@ Spotless formats the Java code (google-java-format, AOSP style) and the POMs: ru
 
 ## Commands
 
-- `make build`: compile and package every module without tests, then build the web app. `make install` installs the web app's npm dependencies
-- `./mvnw verify`: every module's unit tests (`*Test`, Surefire), integration tests (`*IT`, Failsafe) and JaCoCo's 85% line and branch gate. The integration tests use Testcontainers (PostgreSQL, Redis, OpenSearch), so Docker must be running
-- `./mvnw -pl <module> -am verify`: one module and the modules it uses. One test: `-Dtest=<Class>` (unit) or `-Dtest=NONE -Dsurefire.failIfNoSpecifiedTests=false -Dit.test=<Class>` (integration)
-- To skip tests, pass `-DskipTests -DskipITs`: Failsafe 3.6 no longer reads `-DskipTests`
-- The gateway's end-to-end suites (`api-gateway/src/test/java/.../e2e/*E2eIT`) run every route against in-memory fakes of the microservices (`testing/FakeBackends`) and a real Redis; `ProductionE2eIT` runs in a Failsafe execution of its own, as Spring gRPC's in-process test server is one per JVM
+- `make build`: compile and package every project without tests (`./gradlew assemble`), then build the web app. `make install` installs the web app's npm dependencies
+- `./gradlew check`: every project's unit tests (`*Test`, the `test` task), integration tests (`*IT`, the `integrationTest` task), JaCoCo's 85% line and branch gate and `spotlessCheck`. The integration tests use Testcontainers (PostgreSQL, Redis, OpenSearch), so Docker must be running
+- `./gradlew :<project>:check`, such as `:microservices:users-svc:check`: one project (the projects it uses are built, not tested). One test: `:<project>:test --tests '*.<Class>'` (unit) or `:<project>:integrationTest --tests '*.<Class>'` (integration)
+- The gateway's end-to-end suites (`api-gateway/src/test/java/.../e2e/*E2eIT`) run every route against in-memory fakes of the microservices (`testing/FakeBackends`) and a real Redis; `ProductionE2eIT` runs in a test task of its own (`productionIntegrationTest`), as Spring gRPC's in-process test server is one per JVM
 - `make openapi`: after changing a route: rewrites `api-gateway/openapi.json` and the web app's API types (CI fails when they are stale)
 - `npm test`, `npm run test:coverage`, `npm run typecheck`, `npm run lint`: in `web-app`
 - `make docker-start`: the whole stack in Docker Compose; after rebuilding a service's image, restart the gateway too (it can keep a channel to the old container's address)
 
-CI checks the formatting, runs every module's tests with the coverage gate, lints, type checks, audits (`npm audit --omit=dev --audit-level=high`) and tests the web app, checks that the web app's API types are current, and smoke tests the Compose stack (search included). Dependabot opens weekly grouped updates for Maven, npm, Docker and GitHub Actions.
+CI checks the formatting, runs every project's tests with the coverage gate, lints, type checks, audits (`npm audit --omit=dev --audit-level=high`) and tests the web app, checks that the web app's API types are current, and smoke tests the Compose stack (search included). Dependabot opens weekly grouped updates for Gradle, npm, Docker and GitHub Actions.
 
 ## Shared rules
 
@@ -85,7 +85,7 @@ The gateway refuses a longer value with `BAD_USER_INPUT`, and the web app's form
 - Each OpenSearch request is a client span named after its operation and index, never with the query's text; the feeds'
   polls are not traced.
 - Highlights are marked with U+E000 and U+E001 (private use), stripped from indexed text: OpenSearch 3's highlighter trims
-  control characters off a fragment's ends, so the reference's \u0001/\u0002 vanish when a match starts or ends a field.
+  control characters off a fragment's ends, so marks such as \u0001/\u0002 vanish when a match starts or ends a field.
 
 ### Errors
 
@@ -99,7 +99,7 @@ The gateway refuses a longer value with `BAD_USER_INPUT`, and the web app's form
 
 ### Logging
 
-- Structured JSON in production (pino in NestJS, slog in Go, Spring Boot's ECS structured logging here), readable text
+- Structured JSON in production (Spring Boot's ECS structured logging in Java, slog in Go), readable text
   in development (`LOG_FORMAT=pretty`).
 - Every line of a request carries its request id (`x-request-id`, taken from the client when usable, else new, and sent
   back) and, when traced, its trace and span ids.
@@ -146,4 +146,4 @@ The gateway refuses a longer value with `BAD_USER_INPUT`, and the web app's form
   (unit, integration or end to end).
 - Generated files (the OpenAPI document, the web app's API types, proto docs) are committed and regenerated in the same
   change as their source. The gRPC Java code is generated by the build and never committed.
-- No build outputs or binaries in the repository.
+- No build outputs or binaries in the repository (the Gradle wrapper's jar aside, which CI checks against Gradle's published checksums).

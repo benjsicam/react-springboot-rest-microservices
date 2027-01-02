@@ -8,9 +8,7 @@ SHELL := /bin/bash
 # The steps of `start` must run in order, even under `make -j`.
 .NOTPARALLEL:
 
-MVN := ./mvnw --batch-mode --no-transfer-progress
-# Failsafe 3.6 no longer reads -DskipTests: -DskipITs skips the integration tests
-SKIP_TESTS := -DskipTests -DskipITs -Djacoco.skip=true
+GRADLE := ./gradlew --console=plain
 
 PROTOC_GEN_DOC_IMAGE ?= pseudomuto/protoc-gen-doc
 
@@ -20,29 +18,27 @@ help: ## List the available targets
 		awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
 
 .PHONY: install
-install: ## Install the web app's npm dependencies (Maven downloads the Java ones as it builds)
+install: ## Install the web app's npm dependencies (Gradle downloads the Java ones as it builds)
 	cd web-app && npm install
 
 .PHONY: lint
-lint: ## Format the Java code and the POMs (Spotless), and fix what ESLint can fix in the web app
-	$(MVN) spotless:apply
+lint: ## Format the Java code (Spotless), and fix what ESLint can fix in the web app
+	$(GRADLE) spotlessApply
 	cd web-app && npm run lint:fix
 
 .PHONY: build
-build: ## Compile every module (the gRPC code from proto/ included) and package the services, without tests
-	$(MVN) install $(SKIP_TESTS)
+build: ## Compile every project (the gRPC code from proto/ included) and package the services, without tests
+	$(GRADLE) assemble
 	cd web-app && npm run build
 
 .PHONY: test
 test: ## Run every test with its coverage check: the integration tests need Docker (Testcontainers)
-	$(MVN) verify
+	$(GRADLE) check
 	cd web-app && npm run test:coverage
 
 .PHONY: openapi
 openapi: ## Write the gateway's OpenAPI document to api-gateway/openapi.json and regenerate the web app's API types
-	$(MVN) install --projects api-gateway --also-make $(SKIP_TESTS)
-	$(MVN) verify --projects api-gateway -Dtest=NONE -Dsurefire.failIfNoSpecifiedTests=false \
-		-Dit.test=OpenApiDocumentE2eIT -Dfailsafe.failIfNoSpecifiedTests=false -Djacoco.skip=true -Dopenapi.update=true
+	$(GRADLE) :api-gateway:integrationTest --tests '*.OpenApiDocumentE2eIT' -Popenapi.update=true
 	cd web-app && npm run codegen
 
 .PHONY: web-dev

@@ -29,7 +29,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 
 /**
- * The Prisma-style operations of a service on the records of one entity, answered as protobuf
+ * The query and write operations of a service on the records of one entity, answered as protobuf
  * messages: findMany, findUnique, findFirst, count, create, update and deleteMany.
  *
  * <p>findUnique and the findMany calls that only look records up by id read through the {@link

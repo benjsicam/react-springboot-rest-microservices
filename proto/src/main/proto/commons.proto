@@ -9,10 +9,10 @@ message Id {
   string id = 1;
 }
 
-// Prisma-style query arguments, which the gateway sends as the client wrote them (with the API's field names mapped
+// The arguments of a query, which the gateway sends as the client wrote them (with the API's field names mapped
 // to the services' own) and each service translates into SQL.
 message Query {
-  // Fields to return, as in Prisma's `select`. All fields when empty.
+  // Fields to return. All fields when empty.
   repeated string select = 1;
   // A JSON-encoded where input, e.g. {"name":{"contains":"jane","mode":"insensitive"}}.
   string where = 2;

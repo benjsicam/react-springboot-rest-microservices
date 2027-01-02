@@ -2,12 +2,10 @@
 
 A full-stack blogging app in one [monorepo](https://monorepo.tools/): a [React](https://react.dev/) web app, a REST API gateway with an [OpenAPI](https://www.openapis.org/) document generated from its code, and [gRPC](https://grpc.io/) microservices, built in Java with [Spring Boot](https://spring.io/projects/spring-boot) on the back end. It is meant for learning and as a starting point for new projects.
 
-It is the Spring Boot counterpart of [react-nestjs-rest-microservices](https://github.com/benjsicam/react-nestjs-rest-microservices): the same API, web app, behaviour and limits, on Java 27 and the Spring portfolio.
-
 ## Features
 
 - **Web app**: a React single-page app built with [Vite](https://vite.dev/): sign up, log in, reset a forgotten password, manage the account, and write, edit and comment on posts, with new posts and comments appearing live.
-- **REST API gateway**: code first on [Spring MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html): the controllers and their request records are the single source of the request validation ([Bean Validation](https://beanvalidation.org/)) and the [OpenAPI](https://www.openapis.org/) document ([springdoc-openapi](https://springdoc.org/), Swagger UI included), with live updates over server-sent events, embedding of related records with one lookup per page, Prisma-style filtering and sorting, and cursor pagination.
+- **REST API gateway**: code first on [Spring MVC](https://docs.spring.io/spring-framework/reference/web/webmvc.html): the controllers and their request records are the single source of the request validation ([Bean Validation](https://beanvalidation.org/)) and the [OpenAPI](https://www.openapis.org/) document ([springdoc-openapi](https://springdoc.org/), Swagger UI included), with live updates over server-sent events, embedding of related records with one lookup per page, filtering and sorting with JSON `where` and `orderBy` inputs, and cursor pagination.
 - **Search**: one `GET /search` over posts, comments and authors (by name, never by email) with [OpenSearch](https://opensearch.org/): ranked by relevance or date, typo tolerant, with `"exact phrases"`, `-exclusions` and alternatives, highlighted matches, filters by type, author and date, and cursor pages. Drafts and their comments are found by their author only. The index follows every change through a transactional outbox, so a write is never lost on its way to it.
 - **gRPC microservices**: users, posts, comments, search and mail, each a Spring Boot app with its own data store (PostgreSQL, or OpenSearch for search) and [Protocol Buffers](https://protobuf.dev/) contracts, served with [Spring gRPC](https://docs.spring.io/spring-grpc/reference/).
 - **Security**: HTTP-only cookie auth with rotating refresh tokens ([Spring Security](https://spring.io/projects/spring-security)), CSRF and CORS protection, Redis-backed rate limits, request validation and limits, and error masking.
@@ -23,7 +21,7 @@ It is the Spring Boot counterpart of [react-nestjs-rest-microservices](https://g
 | Microservices | Spring Boot 4, [Spring gRPC](https://docs.spring.io/spring-grpc/reference/) on grpc-java, Protocol Buffers, Spring Data JPA (Hibernate), [Flyway](https://www.red-gate.com/products/flyway/community/), [Thymeleaf](https://www.thymeleaf.org/) (mail templates), [opensearch-java](https://github.com/opensearch-project/opensearch-java) |
 | Data | [PostgreSQL](https://www.postgresql.org/), [PgBouncer](https://www.pgbouncer.org/), [Redis](https://redis.io/), [OpenSearch](https://opensearch.org/) 3 |
 | Observability | Micrometer Observation and Tracing with the OpenTelemetry bridge, OTLP, the [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/), [Jaeger](https://www.jaegertracing.io/), Spring Boot structured logging (Elastic Common Schema) |
-| Tooling | Java 27, Maven (wrapper included), [Spotless](https://github.com/diffplug/spotless) with google-java-format, JUnit 5, AssertJ, Mockito, Testcontainers, [GreenMail](https://greenmail-mail-test.github.io/greenmail/), JaCoCo, TypeScript, ESLint, Vitest, GNU Make |
+| Tooling | Java 27, [Gradle](https://gradle.org/) (wrapper included, Kotlin DSL), [Spotless](https://github.com/diffplug/spotless) with google-java-format, JUnit 5, AssertJ, Mockito, Testcontainers, [GreenMail](https://greenmail-mail-test.github.io/greenmail/), JaCoCo, TypeScript, ESLint, Vitest, GNU Make |
 | Delivery | Docker, Docker Compose, [Mailpit](https://mailpit.axllent.org), GitHub Actions, GitHub Container Registry, Kubernetes with Kustomize |
 
 ## Contents
@@ -45,7 +43,7 @@ It is the Spring Boot counterpart of [react-nestjs-rest-microservices](https://g
 
 Install the following on your machine:
 
-1. A JDK 27, such as [Eclipse Temurin](https://adoptium.net/) (Maven needs no install: the build uses the wrapper, `./mvnw`)
+1. A JDK 27, such as [Eclipse Temurin](https://adoptium.net/) (Gradle needs no install: the build uses the wrapper, `./gradlew`)
 2. [Node.js](https://nodejs.org/) 26 or later, for the web app
 3. [Docker](https://www.docker.com/) with Docker Compose (the integration tests use it too, through Testcontainers)
 4. GNU Make (preinstalled on macOS and most Linux distributions; on Windows, use WSL)
@@ -66,7 +64,7 @@ Install the following on your machine:
 
 5. Run `make docker-teardown` to stop and remove the containers.
 
-To run one service outside Docker, build once with `make build`, then start it with Maven from the root, such as `./mvnw -pl microservices/users-svc spring-boot:run`, with the environment variables of its section below (the defaults point at `localhost`).
+To run one service outside Docker, build once with `make build`, then start it with Gradle from the root, such as `./gradlew :microservices:users-svc:bootRun`, with the environment variables of its section below (the defaults point at `localhost`).
 
 ### Make Targets
 
@@ -74,10 +72,10 @@ The root `Makefile` holds the project-wide tasks. Run `make help` to list them.
 
 | Target | What it does |
 | --- | --- |
-| `make install` | Installs the web app's npm dependencies (Maven downloads the Java ones as it builds) |
+| `make install` | Installs the web app's npm dependencies (Gradle downloads the Java ones as it builds) |
 | `make lint` | Formats the Java code and the POMs with Spotless, and fixes what ESLint can fix in the web app |
 | `make build` | Compiles every module (the gRPC code generated from `proto/` included) and packages the services, without tests, then builds the web app |
-| `make test` | Runs every test with its coverage check (`./mvnw verify`, then the web app's suite); the integration tests need Docker |
+| `make test` | Runs every test with its coverage check (`./gradlew check`, then the web app's suite); the integration tests need Docker |
 | `make openapi` | Writes the gateway's OpenAPI document to `api-gateway/openapi.json` and regenerates the web app's API types |
 | `make web-dev` | Runs the web app's dev server on port 5173, forwarding `/api` to the gateway |
 | `make docker-build` | Builds the Docker images |
@@ -91,10 +89,10 @@ The root `Makefile` holds the project-wide tasks. Run `make help` to list them.
 
 ```text
 .
-├── proto/                   # The shared .proto files, and the Java gRPC code Maven generates from them
+├── proto/                   # The shared .proto files, and the Java gRPC code Gradle generates from them
 ├── libs/
 │   ├── platform/            # What every service shares: gRPC interceptors, health, errors, logging and tracing setup
-│   └── data/                # What the database-backed services share: Prisma-style queries over JPA, the read cache, the search feed
+│   └── data/                # What the database-backed services share: where/orderBy queries over JPA, the read cache, the search feed
 ├── api-gateway/             # Spring MVC REST API gateway (openapi.json is generated from the code)
 ├── microservices/
 │   ├── users-svc/           # Users and authentication data (PostgreSQL, JPA and Flyway)
@@ -109,7 +107,9 @@ The root `Makefile` holds the project-wide tasks. Run `make help` to list them.
 ├── .github/                 # CI, Kubernetes manifest checks, deployment and Dependabot
 ├── Dockerfile               # Builds the image of the gateway or of any microservice
 ├── docker-compose.yaml      # Runs the whole stack locally
-├── pom.xml                  # The Maven build of every Java module, with the versions they share
+├── build-logic/             # The Gradle conventions every Java project applies (compiler, tests, coverage, formatting)
+├── gradle/                  # The version catalog (libs.versions.toml) and the Gradle wrapper
+├── settings.gradle.kts      # The Gradle build of every Java project
 └── Makefile                 # Project-wide tasks (`make help` lists them)
 ```
 
@@ -144,11 +144,11 @@ A record names its relations by id (`authorId`, `postId`); `expand` embeds them 
 
 ### Modules
 
-The Java code is one [Maven](https://maven.apache.org/) multi-module build. The root `pom.xml` imports Spring Boot's dependency management and pins every other version once; each service is a module that depends on the shared ones:
+The Java code is one [Gradle](https://gradle.org/) multi-project build. The version catalog (`gradle/libs.versions.toml`) imports Spring Boot's dependency management and pins every other version once, and the convention plugins in `build-logic` set up the compiler, the tests, the coverage gate and the formatting the same way for every project; each service is a project that depends on the shared ones:
 
-- `proto` compiles the `.proto` files into Java messages and gRPC stubs at build time ([protobuf-maven-plugin](https://www.xolstice.org/protobuf-maven-plugin/)), so no generated code is committed or copied between packages.
+- `proto` compiles the `.proto` files into Java messages and gRPC stubs at build time ([protobuf-gradle-plugin](https://github.com/google/protobuf-gradle-plugin)), so no generated code is committed or copied between packages.
 - `libs/platform` is a Spring Boot auto-configuration that every service and the gateway get by depending on it: the gRPC interceptors (request ids, call logs, error statuses), the gRPC health service, and the defaults read from the environment (logging, tracing, the gRPC port).
-- `libs/data` is another, for users-svc, posts-svc and comments-svc: the Prisma-style queries over JPA, the read cache, the error statuses of database failures, the readiness check and the search feed.
+- `libs/data` is another, for users-svc, posts-svc and comments-svc: the where/orderBy queries over JPA, the read cache, the error statuses of database failures, the readiness check and the search feed.
 
 ## Layers
 
@@ -194,7 +194,7 @@ Each email has one account: users-svc keeps a unique index on it, so two signups
 
 Drafts are private: `GET /posts`, `/posts/count`, `/posts/{id}` and `/users/{id}/posts` show a draft only to its author (sign-in is optional there), and so are their comments. comments-svc keeps, on each comment, whether its post is a draft and who wrote it (`setPostVisibility`); comments written before it did are brought in line with their posts by the gateway, in the background once it has started, which takes one query once none is left. A user's email is shown only to themselves, on `/me`; `/users` and `/users/{id}` give public profiles.
 
-`where` and `orderBy` filter and sort, as JSON in the query string, and mirror [Prisma Client](https://www.prisma.io/docs/orm/prisma-client)'s inputs (as in the NestJS version of this app), so the gateway passes them to the microservices unchanged, as JSON in the `commons.Query` gRPC message. The counts (`/users/count`, ...) take `q` and `where` too:
+`where` and `orderBy` filter and sort, as JSON in the query string, and the gateway passes them to the microservices unchanged, as JSON in the `commons.Query` gRPC message. The counts (`/users/count`, ...) take `q` and `where` too:
 
 ```http
 GET /posts?first=10&where={"published":{"equals":true},"title":{"contains":"spring","mode":"insensitive"}}&orderBy=[{"createdAt":"desc"}]
@@ -202,7 +202,7 @@ GET /posts?first=10&where={"published":{"equals":true},"title":{"contains":"spri
 
 Each model has its own `*WhereInput` (`AND`, `OR`, `NOT` and a filter per field: `StringFilter`, `UuidFilter`, `IntFilter`, `BoolFilter` or `DateTimeFilter`) and `*OrderByInput`, validated like a body and described in the OpenAPI document; a filter nests at most 10 levels. Relations are filtered by id (`{"authorId":{"equals":"..."}}`), and the API's field names (`authorId`, `postId`) are translated to the services' (`author`, `post`). Scoping that the gateway adds, such as the author in `/me/posts`, is combined with the client's `where` using `AND`.
 
-The microservices expose Prisma-style RPCs (`findMany`, `findUnique`, `findFirst`, `count`, `create`, `update`, `deleteMany`), and `libs/data` answers them with JPA: each `where` becomes a Criteria API predicate with Prisma's semantics (`WhereTranslator`), each `orderBy` an order, and pages are keyset pages, sorted by the requested fields and then by id, so that a cursor (a record's id) is stable. An unknown field, operator or value type is answered with `INVALID_ARGUMENT`, which the gateway shows as `BAD_USER_INPUT`.
+The microservices expose query and write RPCs (`findMany`, `findUnique`, `findFirst`, `count`, `create`, `update`, `deleteMany`), and `libs/data` answers them with JPA: each `where` becomes a Criteria API predicate (`WhereTranslator`), each `orderBy` an order, and pages are keyset pages, sorted by the requested fields and then by id, so that a cursor (a record's id) is stable. An unknown field, operator or value type is answered with `INVALID_ARGUMENT`, which the gateway shows as `BAD_USER_INPUT`.
 
 #### Embedding Related Records
 
@@ -271,7 +271,7 @@ Each result has its `type`, its `score`, a `cursor`, its `highlights` (the match
 - **Visibility.** Every indexed record carries whether it is a draft and who may see it: a post its author, a comment the author of its post. Searches match drafts only for that user, and the gateway checks again each record it returns, as it does for every read.
 - **Never losing a change.** users-svc, posts-svc and comments-svc record each change to a searchable field in a `search_outbox` table, from a database trigger, in the transaction of the change itself. Each serves its outbox as a change feed (`SearchFeedService`); search-svc reads the feeds every second (`SEARCH_POLL_INTERVAL_MS`), with each changed record as it is in the database, indexes it with its change number as an external version (so an older change never overwrites a newer one, and indexing twice is harmless), and only then acknowledges the changes, which deletes them. A change made while search-svc or OpenSearch is down waits in the outbox. Every replica of search-svc can follow the feeds at once.
 - **Reindexing.** The index is versioned (`blog-search-v1`, its mapping in `microservices/search-svc/src/main/resources/search/index.json`), behind a read alias (`blog-search`) and a write alias. When search-svc starts with a mapping version the cluster does not have yet, it creates the new index, points the write alias at it, has every service queue all its records again, and swaps the read alias over in one step once they are indexed, so searches use the old index until the new one is full. The same happens when the index is missing, such as on a new cluster. A version is marked filled (in its mapping's `_meta`) only once every record is in, so a fill cut short, by a service that was down or a restart, starts over at the next start.
-- **Highlights.** OpenSearch marks the matches with two private-use characters (U+E000 and U+E001), which search-svc strips from the text it indexes, so that what users wrote can never fake a match. (The NestJS version uses control characters, which OpenSearch 3's highlighter trims when a match starts or ends a field.)
+- **Highlights.** OpenSearch marks the matches with two private-use characters (U+E000 and U+E001), which search-svc strips from the text it indexes, so that what users wrote can never fake a match. (Not control characters: OpenSearch 3's highlighter trims them off a fragment's ends, so a match that starts or ends a field would lose its mark.)
 - **Configuration.** `OPENSEARCH_URL` (`http://localhost:9200`), `OPENSEARCH_USERNAME`, `OPENSEARCH_PASSWORD`, `SEARCH_INDEX` (`blog-search`), and `USERS_SVC_URL`, `POSTS_SVC_URL` and `COMMENTS_SVC_URL` for the feeds. The gateway reaches search-svc at `SEARCH_SVC_URL`.
 
 ### Persistence Layer
@@ -280,7 +280,7 @@ Each result has its `type`, its `score`, a `cursor`, its `highlights` (the match
 
 #### Filtering and Sorting
 
-The gateway's `where` and `orderBy` reach the microservices as Prisma Client inputs, and become JPA Criteria queries there (see [Lists, Filtering and Sorting](#lists-filtering-and-sorting)).
+The gateway's `where` and `orderBy` reach the microservices unchanged, and become JPA Criteria queries there (see [Lists, Filtering and Sorting](#lists-filtering-and-sorting)).
 
 #### Migrations
 
@@ -388,12 +388,12 @@ The API gateway serves `GET /healthz` (liveness) and `GET /readyz`, which return
 
 ## Testing
 
-`make test` runs every Java test with `./mvnw verify`, then the web app's suite. Each Java module has [JUnit 5](https://junit.org/junit5/) unit tests (`*Test`, run by Surefire) and integration tests (`*IT`, run by Failsafe), and its build fails below 85% line or branch coverage ([JaCoCo](https://www.jacoco.org/jacoco/)). The integration tests start what they need with [Testcontainers](https://testcontainers.com/), so they need Docker and nothing else:
+`make test` runs every Java test with `./gradlew check`, then the web app's suite. Each Java project has [JUnit 5](https://junit.org/junit5/) unit tests (`*Test`, run by the `test` task) and integration tests (`*IT`, run by the `integrationTest` task), and its check fails below 85% line or branch coverage ([JaCoCo](https://www.jacoco.org/jacoco/)). The integration tests start what they need with [Testcontainers](https://testcontainers.com/), so they need Docker and nothing else:
 
 ```bash
-./mvnw verify                                          # every module
-./mvnw -pl microservices/users-svc -am verify          # one module, with the modules it uses
-./mvnw -pl api-gateway verify -Dtest=NONE -Dsurefire.failIfNoSpecifiedTests=false -Dit.test=AuthE2eIT
+./gradlew check                                        # every project
+./gradlew :microservices:users-svc:check               # one project (the projects it uses are built, not tested)
+./gradlew :api-gateway:integrationTest --tests '*.AuthE2eIT'
 ```
 
 - **libs/data and the database-backed services** run against a real PostgreSQL with every migration applied, and a real Redis: the queries, filters, sorting and keyset pages, the error statuses, that records are cached and are not served from the cache after an update or a delete, that each trigger queues a change in `search_outbox` for every write to a searchable field, and that the search feeds serve and acknowledge those changes.
@@ -403,11 +403,11 @@ The API gateway serves `GET /healthz` (liveness) and `GET /readyz`, which return
 
 The web app's [Vitest](https://vitest.dev/) suite (`npm run test:coverage` in `web-app`, which fails below 90% coverage) renders the whole app in [jsdom](https://github.com/jsdom/jsdom) with [Testing Library](https://testing-library.com/), answering its API requests with fakes named by the operationIds of the gateway's OpenAPI document (a request to a route the document does not have fails the test) and publishing stream events in memory, and covers every page and flow: signup, login, logout, session expiry and refresh, password reset, the account forms, the feed, search, paging, live posts and comments, and writing, editing and deleting posts and comments.
 
-[GitHub Actions](.github/workflows/ci.yml) checks the formatting (Spotless) and runs every module's tests with the coverage gate, lints, type checks and tests the web app, checks that the gateway's OpenAPI document and the web app's API types generated from it are current, then builds the Docker Compose stack, waits for every health check to pass and smoke tests it. [Another workflow](.github/workflows/k8s.yml) builds every Kustomize overlay and validates it with kubeconform. All CI/CD runs on GitHub Actions, and Dependabot keeps the Maven, npm, Docker and Actions dependencies current.
+[GitHub Actions](.github/workflows/ci.yml) checks the formatting (Spotless) and runs every module's tests with the coverage gate, lints, type checks and tests the web app, checks that the gateway's OpenAPI document and the web app's API types generated from it are current, then builds the Docker Compose stack, waits for every health check to pass and smoke tests it. [Another workflow](.github/workflows/k8s.yml) builds every Kustomize overlay and validates it with kubeconform. All CI/CD runs on GitHub Actions, and Dependabot keeps the Gradle, npm, Docker and Actions dependencies current.
 
 ## Deployment
 
-Everything runs in containers. The root [`Dockerfile`](Dockerfile) builds the image of the gateway or of any microservice from the Maven build (`MODULE`), as a layered Spring Boot jar on a JRE, run as a non-root user with a heap of 60% of the container's memory; the web app has a Dockerfile of its own, and the Docker Compose file runs the whole stack on any machine. For production, [k8s/](k8s/README.md) has Kustomize manifests with dev, staging and prod overlays, horizontal (CPU) and vertical (memory) autoscaling, and hardened pod settings; see its README for prerequisites and sizing. [Istio](https://istio.io/) or another service mesh adds per-request gRPC load balancing, distributed tracing and other observability.
+Everything runs in containers. The root [`Dockerfile`](Dockerfile) builds the image of the gateway or of any microservice from the Gradle build (`MODULE`), as a layered Spring Boot jar on a JRE, run as a non-root user with a heap of 60% of the container's memory; the web app has a Dockerfile of its own, and the Docker Compose file runs the whole stack on any machine. For production, [k8s/](k8s/README.md) has Kustomize manifests with dev, staging and prod overlays, horizontal (CPU) and vertical (memory) autoscaling, and hardened pod settings; see its README for prerequisites and sizing. [Istio](https://istio.io/) or another service mesh adds per-request gRPC load balancing, distributed tracing and other observability.
 
 ### Continuous Delivery
 

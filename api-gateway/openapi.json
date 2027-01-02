@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.1",
   "info": {
-    "description": "The API of the blog: accounts, posts and comments, with live posts and comments over Server-Sent Events.\n\n- **Auth**: log in with `POST /auth/login`, which sets HTTP-only `access-token` and `refresh-token` cookies. On `401`, call `POST /auth/refresh` once, then retry.\n- **CSRF**: a request that changes data (`POST`, `PUT`, `PATCH`, `DELETE`) must be JSON (`content-type: application/json`) or carry an `x-csrf-protection` header.\n- **Lists** are paged with cursors (`first`/`after`, `last`/`before`, from `pageInfo`), and take `q` (a search), and `where` and `orderBy` as JSON that mirror Prisma Client's inputs.\n- **Errors** answer with an `Error` body: a `code` for programs, a `message` for people, and for unexpected errors the `requestId` to quote (also in every response's `x-request-id` header).",
+    "description": "The API of the blog: accounts, posts and comments, with live posts and comments over Server-Sent Events.\n\n- **Auth**: log in with `POST /auth/login`, which sets HTTP-only `access-token` and `refresh-token` cookies. On `401`, call `POST /auth/refresh` once, then retry.\n- **CSRF**: a request that changes data (`POST`, `PUT`, `PATCH`, `DELETE`) must be JSON (`content-type: application/json`) or carry an `x-csrf-protection` header.\n- **Lists** are paged with cursors (`first`/`after`, `last`/`before`, from `pageInfo`), and take `q` (a search), and `where` (a filter per field, with `AND`, `OR` and `NOT`) and `orderBy` as JSON.\n- **Errors** answer with an `Error` body: a `code` for programs, a `message` for people, and for unexpected errors the `requestId` to quote (also in every response's `x-request-id` header).",
     "title": "REST Blog API",
     "version": "1.0.0"
   },

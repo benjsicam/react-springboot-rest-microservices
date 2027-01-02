@@ -24,16 +24,15 @@ import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Prisma-style queries on the records of one entity: findMany as Relay-style cursor pages,
- * findFirst, count, and the lookups deleteMany needs, with where and orderBy arguments as Prisma
- * takes them (see {@link WhereTranslator}).
+ * The queries on the records of one entity: findMany as Relay-style cursor pages, findFirst, count,
+ * and the lookups deleteMany needs, with where and orderBy arguments (see {@link WhereTranslator}).
  *
  * <p>Pages are sorted by the requested fields and then by id, so that the order is stable and a
  * cursor (the id of a record) is unique. Paging after a cursor takes the records that sort after
  * the cursor's record (keyset pagination, null-aware: PostgreSQL sorts nulls last going up and
  * first going down); paging before it takes the records that sort after it in the reverse order,
  * and turns them back. One extra record tells whether another page exists in the direction of
- * travel. A cursor whose record no longer exists gives an empty page, as in Prisma.
+ * travel. A cursor whose record no longer exists gives an empty page.
  */
 public class RecordQueries<T> {
 

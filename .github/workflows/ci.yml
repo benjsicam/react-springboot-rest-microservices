@@ -19,49 +19,40 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The Maven modules of each application, and the shared libraries. The integration tests start what they need
-        # in containers (Testcontainers): PostgreSQL, PgBouncer, Redis, OpenSearch and Mailpit
+        # The Gradle projects of each application, and the shared libraries. The integration tests start what they
+        # need in containers (Testcontainers): PostgreSQL, PgBouncer, Redis, OpenSearch and Mailpit
         include:
           - name: api-gateway
-            modules: api-gateway
+            tasks: ":api-gateway:build"
           - name: users-svc
-            modules: microservices/users-svc
+            tasks: ":microservices:users-svc:build"
           - name: posts-svc
-            modules: microservices/posts-svc
+            tasks: ":microservices:posts-svc:build"
           - name: comments-svc
-            modules: microservices/comments-svc
+            tasks: ":microservices:comments-svc:build"
           - name: search-svc
-            modules: microservices/search-svc
+            tasks: ":microservices:search-svc:build"
           - name: mailer-svc
-            modules: microservices/mailer-svc
+            tasks: ":microservices:mailer-svc:build"
           - name: libs
-            modules: proto,libs/platform,libs/data
+            tasks: ":proto:build :libs:platform:build :libs:data:build"
     steps:
       - uses: actions/checkout@v7
 
-      # Caches the local Maven repository, keyed on the POMs
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 27
-          cache: maven
 
-      # The code style of every module (google-java-format, AOSP style): run `./mvnw spotless:apply` to fix it
-      - name: Format
-        if: matrix.name == 'libs'
-        run: ./mvnw --batch-mode --no-transfer-progress spotless:check
+      # Caches Gradle's dependencies and build cache, and checks the wrapper's checksum
+      - uses: gradle/actions/setup-gradle@v5
 
-      # The modules it depends on, built once and without their tests, which their own job runs (Failsafe 3.6 no
-      # longer reads -DskipTests: -DskipITs skips the integration tests)
-      - name: Build dependencies
-        run: >-
-          ./mvnw --batch-mode --no-transfer-progress install --projects ${{ matrix.modules }} --also-make
-          -DskipTests -DskipITs -Djacoco.skip=true
-
-      # Compiles with the lint warnings on (-Xlint:all), runs the unit tests (Surefire) and the integration tests
-      # (Failsafe), and fails when JaCoCo's line or branch coverage drops below 85%
+      # Builds the projects it depends on without their tests, which their own job runs. Then checks the code style
+      # (google-java-format, AOSP style: run `./gradlew spotlessApply` to fix it), compiles with the lint warnings on
+      # (-Xlint:all), runs the unit tests and the integration tests (*IT), and fails when JaCoCo's line or branch
+      # coverage drops below 85%
       - name: Build and test
-        run: ./mvnw --batch-mode --no-transfer-progress verify --projects ${{ matrix.modules }}
+        run: ./gradlew ${{ matrix.tasks }} --console=plain
 
       - name: Upload test and coverage reports
         if: always()
@@ -69,9 +60,8 @@ jobs:
         with:
           name: reports-${{ matrix.name }}
           path: |
-            **/target/surefire-reports/
-            **/target/failsafe-reports/
-            **/target/site/jacoco*/
+            **/build/reports/tests/
+            **/build/reports/jacoco/
           if-no-files-found: ignore
 
   web-app:

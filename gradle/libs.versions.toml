@@ -1,0 +1,32 @@
+# The versions of the build's plugins and of the libraries that Spring Boot's dependency management does not cover.
+# Every other library takes the version of the Spring Boot BOM (spring-boot-dependencies), imported as a platform, so
+# that Spring, gRPC, protobuf, Jackson, Hibernate, Flyway and Testcontainers are upgraded together.
+[versions]
+spring-boot = "4.2.1"
+# protoc and its gRPC plugin: the versions of protobuf-java and grpc-java in the Spring Boot BOM
+protobuf = "4.36.2"
+grpc = "1.84.1"
+protobuf-plugin = "0.10.1"
+spotless = "8.12.0"
+google-java-format = "2.0.0"
+jacoco = "0.8.16"
+springdoc = "3.3.0"
+opensearch-java = "3.11.0"
+opensearch-testcontainers = "4.1.1"
+greenmail = "2.1.18"
+datasource-micrometer = "2.3.1"
+
+[libraries]
+spring-boot-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
+spring-boot-gradle-plugin = { module = "org.springframework.boot:spring-boot-gradle-plugin", version.ref = "spring-boot" }
+spotless-gradle-plugin = { module = "com.diffplug.spotless:spotless-plugin-gradle", version.ref = "spotless" }
+protobuf-compiler = { module = "com.google.protobuf:protoc", version.ref = "protobuf" }
+grpc-compiler = { module = "io.grpc:protoc-gen-grpc-java", version.ref = "grpc" }
+springdoc-webmvc-ui = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc" }
+opensearch-java = { module = "org.opensearch.client:opensearch-java", version.ref = "opensearch-java" }
+opensearch-testcontainers = { module = "org.opensearch:opensearch-testcontainers", version.ref = "opensearch-testcontainers" }
+greenmail-junit5 = { module = "com.icegreen:greenmail-junit5", version.ref = "greenmail" }
+datasource-micrometer = { module = "net.ttddyy.observation:datasource-micrometer-spring-boot", version.ref = "datasource-micrometer" }
+
+[plugins]
+protobuf = { id = "com.google.protobuf", version.ref = "protobuf-plugin" }

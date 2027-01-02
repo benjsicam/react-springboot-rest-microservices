@@ -8,7 +8,7 @@ import io.micrometer.observation.ObservationPredicate;
 
 /**
  * Leaves the {@link QuietCalls quiet calls} out of the traces, on both ends, and everything done to
- * serve them (a database query, for instance), as the reference's probe filter does.
+ * serve them (a database query, for instance), so that probes add nothing to the traces.
  *
  * <p>This is an observation predicate rather than a sampler, as the spans of the observations get
  * their names only once they end, after the sampler has decided.

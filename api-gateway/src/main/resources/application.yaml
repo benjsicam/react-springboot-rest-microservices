@@ -1,5 +1,5 @@
 # api-gateway: the REST API of the blog, over the gRPC microservices. Every setting comes from the environment variables
-# the gateway has always read (see the README); LOG_*, OTEL_*, SERVICE_VERSION and DEPLOYMENT_ENVIRONMENT are mapped by
+# listed in the README; LOG_*, OTEL_*, SERVICE_VERSION and DEPLOYMENT_ENVIRONMENT are mapped by
 # blog-platform for every service.
 spring:
   application:
@@ -25,7 +25,7 @@ spring:
         search:
           target: ${SEARCH_SVC_URL:localhost:50055}
   jackson:
-    # Bodies are checked as strictly as the reference's class-validator whitelist: no unknown property, and no "1" for 1
+    # Bodies are checked strictly: no unknown property, and no "1" for 1
     deserialization:
       fail-on-unknown-properties: true
     mapper:
