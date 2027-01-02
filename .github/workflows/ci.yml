@@ -45,7 +45,7 @@ jobs:
           java-version: 27
 
       # Caches Gradle's dependencies and build cache, and checks the wrapper's checksum
-      - uses: gradle/actions/setup-gradle@v5
+      - uses: gradle/actions/setup-gradle@v6
 
       # Builds the projects it depends on without their tests, which their own job runs. Then checks the code style
       # (google-java-format, AOSP style: run `./gradlew spotlessApply` to fix it), compiles with the lint warnings on
