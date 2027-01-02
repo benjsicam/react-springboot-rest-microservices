@@ -13,12 +13,12 @@ public class TestcontainersConfiguration {
     @Bean
     @ServiceConnection
     PostgreSQLContainer postgres() {
-        return new PostgreSQLContainer("postgres:18-alpine");
+        return new PostgreSQLContainer("postgres:19-alpine");
     }
 
     @Bean
     @ServiceConnection
     RedisContainer redis() {
-        return new RedisContainer("redis:8-alpine");
+        return new RedisContainer("redis:8.12-alpine");
     }
 }

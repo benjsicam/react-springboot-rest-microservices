@@ -176,7 +176,7 @@ public class RecordQueries<T> {
         for (SortField field : order) {
             selections.add(root.get(field.field()));
         }
-        query.multiselect(selections).where(cb.equal(root.get(EntityFields.ID), id));
+        query.select(cb.tuple(selections)).where(cb.equal(root.get(EntityFields.ID), id));
         return entityManager.createQuery(query).getResultList().stream().findFirst();
     }
 

@@ -23,7 +23,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 
 class EntityCacheIT {
 
-    private static final RedisContainer REDIS = new RedisContainer("redis:8-alpine");
+    private static final RedisContainer REDIS = new RedisContainer("redis:8.12-alpine");
     private static LettuceConnectionFactory connections;
     private static LettuceConnectionFactory deadConnections;
 

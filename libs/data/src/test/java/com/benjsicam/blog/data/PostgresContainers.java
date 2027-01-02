@@ -6,7 +6,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 public final class PostgresContainers {
 
     public static final PostgreSQLContainer POSTGRES =
-            new PostgreSQLContainer("postgres:18-alpine");
+            new PostgreSQLContainer("postgres:19-alpine");
 
     static {
         POSTGRES.start();
